@@ -131,6 +131,7 @@ type Model struct {
 	masters map[Kind]grid
 	icons   map[iconKey]grid
 	stones  map[stoneKey]grid
+
 	hit     hitMap    // where the clickable things are on the screen, as of the last View
 	gridTop int       // lines above the card's grid inside its panel
 	world   worldView // the map window
@@ -148,7 +149,7 @@ func NewModel(ctx context.Context, g Game, submit SubmitFunc, opts Options) *Mod
 }
 
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(m.load(), m.startLive(), tick(), m.waitLive())
+	return tea.Batch(m.load(), m.startLive(), m.tick(), m.waitLive())
 }
 
 func (m *Model) load() tea.Cmd {
@@ -207,8 +208,17 @@ func (m *Model) waitLive() tea.Cmd {
 	}
 }
 
-func tick() tea.Cmd {
-	return tea.Tick(time.Second, func(t time.Time) tea.Msg { return tickMsg(t) })
+// tick schedules the next redraw: every second, but ten times a second while
+// the pickaxe is cooling down, so its bar and countdown run smoothly.
+func (m *Model) tick() tea.Cmd {
+	return tea.Tick(m.tickDelay(), func(t time.Time) tea.Msg { return tickMsg(t) })
+}
+
+func (m *Model) tickDelay() time.Duration {
+	if time.Until(m.cool) > 0 || time.Until(m.creeper) > 0 {
+		return 100 * time.Millisecond
+	}
+	return time.Second
 }
 
 func (m *Model) cards() []PublicCard {
@@ -263,7 +273,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 	case tickMsg:
-		return m, tea.Batch(tick(), m.maybeAutoClaim())
+		return m, tea.Batch(m.tick(), m.maybeAutoClaim())
 	case stateMsg:
 		if msg.err != nil {
 			m.err = msg.err
@@ -489,8 +499,17 @@ func (m *Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.notice = "显示：" + m.zoomName()
 		return m, nil
 	}
-	if !m.loaded || m.busy {
+	if !m.loaded {
 		return m, nil
+	}
+	// while a request is out, moving around and changing card are still fine;
+	// anything that acts waits for the answer
+	if m.busy {
+		switch s {
+		case "left", "h", "right", "l", "up", "k", "down", "j", "[", "shift+tab", "pgup", "]", "tab", "pgdown":
+		default:
+			return m, nil
+		}
 	}
 	c := m.current()
 	switch s {
@@ -531,6 +550,10 @@ func (m *Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 // act: enter/space does the armed thing, or digs.
 func (m *Model) act(c *PublicCard) (tea.Model, tea.Cmd) {
 	if c == nil || m.st.Game.Over || m.st.Me.Status == "claimed" {
+		return m, nil
+	}
+	if m.busy {
+		m.notice = "上一个请求还没回来，等一下。"
 		return m, nil
 	}
 	if m.mode == modeAim && m.aim != nil {
