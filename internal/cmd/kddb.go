@@ -51,12 +51,15 @@ func newKddbCmd() *cobra.Command {
 		"claim what you already earned when your chances run out or the wrap-up starts (like the web page); never digs")
 	cmd.Flags().StringVar(&kddbRender, "render", "auto",
 		"auto | glyph | sprite: pixel icons need a true-colour terminal; a smaller font gives bigger icons (key z cycles)")
+	cmd.Flags().BoolVar(&kddbNoMouse, "no-mouse", false,
+		"do not capture the mouse (then the terminal can select text as usual; otherwise hold Shift to select)")
 	return cmd
 }
 
 // Set by flags on both `hb kddb` and `hb play`.
 var (
 	kddbAutoClaim bool
+	kddbNoMouse   bool
 	kddbRender    = "auto"
 )
 
@@ -142,7 +145,11 @@ func playKddb(cmd *cobra.Command, ctx context.Context, ls lafishSession, act laf
 		return err
 	}
 	model := kddb.NewModel(ctx, client, submit, kddbOptions())
-	_, err = tea.NewProgram(model, tea.WithAltScreen(), tea.WithContext(ctx)).Run()
+	progOpts := []tea.ProgramOption{tea.WithAltScreen(), tea.WithContext(ctx)}
+	if !kddbNoMouse {
+		progOpts = append(progOpts, tea.WithMouseCellMotion())
+	}
+	_, err = tea.NewProgram(model, progOpts...).Run()
 	return err
 }
 

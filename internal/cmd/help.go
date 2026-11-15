@@ -71,6 +71,7 @@ var flagUsage = map[string]string{
 	"cli":             "安静的一行一个命令模式，不进全屏",
 	"exec":            "执行这些命令（用 ; 分隔）后退出，比如 -x \"d 3 4\"",
 	"auto-claim":      "机会用完或收尾开始时，自动领取已经挖到的（只领取，从不替你挖）",
+	"no-mouse":        "不接管鼠标（这样终端可以照常选中文字；不加这个时按住 Shift 再选）",
 	"render":          "图标模式：auto | glyph | sprite（像素图标要真彩色终端，字体调小图标更大，按 z 切换）",
 	"no-descriptions": "补全时不带说明",
 }

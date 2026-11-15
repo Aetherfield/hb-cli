@@ -131,6 +131,10 @@ type Model struct {
 	masters map[Kind]grid
 	icons   map[iconKey]grid
 	stones  map[stoneKey]grid
+	hit     hitMap    // where the clickable things are on the screen, as of the last View
+	gridTop int       // lines above the card's grid inside its panel
+	world   worldView // the map window
+	drag    dragState // a mouse button held down
 }
 
 type confirmAction struct {
@@ -383,6 +387,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		m.notice = msg.line
+	case tea.MouseMsg:
+		return m.mouse(msg)
 	case tea.KeyMsg:
 		return m.key(msg)
 	}
