@@ -255,3 +255,8 @@ type Live struct {
 	Vaults map[string]int  `json:"vaults"`
 	Raw    json.RawMessage `json:"-"`
 }
+
+var dangerKinds = map[Kind]bool{"tnt": true, "crystal": true, "spawner": true}
+
+// IsDanger says whether digging this kind hurts (TNT, an end crystal, a spawner).
+func IsDanger(k Kind) bool { return dangerKinds[k] }
