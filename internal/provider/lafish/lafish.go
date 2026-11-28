@@ -77,12 +77,37 @@ func (l *Lafish) FetchCSRF(ctx context.Context, s auth.Session) (string, error) 
 // sessionResp is GET /api/session. Only fields we rely on are typed; the
 // user object's exact shape is unconfirmed, so it is decoded loosely.
 type sessionResp struct {
-	User      map[string]any `json:"user"`
-	CSRFToken string         `json:"csrfToken"`
+	User            map[string]any   `json:"user"`
+	CSRFToken       string           `json:"csrfToken"`
+	AttemptCooldown *AttemptCooldown `json:"attemptCooldown"`
+}
+
+// AttemptCooldown is the account's server-side submission cooldown window.
+type AttemptCooldown struct {
+	Revision      int   `json:"revision"`
+	ServerTime    int64 `json:"serverTime"`
+	NextAllowedAt int64 `json:"nextAllowedAt"`
+}
+
+// Viewer is the signed-in account's profile and cooldown from GET /api/session.
+type Viewer struct {
+	ID              string
+	Username        string
+	DisplayName     string
+	TrustLevel      *int
+	LinuxDoID       string
+	AttemptCooldown *AttemptCooldown
+}
+
+func (l *Lafish) sessionEndpoint() string {
+	if l.BaseURL != "" {
+		return l.BaseURL
+	}
+	return l.apiBase() + "/session"
 }
 
 func (l *Lafish) fetchSession(ctx context.Context, s auth.Session) (sessionResp, error) {
-	req, err := http.NewRequest(http.MethodGet, l.BaseURL, nil)
+	req, err := http.NewRequest(http.MethodGet, l.sessionEndpoint(), nil)
 	if err != nil {
 		return sessionResp{}, err
 	}
@@ -115,19 +140,41 @@ func (l *Lafish) fetchSession(ctx context.Context, s auth.Session) (sessionResp,
 
 // Whoami asks the server who the saved cookie belongs to.
 func (l *Lafish) Whoami(ctx context.Context, s auth.Session) (provider.Identity, error) {
-	r, err := l.fetchSession(ctx, s)
+	v, err := l.GetViewer(ctx, s)
 	if err != nil {
 		return provider.Identity{}, err
+	}
+	return provider.Identity{ID: v.ID, Username: firstNonEmpty(v.Username, v.DisplayName)}, nil
+}
+
+// GetViewer reads the signed-in account (including trustLevel and cooldown)
+// from GET /api/session.
+func (l *Lafish) GetViewer(ctx context.Context, s auth.Session) (Viewer, error) {
+	r, err := l.fetchSession(ctx, s)
+	if err != nil {
+		return Viewer{}, err
 	}
 	if r.User == nil {
 		if s.Token != "" {
 			// A site without personal tokens ignores the header, and the request
 			// reads as anonymous; a wrong, stopped or run-out token is a 401 instead.
-			return provider.Identity{}, fmt.Errorf("令牌没有被接受：它可能已停用或过期，也可能这个站点不支持个人令牌；到「我的 → 个人令牌」确认，再运行 `hb login lafish`")
+			return Viewer{}, fmt.Errorf("令牌没有被接受：它可能已停用或过期，也可能这个站点不支持个人令牌；到「我的 → 个人令牌」确认，再运行 `hb login lafish`")
 		}
-		return provider.Identity{}, fmt.Errorf("not logged in (session expired?); run `hb login lafish`")
+		return Viewer{}, fmt.Errorf("not logged in (session expired?); run `hb login lafish`")
 	}
-	return provider.Identity{ID: str(r.User["id"]), Username: firstNonEmpty(str(r.User["username"]), str(r.User["name"]))}, nil
+	var level *int
+	if raw, ok := r.User["trustLevel"].(float64); ok {
+		lv := int(raw)
+		level = &lv
+	}
+	return Viewer{
+		ID:              str(r.User["id"]),
+		Username:        str(r.User["username"]),
+		DisplayName:     firstNonEmpty(str(r.User["displayName"]), str(r.User["name"])),
+		TrustLevel:      level,
+		LinuxDoID:       str(r.User["linuxDoId"]),
+		AttemptCooldown: r.AttemptCooldown,
+	}, nil
 }
 
 func str(v any) string {

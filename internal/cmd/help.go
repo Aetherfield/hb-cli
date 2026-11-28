@@ -76,6 +76,11 @@ var flagUsage = map[string]string{
 	"auto-claim":      "机会用完或收尾开始时，自动领取已经挖到的（只领取，从不替你挖）",
 	"no-mouse":        "不接管鼠标（这样终端可以照常选中文字；不加这个时按住 Shift 再选）",
 	"render":          "图标模式：auto | glyph | sprite（像素图标要真彩色终端，字体调小图标更大，按 z 切换）",
+	"interval":        "轮询广场的间隔（最小 4s，默认 10s）",
+	"no-claim":        "只盯广场提醒新红包，不自动领取或报名",
+	"no-register":     "不自动报名限时开奖红包（只领直接开抢的红包）",
+	"no-upcoming":     "不检查即将开放的定时红包",
+	"once":            "只检查一轮当前广场就退出",
 	"no-descriptions": "补全时不带说明",
 }
 
@@ -88,6 +93,7 @@ var shorts = map[string]string{
 	"hb assets clean":    "删除已下载的图标",
 	"hb kddb":            "在终端里玩矿洞夺宝",
 	"hb play":            "玩一个 lafish 红包（矿洞夺宝进终端游戏）",
+	"hb watch":           "盯 lafish 红包广场，自动领取与定时报名",
 	"hb login":           "登录某个站点并保存会话",
 	"hb unsnow":          "Unsnow 红包（官方只读接口）",
 	"hb mcp":             "给 AI 助手用的 MCP 服务",
@@ -120,7 +126,7 @@ var groups = []struct{ id, title string }{
 
 var groupOf = map[string]string{
 	"login": "account", "logout": "account", "whoami": "account",
-	"play": "lafish", "kddb": "lafish", "assets": "lafish",
+	"watch": "lafish", "play": "lafish", "kddb": "lafish", "assets": "lafish",
 	"unsnow": "unsnow", "zyese": "zyese", "mcp": "ai",
 }
 
