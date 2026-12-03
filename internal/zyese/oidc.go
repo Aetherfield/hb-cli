@@ -45,6 +45,17 @@ const (
 // refresh token.
 var Scopes = []string{oidc.ScopeOpenID, "email", oidc.ScopeOfflineAccess, "linuxdo"}
 
+// idTokenSigningAlgs are the asymmetric JWS algorithms accepted for Luminet ID
+// tokens. Luminet Auth's discovery document currently lists only RS256 while
+// its JWKS and token endpoint sign with ES384 (and publish ES256/EdDSA/RS256
+// keys); signature verification still checks the IdP's published JWKS.
+var idTokenSigningAlgs = []string{
+	oidc.RS256, oidc.RS384, oidc.RS512,
+	oidc.ES256, oidc.ES384, oidc.ES512,
+	oidc.PS256, oidc.PS384, oidc.PS512,
+	oidc.EdDSA,
+}
+
 // Tokens is what a sign-in or a refresh yields. Only Access is sent to the
 // game; Refresh only to the IdP.
 type Tokens struct {
@@ -118,7 +129,10 @@ func Login(ctx context.Context, hc *http.Client, open func(string) error, say io
 	if raw == "" {
 		return Tokens{}, errors.New("Luminet Auth 没有返回 ID Token，不能确认登录")
 	}
-	idt, err := provider.Verifier(&oidc.Config{ClientID: ClientID}).Verify(ctx, raw)
+	idt, err := provider.Verifier(&oidc.Config{
+		ClientID:             ClientID,
+		SupportedSigningAlgs: idTokenSigningAlgs,
+	}).Verify(ctx, raw)
 	if err != nil {
 		return Tokens{}, fmt.Errorf("ID Token 校验失败，登录作废：%w", err)
 	}

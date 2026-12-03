@@ -2,6 +2,11 @@ package zyese
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/sha512"
+	"encoding/base64"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -14,6 +19,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/coder/websocket"
+	"github.com/coreos/go-oidc/v3/oidc"
 )
 
 func TestWordsComeFromTheGlyphsNeverTheDecoy(t *testing.T) {
@@ -525,5 +531,80 @@ func TestReadsAreTriedAgainButStartsAreNot(t *testing.T) {
 	cl.HTTP = &http.Client{Transport: ft}
 	if _, err := cl.StartRun(context.Background(), "en"); err == nil || ft.calls != 1 {
 		t.Fatalf("a POST is never repeated: %v calls=%d", err, ft.calls)
+	}
+}
+
+func TestIDTokenVerifierAcceptsES384WhenDiscoveryOnlyListsRS256(t *testing.T) {
+	priv, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pad48 := func(b []byte) []byte {
+		out := make([]byte, 48)
+		copy(out[48-len(b):], b)
+		return out
+	}
+	b64 := base64.RawURLEncoding.EncodeToString
+
+	var srv *httptest.Server
+	mux := http.NewServeMux()
+	mux.HandleFunc("/.well-known/openid-configuration", func(w http.ResponseWriter, _ *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"issuer":                                srv.URL,
+			"authorization_endpoint":                srv.URL + "/authorize",
+			"token_endpoint":                        srv.URL + "/token",
+			"jwks_uri":                              srv.URL + "/certs",
+			"id_token_signing_alg_values_supported": []string{"RS256"},
+		})
+	})
+	mux.HandleFunc("/certs", func(w http.ResponseWriter, _ *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"keys": []map[string]any{{
+				"kid": "ec-p384",
+				"kty": "EC",
+				"alg": "ES384",
+				"use": "sig",
+				"crv": "P-384",
+				"x":   b64(pad48(priv.PublicKey.X.Bytes())),
+				"y":   b64(pad48(priv.PublicKey.Y.Bytes())),
+			}},
+		})
+	})
+	srv = httptest.NewServer(mux)
+	defer srv.Close()
+
+	ctx := oidc.ClientContext(context.Background(), srv.Client())
+	p, err := oidc.NewProvider(ctx, srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	header := b64([]byte(`{"alg":"ES384","typ":"JWT","kid":"ec-p384"}`))
+	claimsBytes, _ := json.Marshal(map[string]any{
+		"iss":   srv.URL,
+		"sub":   "user-1",
+		"aud":   ClientID,
+		"exp":   time.Now().Add(5 * time.Minute).Unix(),
+		"iat":   time.Now().Unix(),
+		"nonce": "nonce-123",
+	})
+	signingInput := header + "." + b64(claimsBytes)
+	digest := sha512.Sum384([]byte(signingInput))
+	r, s, err := ecdsa.Sign(rand.Reader, priv, digest[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	sig := append(pad48(r.Bytes()), pad48(s.Bytes())...)
+	jwt := signingInput + "." + b64(sig)
+
+	idt, err := p.Verifier(&oidc.Config{
+		ClientID:             ClientID,
+		SupportedSigningAlgs: idTokenSigningAlgs,
+	}).Verify(ctx, jwt)
+	if err != nil {
+		t.Fatalf("ES384 ID token rejected: %v", err)
+	}
+	if idt.Subject != "user-1" || idt.Nonce != "nonce-123" {
+		t.Fatalf("unexpected claims: %+v", idt)
 	}
 }
