@@ -88,6 +88,10 @@ type MyRegistrationRef struct {
 	Status string `json:"status"` // registered | drawing | won | not_won
 }
 
+type FundsPaused struct {
+	StopAt string `json:"stopAt"`
+}
+
 // DiscoveryCard is one red packet listed on GET /api/discovery/activities.
 type DiscoveryCard struct {
 	ID                string                 `json:"id"`
@@ -106,6 +110,9 @@ type DiscoveryCard struct {
 	HumanCheck        bool                   `json:"humanCheck"`
 	HumanCheckMethod  string                 `json:"humanCheckMethod"`
 	Scope             *PublicClaimScope      `json:"scope"`
+	Stopped           bool                   `json:"stopped"`
+	FundsStopped      bool                   `json:"fundsStopped"`
+	FundsPaused       *FundsPaused           `json:"fundsPaused"`
 	Page              json.RawMessage        `json:"page"`
 	MyClaim           *MyClaimRef            `json:"myClaim"`
 	MyRegistration    *MyRegistrationRef     `json:"myRegistration"`
@@ -140,9 +147,15 @@ func (c DiscoveryCard) PageURL() string {
 
 // HasRemaining reports whether the packet still accepts claims or registrations.
 func (c DiscoveryCard) HasRemaining() bool {
+	if c.Stopped || c.FundsStopped {
+		return false
+	}
 	if c.IsTimedDraw() {
 		if c.Draw != nil {
 			if c.Draw.State != "" && c.Draw.State != "waiting" {
+				return false
+			}
+			if c.Draw.Reason == "full" {
 				return false
 			}
 			if c.Draw.ParticipantLimit != nil && c.Draw.RegisteredCount != nil && *c.Draw.RegisteredCount >= *c.Draw.ParticipantLimit {

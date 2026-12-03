@@ -83,8 +83,10 @@ type Rules struct {
 	Difficulty  string  `json:"difficulty"`
 	DigInterval float64 `json:"digInterval"` // seconds between two digs of one person; absent on old games = 1
 	Creeper     int     `json:"creeper"`
-	Items       int     `json:"items"` // 1: item bar; 2: second item rules (torch lights a 3x3 on the cell itself)
-	Step        string  `json:"step"`  // smallest unit of a third-party-points packet
+	Items       int     `json:"items"`              // 1: item bar; 2: second item rules (torch lights a 3x3 on the cell itself)
+	EyeEvery    int     `json:"eyeEvery,omitempty"` // every Nth pearl-spawned card hides an ender eye
+	Hint        string  `json:"hint,omitempty"`     // "hide" (judge v13+): server omits per-card Left counts
+	Step        string  `json:"step"`               // smallest unit of a third-party-points packet
 }
 
 type PublicGame struct {

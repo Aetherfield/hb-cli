@@ -372,3 +372,129 @@ func TestWatchRejectsTooShortIntervalAndCookieAutoClaim(t *testing.T) {
 		t.Fatalf("expected min interval error, got %v", err)
 	}
 }
+
+func TestWatchHandlesFuzzyQuantityPackets(t *testing.T) {
+	fc := &fakeWatchClient{
+		viewer: lafish.Viewer{ID: "me", Username: "tester"},
+		active: func(int) (lafish.DiscoveryList, error) {
+			return lafish.DiscoveryList{
+				Items: []lafish.DiscoveryCard{
+					// Fuzzy timed_draw: registeredCount and participantLimit are nil, count omitted
+					{
+						ID: idDraw, Title: "模糊人数抽奖", Status: "active", ParticipationMode: "direct",
+						Author:   lafish.ActivityAuthor{ID: "u2", Username: "alice"},
+						Quantity: lafish.PublicQuantity{Mode: "fuzzy", Level: "plenty"},
+						Reward:   &lafish.ActivityRewardSummary{Mode: "timed_draw", TotalAmount: "50.00"},
+						Draw:     &lafish.DrawSummary{State: "waiting"},
+					},
+					// Fuzzy fixed: totalAmount and count omitted, only unitAmount is present
+					{
+						ID: idDirect, Title: "模糊均分包", Status: "active", ParticipationMode: "direct",
+						Author:   lafish.ActivityAuthor{ID: "u2", Username: "alice"},
+						Quantity: lafish.PublicQuantity{Mode: "fuzzy", Level: "low"},
+						Reward:   &lafish.ActivityRewardSummary{Mode: "fixed", UnitAmount: "1.00"},
+					},
+					// Empty fuzzy packet on startup: ignored silently
+					{
+						ID: idMineDone, Title: "抢空的模糊包", Status: "active", ParticipationMode: "direct",
+						Author:   lafish.ActivityAuthor{ID: "u2", Username: "alice"},
+						Quantity: lafish.PublicQuantity{Mode: "fuzzy", Level: "empty"},
+						Reward:   &lafish.ActivityRewardSummary{Mode: "fixed", UnitAmount: "1.00"},
+					},
+				},
+			}, nil
+		},
+		claim: func(id string, _ int) (lafish.ClaimOutcome, error) {
+			if id == idDirect {
+				return lafish.ClaimOutcome{Result: "claimed", Claim: &lafish.ClaimDetail{ID: "c1", Amount: "1.00"}}, nil
+			}
+			return lafish.ClaimOutcome{Result: "registered", Registration: &lafish.RegistrationDetail{ID: "r1", DrawAt: "2026-12-03T12:00:00Z"}}, nil
+		},
+	}
+
+	var out bytes.Buffer
+	now := time.Date(2026, 12, 3, 10, 0, 0, 0, time.UTC)
+	w := newWatcher(fc, auth.Session{Token: "hbp_0123456789abcdef0123456789abcdef"}, watchOptions{
+		Interval:   10 * time.Second,
+		NoUpcoming: true,
+		Once:       true,
+	}, &out)
+	w.now = func() time.Time { return now }
+	w.sleep = func(_ context.Context, d time.Duration) error { now = now.Add(d); return nil }
+
+	if err := w.run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(fc.claimCalls) != 2 || fc.claimCalls[0] != idDirect || fc.claimCalls[1] != idDraw {
+		t.Fatalf("expected both fuzzy packets claimed/registered, got %v", fc.claimCalls)
+	}
+	if strings.Contains(out.String(), "抢空的模糊包") {
+		t.Errorf("empty fuzzy packet should be skipped:\n%s", out.String())
+	}
+	if !strings.Contains(out.String(), "余量充足") {
+		t.Errorf("expected fuzzy level text in summary:\n%s", out.String())
+	}
+}
+
+func TestWatchWaitsOnFundsPausedAndClaimsWhenResumed(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	fc := &fakeWatchClient{
+		viewer: lafish.Viewer{ID: "me", Username: "tester"},
+		active: func(call int) (lafish.DiscoveryList, error) {
+			switch call {
+			case 1:
+				// Poll 1: packet is paused waiting on sender's merchant LDC balance.
+				return lafish.DiscoveryList{
+					Items: []lafish.DiscoveryCard{{
+						ID: idDirect, Title: "等补款的红包", Status: "active", ParticipationMode: "direct",
+						Author:      lafish.ActivityAuthor{ID: "u2", Username: "alice"},
+						Quantity:    lafish.PublicQuantity{Mode: "fuzzy", Level: "plenty"},
+						Reward:      &lafish.ActivityRewardSummary{Mode: "fixed", UnitAmount: "2.00"},
+						FundsPaused: &lafish.FundsPaused{StopAt: "2026-12-06T10:00:00Z"},
+					}},
+				}, nil
+			default:
+				// Poll 2: sender topped up, fundsPaused cleared -> should claim now.
+				cancel()
+				return lafish.DiscoveryList{
+					Items: []lafish.DiscoveryCard{{
+						ID: idDirect, Title: "等补款的红包", Status: "active", ParticipationMode: "direct",
+						Author:   lafish.ActivityAuthor{ID: "u2", Username: "alice"},
+						Quantity: lafish.PublicQuantity{Mode: "fuzzy", Level: "plenty"},
+						Reward:   &lafish.ActivityRewardSummary{Mode: "fixed", UnitAmount: "2.00"},
+					}},
+				}, nil
+			}
+		},
+		claim: func(string, int) (lafish.ClaimOutcome, error) {
+			return lafish.ClaimOutcome{Result: "claimed", Claim: &lafish.ClaimDetail{ID: "c1", Amount: "2.00"}}, nil
+		},
+	}
+
+	var out bytes.Buffer
+	now := time.Date(2026, 12, 3, 10, 0, 0, 0, time.UTC)
+	w := newWatcher(fc, auth.Session{Token: "hbp_0123456789abcdef0123456789abcdef"}, watchOptions{
+		Interval:   10 * time.Second,
+		NoUpcoming: true,
+	}, &out)
+	w.now = func() time.Time { return now }
+	w.sleep = func(ctx context.Context, d time.Duration) error {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		now = now.Add(d)
+		return nil
+	}
+
+	if err := w.run(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if len(fc.claimCalls) != 1 || fc.claimCalls[0] != idDirect {
+		t.Fatalf("expected 0 claims while paused and 1 claim after resume, got %v", fc.claimCalls)
+	}
+	if !strings.Contains(out.String(), "商户余额不足") || !strings.Contains(out.String(), "已领取 2.00 LDC") {
+		t.Errorf("unexpected output:\n%s", out.String())
+	}
+}

@@ -126,6 +126,7 @@ type watcher struct {
 
 	done         map[string]bool           // terminal packets already handled
 	retried      map[string]bool           // packets retried once after transient 429
+	pausedSeen   map[string]bool           // packets already announced as merchant-funds-paused
 	upcomingSeen map[string]string         // packet id -> scheduledOpenAt string already announced
 	scheduled    map[string]*scheduledItem // upcoming direct packets awaiting open time
 
@@ -144,6 +145,7 @@ func newWatcher(client watchClient, ses auth.Session, opts watchOptions, out io.
 		sleep:        sleepCtx,
 		done:         map[string]bool{},
 		retried:      map[string]bool{},
+		pausedSeen:   map[string]bool{},
 		upcomingSeen: map[string]string{},
 		scheduled:    map[string]*scheduledItem{},
 	}
@@ -443,6 +445,12 @@ func (w *watcher) handleCard(ctx context.Context, card lafish.DiscoveryCard) err
 		w.emitSkipped(card, scope+"，跳过")
 		w.done[card.ID] = true
 		return nil
+	case card.FundsPaused != nil:
+		if !w.pausedSeen[card.ID] {
+			w.pausedSeen[card.ID] = true
+			w.emitWarnPacket(card, "funds_paused", "作者 LDC 商户余额不足，暂停"+verb+"（余额补足恢复后将自动继续）")
+		}
+		return nil
 	case w.opts.NoClaim || (isDraw && w.opts.NoRegister):
 		note := "可直接领取"
 		if isDraw {
@@ -452,6 +460,7 @@ func (w *watcher) handleCard(ctx context.Context, card lafish.DiscoveryCard) err
 		w.done[card.ID] = true
 		return nil
 	}
+	delete(w.pausedSeen, card.ID)
 
 	_, err := w.executeClaimOrRegister(ctx, card, false)
 	return err
@@ -574,6 +583,12 @@ func (w *watcher) handleClaimError(card lafish.DiscoveryCard, _ time.Time, err e
 			w.done[card.ID] = true
 			w.emitSkipped(card, "不在领取或报名范围")
 			return nil
+		case "MERCHANT_FUNDS_PAUSED":
+			if !w.pausedSeen[card.ID] {
+				w.pausedSeen[card.ID] = true
+				w.emitWarnPacket(card, "funds_paused", "作者 LDC 商户余额不足，暂停中（余额补足恢复后将自动继续）")
+			}
+			return nil
 		case "CLAIM_RATE_LIMITED":
 			wait := max(ae.RetryAfter, 3*time.Second)
 			w.pauseUntil = w.now().Add(wait)
@@ -667,8 +682,13 @@ func cardSummary(c lafish.DiscoveryCard) string {
 		}
 	}
 	unit := sanitizeText(c.Unit(), 16)
-	if c.Reward != nil && c.Reward.TotalAmount != "" {
-		parts = append(parts, "总额 "+sanitizeText(c.Reward.TotalAmount, 24)+" "+unit)
+	if c.Reward != nil {
+		switch {
+		case c.Reward.TotalAmount != "":
+			parts = append(parts, "总额 "+sanitizeText(c.Reward.TotalAmount, 24)+" "+unit)
+		case c.Reward.UnitAmount != "":
+			parts = append(parts, "每份 "+sanitizeText(c.Reward.UnitAmount, 24)+" "+unit)
+		}
 	}
 	switch {
 	case c.IsTimedDraw() && c.Draw != nil && c.Draw.RegisteredCount != nil:
@@ -679,10 +699,29 @@ func cardSummary(c lafish.DiscoveryCard) string {
 		}
 	case c.Quantity.Mode == "exact" && c.Quantity.Total > 0:
 		parts = append(parts, fmt.Sprintf("剩 %d/%d 份", c.Quantity.Remaining, c.Quantity.Total))
+	case c.Quantity.Mode == "fuzzy":
+		if label := fuzzyLevelText(c.Quantity.Level); label != "" {
+			parts = append(parts, label)
+		}
 	case c.Quantity.Mode == "pool" && c.Quantity.Left != "":
 		parts = append(parts, "奖池剩 "+sanitizeText(c.Quantity.Left, 24)+" "+unit)
 	}
 	return strings.Join(parts, " · ")
+}
+
+func fuzzyLevelText(level string) string {
+	switch level {
+	case "plenty":
+		return "余量充足"
+	case "limited":
+		return "余量有限"
+	case "low":
+		return "余量少量"
+	case "empty":
+		return "已领完"
+	default:
+		return ""
+	}
 }
 
 func formatISO(iso string) string {

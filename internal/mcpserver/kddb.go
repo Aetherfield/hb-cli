@@ -173,7 +173,7 @@ type boardOut struct {
 	Size  int            `json:"size"`
 	Grid  [][]string     `json:"grid"`
 	Key   string         `json:"key"`
-	Left  map[string]int `json:"left"`
+	Left  map[string]int `json:"left,omitempty"`
 	Torch []cellRef      `json:"torches,omitempty"`
 }
 

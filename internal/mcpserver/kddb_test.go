@@ -419,4 +419,14 @@ func TestTheBoardShowsTheCard(t *testing.T) {
 	if st["chances"].(float64) != 8 || st["dig_interval_seconds"].(float64) != 3 || st["untrusted"] == nil {
 		t.Fatalf("%v", st)
 	}
+
+	// v13 hint:"hide": server omits card.left; board omits left instead of fabricating 0.
+	g.state.Game.Cards[0].Left = nil
+	hiddenOut, e := h.call("kddb_board", map[string]any{"packet": packetID})
+	if hiddenOut == nil {
+		t.Fatal(e)
+	}
+	if _, hasLeft := hiddenOut["left"]; hasLeft {
+		t.Fatalf("hidden-counts card should omit left: %v", hiddenOut)
+	}
 }
