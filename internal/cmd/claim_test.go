@@ -283,3 +283,20 @@ func TestRedeemChecksTheCodeFirst(t *testing.T) {
 		t.Fatal("a 口令 lafish refuses is never sent")
 	}
 }
+
+func TestClaimDirectNeedsAPersonalToken(t *testing.T) {
+	f := &fakeSite{activity: activity("direct")}
+	f.serve(t)
+	inner := claimSession
+	claimSession = func(ctx context.Context) (lafishSession, error) {
+		ls, err := inner(ctx)
+		ls.s = auth.Session{CSRF: "c", Cookies: []auth.Cookie{{Name: "hb_session", Value: "v"}}}
+		return ls, err
+	}
+	if _, err := runCmd(t, "claim", pktA, "--yes"); err == nil || !strings.Contains(err.Error(), "--method token") {
+		t.Fatalf("err=%v", err)
+	}
+	if len(f.claims) != 0 {
+		t.Fatal("a cookie session must not claim directly")
+	}
+}
