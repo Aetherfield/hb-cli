@@ -29,7 +29,7 @@ var hasLatinSentence = regexp.MustCompile(`[A-Za-z]{3,} [A-Za-z]{3,} [A-Za-z]{3,
 func TestTheTopHelpIsGroupedAndComplete(t *testing.T) {
 	h := helpOf(t)
 	for _, want := range []string{"用法", "账号", "lafish（hb.lafi.sh）", "Unsnow（hb.unsnow.org）", "其他", "选项", "--json", "--profile",
-		"login", "logout", "whoami", "play", "kddb", "assets", "unsnow", "doctor", "completion", "help"} {
+		"login", "logout", "whoami", "play", "claim", "redeem", "kddb", "assets", "unsnow", "doctor", "completion", "help"} {
 		if !strings.Contains(h, want) {
 			t.Errorf("top help lacks %q:\n%s", want, h)
 		}

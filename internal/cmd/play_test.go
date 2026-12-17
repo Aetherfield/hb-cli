@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"hb/internal/auth"
+	"hb/internal/ecoji"
 	"hb/internal/httpx"
 	"hb/internal/provider/lafish"
 )
@@ -48,6 +49,12 @@ func TestResolvePacketRefAcceptsTheLinkPeopleGet(t *testing.T) {
 	}
 	if again, err := resolvePacketRef("🧴🥻🌀🤴🔨🍱💽🧓💃🥭💳👆🌚☕"); err != nil || again != id {
 		t.Fatalf("bare code: %q %v", again, err)
+	}
+	if again, err := resolvePacketRef("/:red_envelope:/" + forumNames(t, "🧴🥻🌀🤴🔨🍱💽🧓💃🥭💳👆🌚☕")); err != nil || again != id {
+		t.Fatalf("forum :name: codes: %q %v", again, err)
+	}
+	if _, err := resolvePacketRef("/:red_envelope:/:chart_decreasing::nope:"); err == nil || !strings.Contains(err.Error(), ":nope:") {
+		t.Fatalf("an unknown name should be named: %v", err)
 	}
 	if _, err := resolvePacketRef("not a packet"); err == nil || !strings.Contains(err.Error(), "红包链接") {
 		t.Fatalf("a bad ref should say what is accepted: %v", err)
@@ -139,4 +146,25 @@ func TestPlayTextHumanCheckIsNotBypassed(t *testing.T) {
 	if len(claims) != 1 {
 		t.Fatalf("must not retry: %d claims", len(claims))
 	}
+}
+
+// forumNames writes an emoji code the way a LINUX DO post copied as text has
+// it, one :name: per symbol (any of each symbol's Discourse names will do).
+func forumNames(t *testing.T, code string) string {
+	t.Helper()
+	var b strings.Builder
+	for _, r := range code {
+		found := false
+		for _, name := range []string{"lotion_bottle", "sari", "cyclone", "prince", "hammer", "bento", "minidisc", "older_person", "dancer", "mango", "credit_card", "point_up_2", "new_moon_with_face", "coffee", "hot_beverage", "backhand_index_pointing_up", "computer_disk", "older_adult", "woman_dancing", "new_moon_face"} {
+			if ecoji.ReplaceNames(":"+name+":") == string(r) {
+				b.WriteString(":" + name + ":")
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("no test name for %c", r)
+		}
+	}
+	return b.String()
 }

@@ -93,6 +93,8 @@ var shorts = map[string]string{
 	"hb assets clean":    "删除已下载的图标",
 	"hb kddb":            "在终端里玩矿洞夺宝",
 	"hb play":            "玩一个 lafish 红包（矿洞夺宝进终端游戏）",
+	"hb claim":           "领一个 lafish 红包（直接领取，或在红包页兑换口令）",
+	"hb redeem":          "首页口令兑换：先查匹配到哪些红包，确认后领一个",
 	"hb watch":           "盯 lafish 红包广场，自动领取与定时报名",
 	"hb login":           "登录某个站点并保存会话",
 	"hb unsnow":          "Unsnow 红包（官方只读接口）",
@@ -126,7 +128,7 @@ var groups = []struct{ id, title string }{
 
 var groupOf = map[string]string{
 	"login": "account", "logout": "account", "whoami": "account",
-	"watch": "lafish", "play": "lafish", "kddb": "lafish", "assets": "lafish",
+	"watch": "lafish", "play": "lafish", "claim": "lafish", "redeem": "lafish", "kddb": "lafish", "assets": "lafish",
 	"unsnow": "unsnow", "zyese": "zyese", "mcp": "ai",
 }
 
