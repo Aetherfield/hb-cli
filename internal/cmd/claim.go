@@ -100,6 +100,12 @@ func runClaim(cmd *cobra.Command, ref, code string, yes bool) error {
 	if err := claimable(act, password != ""); err != nil {
 		return err
 	}
+	// A one-click claim through hb is only made with a personal token, as hb
+	// watch and the MCP server do: the recipient list then marks it, and the
+	// sender can turn it off. With the cookie it would look like a click.
+	if password == "" && ls.s.Token == "" {
+		return fmt.Errorf("直接领取只在用个人令牌登录 lafish 时可用（名单上会标出令牌领取，发红包的人也能关掉）：请运行 `hb login lafish --method token`，或在网页上领 %s", packetLink(id))
+	}
 	if err := confirm(fmt.Sprintf("领取「%s」？", oneLine(act.Title)), yes); err != nil {
 		return err
 	}
@@ -190,6 +196,9 @@ func runRedeem(cmd *cobra.Command, input string, pick int, yes bool) error {
 		if err := confirm(fmt.Sprintf("用这个口令领取「%s」？", oneLine(it.Title)), yes); err != nil {
 			return err
 		}
+	}
+	if r.ID == "" || r.ClaimSubmissionID == "" {
+		return errors.New("lafish 的查找结果里没有可以接着领取的编号，没有提交；请在网页上领")
 	}
 	// The claim continues the lookup's attempt, as the site's own page does:
 	// same claim submission, and the lookup's id.
@@ -309,11 +318,14 @@ func claimError(err error, id string) error {
 	var ae *lafish.APIError
 	switch {
 	case errors.As(err, &rl):
-		wait := "几秒"
+		wait := "冷却结束（站点没说要多久）"
 		if rl.RetryAfter > 0 {
 			wait = rl.RetryAfter.Round(time.Second).String()
 		}
-		return fmt.Errorf("还在冷却，或请求太频繁：%s 后再自己试（hb 不会自动重试）", wait)
+		if rl.RetryAfter > 0 {
+			wait += " 后"
+		}
+		return fmt.Errorf("还在冷却，或请求太频繁：%s再自己试（hb 不会自动重试）", wait)
 	case lafish.HumanCheckMethod(err) == "cap":
 		return fmt.Errorf("Cap 验证没有被接受，没有领取；请在浏览器里领%s", where)
 	case lafish.HumanCheckMethod(err) != "":

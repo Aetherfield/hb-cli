@@ -72,8 +72,5 @@ func (l *Lafish) DiscoverRedemption(ctx context.Context, s auth.Session, passwor
 	if err := json.Unmarshal(raw, &r); err != nil {
 		return Redemption{}, errors.New("lafish: unexpected /redemptions/discover answer")
 	}
-	if r.ID == "" || r.ClaimSubmissionID == "" {
-		return Redemption{}, errors.New("lafish: the lookup answer has no id to continue with")
-	}
 	return r, nil
 }
