@@ -7,12 +7,10 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
-	"time"
 
 	"github.com/spf13/cobra"
 
 	"hb/internal/ecoji"
-	"hb/internal/httpx"
 	"hb/internal/provider/lafish"
 )
 
@@ -40,7 +38,10 @@ func newPlayCmd() *cobra.Command {
 d 3 4 挖第 3 行第 4 列，s 看状态，m 看文本地图，b 老板键清屏；
 -x "d 3 4" 只执行一条就退出（可以绑别名或快捷键）。
 
-每一次挖掘或提交都由你触发；hb 不会替你循环尝试，也不会替你过人机验证。`,
+领取点一下就领的红包、兑换口令用 hb claim / hb redeem。
+
+每一次挖掘或提交都由你触发；hb 不会替你循环尝试。提交时要 Cap 人机验证，
+hb 在本机打开验证页，由你在自己的浏览器里完成；Turnstile 请到红包页上提交。`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runPlay(cmd, args[0], mode, site, input, exec)
@@ -84,6 +85,9 @@ func detectGame(act lafish.Activity, siteFlag string) string {
 func resolvePacketRef(arg string) (string, error) {
 	id, ok := ecoji.ParseRef(arg)
 	if !ok {
+		if bad := ecoji.UnknownNames(arg); len(bad) > 0 {
+			return "", fmt.Errorf("认不出这个红包：%s 不是红包地址里的表情（论坛表情名对不上）", strings.Join(bad, "、"))
+		}
 		return "", fmt.Errorf("认不出这个红包：%q。可以粘贴红包链接（https://hb.lafi.sh/🧧/…）、那串 14 个 emoji，或红包的 UUID", arg)
 	}
 	return id, nil
@@ -156,7 +160,7 @@ func playText(cmd *cobra.Command, ctx context.Context, ls lafishSession, act laf
 		fmt.Fprintf(out, "截止：%s\n", act.DeadlineAt)
 	}
 	if act.HumanCheck {
-		fmt.Fprintf(out, "领取前要人机验证（%s）：hb 不替你过，提交时会提示去红包页。\n", act.HumanCheckMethod)
+		fmt.Fprintf(out, "领取前要人机验证（%s）：Cap 会在本机打开验证页由你完成；Turnstile 请到红包页提交。\n", act.HumanCheckMethod)
 	}
 	if j := act.Judge; j != nil {
 		if p := str(j, "prompt"); p != "" {
@@ -189,17 +193,9 @@ func playText(cmd *cobra.Command, ctx context.Context, ls lafishSession, act laf
 	if input == "" {
 		return nil
 	}
-	raw, err := ls.lf.ClaimCode(ctx, ls.s, id, input, "")
+	raw, err := ls.lf.ClaimCodeWithHumanCheck(ctx, ls.s, id, input, capCheck(act.Title, cmd.ErrOrStderr()))
 	if err != nil {
-		var rl *httpx.RateLimitedError
-		var ae *lafish.APIError
-		switch {
-		case errors.As(err, &rl):
-			return fmt.Errorf("请求太频繁，或者还在冷却：%s 后再试", rl.RetryAfter.Round(time.Second))
-		case errors.As(err, &ae) && ae.Code == "HUMAN_CHECK_REQUIRED":
-			return errors.New("这个红包要人机验证，hb 不替你过：请到红包页的指令框里提交")
-		}
-		return err
+		return claimError(err, id)
 	}
 	fmt.Fprintln(out, "\n提交结果：")
 	var pretty any
