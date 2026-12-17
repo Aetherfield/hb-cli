@@ -6,6 +6,8 @@
 // canonical encoding only).
 package ecoji
 
+//go:generate go run gen_names.go
+
 import (
 	"fmt"
 	"math/big"
@@ -123,7 +125,9 @@ func runesToStrings(rs []rune) []string {
 
 // ParseRef finds a packet's UUID in whatever a person has: a UUID, the 14-emoji
 // code, a link (percent-encoded or not) containing /🧧/<code>, or text that
-// mentions one. ok is false when nothing decodes.
+// mentions one. Any of these may be written in Discourse's :name: codes, as a
+// LINUX DO post copied as text has them (/:red_envelope:/:chart_decreasing:…).
+// ok is false when nothing decodes.
 func ParseRef(s string) (id string, ok bool) {
 	s = strings.TrimSpace(s)
 	if u := NormalizeUUID(s); u != "" {
@@ -137,10 +141,46 @@ func ParseRef(s string) (id string, ok bool) {
 	if d, err := url.PathUnescape(s); err == nil {
 		plain = d
 	}
+	plain = ReplaceNames(plain)
+	if u, ok := Decode(plain); ok {
+		return u, true
+	}
 	if m := addressRE.FindStringSubmatch(plain); m != nil {
 		if u, ok := Decode(m[1]); ok {
 			return u, true
 		}
 	}
 	return "", false
+}
+
+// nameRE is one Discourse emoji code, :name:.
+var nameRE = regexp.MustCompile(`:([a-z0-9_+\-]+):`)
+
+// ReplaceNames turns the Discourse :name: codes of address symbols into the
+// symbols. Codes it does not know are left as they are.
+func ReplaceNames(s string) string {
+	if !strings.Contains(s, ":") {
+		return s
+	}
+	return nameRE.ReplaceAllStringFunc(s, func(code string) string {
+		if r, ok := discourseNames[strings.Trim(code, ":")]; ok {
+			return string(r)
+		}
+		return code
+	})
+}
+
+// UnknownNames lists the :name: codes in s that are not address symbols, so
+// a person can be told which one is wrong.
+func UnknownNames(s string) []string {
+	if d, err := url.PathUnescape(s); err == nil {
+		s = d
+	}
+	var out []string
+	for _, m := range nameRE.FindAllStringSubmatch(s, -1) {
+		if _, ok := discourseNames[m[1]]; !ok {
+			out = append(out, m[0])
+		}
+	}
+	return out
 }

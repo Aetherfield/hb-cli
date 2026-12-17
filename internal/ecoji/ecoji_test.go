@@ -3,6 +3,7 @@ package ecoji
 import (
 	"crypto/rand"
 	"fmt"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -101,5 +102,79 @@ func TestVariationSelectorsAreTolerated(t *testing.T) {
 	}
 	if _, ok := Decode("️" + realCode); ok {
 		t.Error("a selector with nothing before it is invalid")
+	}
+}
+
+// nameOf is the first Discourse name of each address symbol.
+func nameOf(t *testing.T) map[rune]string {
+	t.Helper()
+	out := map[rune]string{}
+	for name, r := range discourseNames {
+		if prev, ok := out[r]; !ok || name < prev {
+			out[r] = name
+		}
+	}
+	return out
+}
+
+func TestEverySymbolHasADiscourseName(t *testing.T) {
+	names := nameOf(t)
+	for _, r := range append([]rune(alphabetString), padding, '🧧') {
+		if names[r] == "" {
+			t.Errorf("%c has no Discourse name", r)
+		}
+	}
+	for _, want := range []struct {
+		name string
+		r    rune
+	}{{"red_envelope", '🧧'}, {"chart_decreasing", '📉'}, {"window", '🪟'}, {"hot_beverage", '☕'}, {"xray", '🩻'}, {"x_ray", '🩻'}} {
+		if discourseNames[want.name] != want.r {
+			t.Errorf(":%s: should be %c", want.name, want.r)
+		}
+	}
+}
+
+func TestParseRefReadsDiscourseNames(t *testing.T) {
+	const id = "0f9a1c2e-3b4d-4e5f-8a6b-7c8d9e0f1a2b"
+	code, err := Encode(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := nameOf(t)
+	var named strings.Builder
+	for _, r := range code {
+		named.WriteString(":" + names[r] + ":")
+	}
+	mixed := []rune(code)
+	half := string(mixed[:7])
+	for _, r := range mixed[7:] {
+		half += ":" + names[r] + ":"
+	}
+	for _, in := range []string{
+		named.String(),
+		"/:red_envelope:/" + named.String(),
+		":red_envelope:/" + named.String(),
+		"https://hb.lafi.sh/:red_envelope:/" + named.String(),
+		"https://hb.lafi.sh/" + url.PathEscape(":red_envelope:/"+named.String()),
+		"快来领 /:red_envelope:/" + named.String() + " 谢谢",
+		"/🧧/" + half,
+		"/:red_envelope:/" + code,
+	} {
+		if got, ok := ParseRef(in); !ok || got != id {
+			t.Errorf("%q: got %q %v", in, got, ok)
+		}
+	}
+}
+
+func TestUnknownNamesSaysWhichOne(t *testing.T) {
+	bad := UnknownNames("/:red_envelope:/:chart_decreasing::not_an_emoji::window:")
+	if len(bad) != 1 || bad[0] != ":not_an_emoji:" {
+		t.Fatalf("bad=%v", bad)
+	}
+	if _, ok := ParseRef("/:red_envelope:/:chart_decreasing::not_an_emoji:"); ok {
+		t.Fatal("an unknown name must not decode")
+	}
+	if got := ReplaceNames("https://hb.lafi.sh/a:b"); got != "https://hb.lafi.sh/a:b" {
+		t.Fatalf("plain colons stay: %q", got)
 	}
 }
