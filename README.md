@@ -218,6 +218,11 @@ cp -r skills/hb-red-packet ~/.claude/skills/   # 配套的 Skill：规定助手�
 | `HB_LANG` | 设成 `en` 切到英文提示（默认中文） |
 | `HB_BROWSER` | 登录用的浏览器：`chrome`、`edge`、`brave`、`vivaldi`、`chromium`、`firefox`、`librewolf`、`zen`，或 exe 路径 |
 | `HB_ASSETS` | Minecraft 图标的缓存目录 |
+| `HB_LAFISH_ORIGIN` | 开发用：让 hb 连另一个 lafish 站点，比如 `http://127.0.0.1:4195`。只接受 https，或本机的 http |
+| `HB_LAFISH_CAP_ORIGIN` | 开发用：那个站点的 Cap 地址，领要 Cap 验证的红包时需要 |
+
+设了 `HB_LAFISH_ORIGIN` 以后，每条命令都会在 stderr 标明连的是测试站。登录按站点分开存，线上的登录不会发给测试站，
+反过来也一样；`hb mcp` 的领取次数和记录也分开算。浏览器扩展只能读线上站点，测试站请用 `--method token`、`paste` 或 `clean`。
 
 ## 开发
 
@@ -226,6 +231,23 @@ go build ./...
 go vet ./...
 go test ./...
 ```
+
+### 本地测试站
+
+不用连线上，也不用 LINUX DO 账号：
+
+```sh
+node scripts/dev-site.mjs          # 第一次会下载并安装，之后直接启动；Ctrl+C 停止
+node scripts/dev-site.mjs --seed   # 站点开着时，再造一批红包和一个新令牌
+```
+
+它运行固定版本的 [LeUKi/hb](https://github.com/LeUKi/hb)：网页、接口、数据库和 Cap 都是真的，LINUX DO 登录和 LDC 是它自带的替身。
+启动后会造好直接领、口令、Cap、Turnstile、不让令牌领等几种红包，并打印怎么让 hb 连过来、怎么跑集成测试。
+
+需要 git、Node 22.20 以上和 [Bun](https://bun.sh)，占大约 700 MB，默认放在 `.dev-site`，用 `HB_DEV_SITE_DIR` 改。
+要用到本机的 4187、4195、4196、4197 端口。
+
+测不到的：真的 LINUX DO 登录、Turnstile 和 LDC 到账，以及线上的令牌限流。
 
 - [`docs/api-notes.md`](docs/api-notes.md)：各站接口的整理，标明哪些来自源码、哪些来自抓包、哪些还没验证。
 - [`docs/THIRD_PARTY.md`](docs/THIRD_PARTY.md)：用到的别人的协议和文件，以及 Minecraft 素材为什么不随 hb 分发。

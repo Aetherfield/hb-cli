@@ -1,5 +1,6 @@
 hb.exe
 /dist/
+/.dev-site/
 *.test
 .env
 *.har
