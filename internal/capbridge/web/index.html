@@ -3,27 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
   <meta name="cap-nonce" content="{{.Nonce}}">
-  <title>hb / Cap 验证</title>
+  <title>hb — Cap 人机验证</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer nonce="{{.Nonce}}"></script>
 </head>
 <body>
   <main data-cap-state="ready">
-    <header><span class="wordmark">hb<span class="dot">.</span></span><span class="tag">LOCAL / CAP</span></header>
-    <section aria-labelledby="heading">
-      <p class="eyebrow">最后一步 / 人机验证</p>
-      <h1 id="heading">在这里完成验证</h1>
-      <p class="intro">浏览器算一小会儿题，通过后就能回到终端。</p>
-      <div class="packet"><span>这一次操作</span><strong>{{.Title}}</strong></div>
-      <p class="notice">点击开始后，浏览器将运行 Cap 的工作量证明和浏览器检测。验证通过，hb 会继续这一次领取或提交。</p>
-      <progress id="progress" max="100" value="0" aria-label="验证进度"></progress>
-      <p id="status" role="status" aria-live="polite">准备好了，等待你开始。</p>
-      <div class="actions"><button id="start" type="button">开始验证 <span aria-hidden="true">↗</span></button><button id="cancel" type="button">取消本次操作</button></div>
-      <noscript>请启用 JavaScript 后重新打开验证页面。</noscript>
-    </section>
-    <footer><span>本机临时页面 · 5 分钟内有效</span><a href="https://trycap.dev" target="_blank" rel="noreferrer noopener">Powered by Cap ↗</a></footer>
+    <div class="bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>hb · 127.0.0.1</span></div>
+    <div class="screen">
+      <header>
+        <h1 id="heading">hb — Cap 人机验证</h1>
+        <p class="dim">本机临时页面，5 分钟内有效。通过后 hb 会继续这一次操作。</p>
+      </header>
+
+      <section aria-labelledby="h-op">
+        <h2 id="h-op">这一次操作</h2>
+        <dl>
+          <dt>红包</dt><dd class="accent">{{.Title}}</dd>
+          <dt>验证</dt><dd>Cap · 工作量证明 + 浏览器检测</dd>
+          <dt>位置</dt><dd>只在本机 <span class="dim">（令牌和 cookie 留在 hb 里，不经过这个页面）</span></dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="h-progress">
+        <h2 id="h-progress">进度</h2>
+        <div class="meter" aria-hidden="true"><span class="fill"></span></div><span id="pct" class="pct" aria-hidden="true">0%</span>
+        <progress id="progress" class="sr-only" max="100" value="0" aria-label="验证进度"></progress>
+        <ol class="steps">
+          <li data-step="load" data-state="pending"><span class="mark"></span>加载 Cap</li>
+          <li data-step="solve" data-state="pending"><span class="mark"></span>计算与浏览器检测</li>
+          <li data-step="deliver" data-state="pending"><span class="mark"></span>把结果交回 hb</li>
+        </ol>
+        <p id="status" role="status" aria-live="polite">准备好了。点「开始验证」才会开始。</p>
+      </section>
+
+      <div class="actions">
+        <button id="start" type="button">开始验证</button>
+        <button id="cancel" type="button" class="ghost">取消</button>
+      </div>
+      <noscript><p class="bad">请启用 JavaScript 后重新打开这个页面。</p></noscript>
+
+      <footer class="dim">
+        <span>关掉这页等于取消</span>
+        <a href="https://trycap.dev" target="_blank" rel="noreferrer noopener">Powered by Cap</a>
+      </footer>
+    </div>
   </main>
 </body>
 </html>

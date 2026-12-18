@@ -5,6 +5,9 @@ const cancel = document.getElementById("cancel");
 const status = document.getElementById("status");
 const progress = document.getElementById("progress");
 const page = document.querySelector("main");
+const pct = document.getElementById("pct");
+const steps = Object.fromEntries([...document.querySelectorAll(".steps li")].map((li) => [li.dataset.step, li]));
+let current;
 let cap;
 let finished = false;
 let delivering = false;
@@ -30,6 +33,23 @@ function loadWidget() {
   return loading;
 }
 
+// step marks one line of the 进度 list: pending · active › done ✓ failed ✗.
+function step(name, state) {
+  if (state === "active") current = name;
+  if (steps[name]) steps[name].dataset.state = state;
+}
+
+function failCurrent() {
+  if (current && steps[current]?.dataset.state === "active") step(current, "failed");
+}
+
+function setProgress(value) {
+  const v = Math.round(Math.max(0, Math.min(100, value)));
+  progress.value = v;
+  page.style.setProperty("--p", v);
+  pct.textContent = v + "%";
+}
+
 function problem(code) {
   if (code === "instr_blocked" || code.startsWith("instr_automated")) return "Cap 没有接受当前浏览器，请用正常浏览器手动打开本机链接再试。";
   if (code === "wasm_load_failed" || code === "worker_spawn_failed") return "浏览器无法运行验证，请换一个支持 WebAssembly 和 Worker 的浏览器。";
@@ -41,17 +61,21 @@ start.addEventListener("click", async () => {
   page.dataset.capState = "working";
   delete page.dataset.capError;
   start.disabled = true;
-  progress.value = 0;
+  setProgress(0);
+  for (const name of Object.keys(steps)) step(name, "pending");
+  step("load", "active");
   status.textContent = "正在加载 Cap，请保持这个页面打开…";
   try {
     await loadWidget();
     if (finished) return;
+    step("load", "done");
+    step("solve", "active");
     cap = new window.Cap({ apiEndpoint: new URL("./", location.href).href });
     status.textContent = "浏览器正在计算和验证，请稍等…";
     await new Promise((resolve, reject) => {
       cap.addEventListener("progress", (event) => {
         const value = event.detail?.progress;
-        if (Number.isFinite(value)) progress.value = Math.max(0, Math.min(100, value));
+        if (Number.isFinite(value)) setProgress(value);
       });
       cap.addEventListener("error", (event) => reject(new Error(
         event.detail?.message === "rate_limited" ? "rate_limited" : event.detail?.code || "unknown"
@@ -62,6 +86,8 @@ start.addEventListener("click", async () => {
       }, reject);
     });
     if (finished) return;
+    step("solve", "done");
+    step("deliver", "active");
     delivering = true;
     page.dataset.capState = "delivering";
     cancel.disabled = true;
@@ -70,11 +96,13 @@ start.addEventListener("click", async () => {
     if (!response.ok) throw new Error(`delivery_${response.status}`);
     finished = true;
     page.dataset.capState = "complete";
-    progress.value = 100;
+    step("deliver", "done");
+    setProgress(100);
     status.textContent = "验证结果已交回 hb。正在继续这一次操作，最终结果请看终端。现在可以关闭此页。";
     start.textContent = "验证已完成";
     cancel.hidden = true;
   } catch (error) {
+    failCurrent();
     if (delivering) {
       finished = true;
       page.dataset.capState = "uncertain";
@@ -96,6 +124,7 @@ start.addEventListener("click", async () => {
 cancel.addEventListener("click", async () => {
   finished = true;
   page.dataset.capState = "canceled";
+  failCurrent();
   start.disabled = true;
   cancel.disabled = true;
   cap?.widget.remove();
