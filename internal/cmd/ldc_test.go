@@ -3,7 +3,6 @@ package cmd
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -176,10 +175,20 @@ func TestLDCLink(t *testing.T) {
 	}
 }
 
-func TestLDCNeverMixesSitesWhenLookingSomeoneUp(t *testing.T) {
+func TestLDCLookupNeverTrustsATestLafishForTheRealCredit(t *testing.T) {
 	t.Setenv("HB_HOME", t.TempDir())
+	// canceled, so that nothing is sent even if this computer has a login
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	t.Setenv(ldc.EnvOrigin, "")
+	t.Setenv("HB_LAFISH_ORIGIN", "http://127.0.0.1:1")
+	if _, err := findPerson(ctx, "neo"); err == nil || !strings.Contains(err.Error(), "测试 lafish") {
+		t.Fatal(err)
+	}
+	// a test Credit may ask the real lafish
 	t.Setenv(ldc.EnvOrigin, "http://127.0.0.1:1")
-	if _, err := findPerson(context.Background(), "neo"); err == nil || errors.Is(err, context.Canceled) || !strings.Contains(err.Error(), "测试站") {
+	t.Setenv("HB_LAFISH_ORIGIN", "")
+	if _, err := findPerson(ctx, "neo"); err == nil || strings.Contains(err.Error(), "测试 lafish") {
 		t.Fatal(err)
 	}
 }

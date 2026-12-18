@@ -265,8 +265,10 @@ var findPerson = func(ctx context.Context, username string) (*lafish.Person, err
 	if err != nil {
 		return nil, err
 	}
-	if credit.Production() != site.Production() {
-		return nil, errors.New("lafish 和 Credit 一个是线上站、一个是测试站，不互相用")
+	// A test lafish may have made-up people, so it never names who the real
+	// Credit pays. The other way round is fine: only the name is looked up.
+	if credit.Production() && !site.Production() {
+		return nil, errors.New("现在连的是测试 lafish，它查到的人不能用来在线上 Credit 付款")
 	}
 	prof, err := profileName()
 	if err != nil {
