@@ -84,7 +84,7 @@ func runWatch(cmd *cobra.Command, opts watchOptions) error {
 	if err != nil {
 		return err
 	}
-	ses, err := auth.Load(prof, "lafish")
+	ses, err := loadSession(prof, "lafish")
 	if err != nil {
 		return fmt.Errorf("lafish 还没有登录：先运行 `hb login lafish --method token`（%w）", err)
 	}

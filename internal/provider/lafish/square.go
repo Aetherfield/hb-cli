@@ -127,9 +127,9 @@ func (c DiscoveryCard) IsTimedDraw() bool {
 // Link returns the canonical browser URL for this packet.
 func (c DiscoveryCard) Link() string {
 	if code, err := ecoji.Encode(c.ID); err == nil {
-		return Origin + "/🧧/" + code
+		return Origin() + "/🧧/" + code
 	}
-	return Origin + "/activities/" + c.ID
+	return Origin() + "/activities/" + c.ID
 }
 
 // Unit returns the currency/points unit of this packet (default "LDC").

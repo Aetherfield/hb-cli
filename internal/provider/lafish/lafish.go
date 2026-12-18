@@ -20,25 +20,20 @@ import (
 	"hb/internal/provider"
 )
 
-const (
-	Origin     = "https://hb.lafi.sh"
-	sessionURL = Origin + "/api/session"
-)
-
 // tokenRe is a personal token's shape: hbp_ and 32 base64url characters.
 var tokenRe = regexp.MustCompile(`^hbp_[A-Za-z0-9_-]{32}$`)
 
 // ValidToken says whether s looks like a lafish personal token.
 func ValidToken(s string) bool { return tokenRe.MatchString(s) }
 
-func init() { provider.Register(&Lafish{BaseURL: sessionURL, HTTP: httpx.New()}) }
+func init() { provider.Register(&Lafish{HTTP: httpx.New()}) }
 
 type Lafish struct {
-	BaseURL string // session endpoint; overridden in tests
+	BaseURL string // session endpoint; only tests set it
 	HTTP    *httpx.Client
 
-	// API is the API base (default https://hb.lafi.sh/api) and OriginHeader the
-	// Origin sent on mutations (default https://hb.lafi.sh); tests override both.
+	// API is the API base and OriginHeader the Origin sent on mutations. Both
+	// default to the current site's (CurrentSite); tests override them.
 	API          string
 	OriginHeader string
 }
@@ -46,17 +41,18 @@ type Lafish struct {
 func (*Lafish) Name() string { return "lafish" }
 
 func (*Lafish) LoginSpec() provider.LoginSpec {
+	origin := Origin()
 	return provider.LoginSpec{
-		URL:         Origin + "/",
+		URL:         origin + "/",
 		ReadyJS:     `fetch('/api/session',{credentials:'include'}).then(r=>r.json()).then(j=>!!(j&&j.user)).catch(()=>false)`,
 		CSRFJS:      `fetch('/api/session',{credentials:'include'}).then(r=>r.json()).then(j=>(j&&j.csrfToken)||'')`,
-		CookieURLs:  []string{Origin + "/"},
+		CookieURLs:  []string{origin + "/"},
 		CookieNames: []string{"hb_session"},
-		CSRFURL:     sessionURL,
+		CSRFURL:     origin + "/api/session",
 		CSRFField:   "csrfToken",
 		Token: &provider.TokenLogin{
 			Prefix:   "hbp_",
-			CreateAt: "网页「我的 → 个人令牌」（" + Origin + "/me）",
+			CreateAt: "网页「我的 → 个人令牌」（" + origin + "/me）",
 			Valid:    ValidToken,
 		},
 	}
@@ -107,6 +103,9 @@ func (l *Lafish) sessionEndpoint() string {
 }
 
 func (l *Lafish) fetchSession(ctx context.Context, s auth.Session) (sessionResp, error) {
+	if err := sameSite(s); err != nil {
+		return sessionResp{}, err
+	}
 	req, err := http.NewRequest(http.MethodGet, l.sessionEndpoint(), nil)
 	if err != nil {
 		return sessionResp{}, err

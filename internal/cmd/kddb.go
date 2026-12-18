@@ -93,7 +93,7 @@ func openLafish(ctx context.Context) (lafishSession, error) {
 	if err != nil {
 		return lafishSession{}, err
 	}
-	s, err := auth.Load(prof, "lafish")
+	s, err := loadSession(prof, "lafish")
 	if err != nil {
 		return lafishSession{}, err
 	}

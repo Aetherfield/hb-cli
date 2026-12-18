@@ -65,7 +65,7 @@ func TestListSquareAndClaimDirectOutcome(t *testing.T) {
 	if len(sq.Items) != 2 || sq.Items[0].IsTimedDraw() || !sq.Items[1].IsTimedDraw() {
 		t.Fatalf("items=%+v", sq.Items)
 	}
-	if !strings.HasPrefix(sq.Items[0].Link(), Origin+"/🧧/") {
+	if !strings.HasPrefix(sq.Items[0].Link(), ProductionOrigin+"/🧧/") {
 		t.Fatalf("link=%s", sq.Items[0].Link())
 	}
 

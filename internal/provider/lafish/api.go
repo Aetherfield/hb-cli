@@ -45,19 +45,22 @@ func (l *Lafish) apiBase() string {
 	if l.API != "" {
 		return l.API
 	}
-	return Origin + "/api"
+	return Origin() + "/api"
 }
 
 func (l *Lafish) origin() string {
 	if l.OriginHeader != "" {
 		return l.OriginHeader
 	}
-	return Origin
+	return Origin()
 }
 
 // do sends a request with the session. Mutations carry the exact Origin and
 // the CSRF token, as the site's own pages do (requireProtectedMutation).
 func (l *Lafish) do(ctx context.Context, s auth.Session, method, path string, body any) (json.RawMessage, error) {
+	if err := sameSite(s); err != nil {
+		return nil, err
+	}
 	var rdr io.Reader
 	if body != nil {
 		b, err := json.Marshal(body)

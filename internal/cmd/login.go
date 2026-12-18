@@ -139,6 +139,10 @@ func runLogin(cmd *cobra.Command, name string, o loginOpts) error {
 	case methodToken:
 		s, err = loginToken(cmd, p, *spec.Token, o.tokenStdin)
 	case methodExt:
+		// the extension may only read the real sites (its host_permissions)
+		if site, _ := siteKey(p); site != "" {
+			return fmt.Errorf("浏览器扩展只能读线上站点的登录，读不了 %s；测试站请用 --method token、paste 或 clean", site)
+		}
 		s, err = loginExt(ctx, cmd, p, o)
 	case methodClone:
 		s, err = loginClone(ctx, cmd, p, o)
@@ -157,6 +161,10 @@ func runLogin(cmd *cobra.Command, name string, o loginOpts) error {
 
 // finishLogin fills a missing CSRF token, checks the session works, and saves it.
 func finishLogin(ctx context.Context, cmd *cobra.Command, p provider.Provider, prof string, s auth.Session) error {
+	var err error
+	if s.Site, err = siteKey(p); err != nil {
+		return err
+	}
 	if s.CSRF == "" && s.Token == "" { // a personal token has no CSRF token
 		if f, ok := p.(provider.CSRFFetcher); ok {
 			if tok, err := f.FetchCSRF(ctx, s); err == nil {
@@ -586,7 +594,7 @@ func newLogoutCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if err := auth.Delete(prof, args[0]); err != nil {
+			if err := deleteSession(prof, args[0]); err != nil {
 				return err
 			}
 			fmt.Fprintln(cmd.OutOrStdout(), ui.For(cmd.OutOrStdout()).Mark(true)+" "+i18n.T("logout.done", args[0], prof))
@@ -635,7 +643,7 @@ func newWhoamiCmd() *cobra.Command {
 					return err
 				}
 				r := row{Provider: n}
-				s, err := auth.Load(prof, n)
+				s, err := loadSession(prof, n)
 				if err == nil {
 					var id provider.Identity
 					if id, err = p.Whoami(cmd.Context(), s); err == nil {

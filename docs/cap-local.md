@@ -39,7 +39,7 @@ directly; the loopback relay is the transport for that, and nothing more.
 - IPv4 loopback, a random port and a random 256-bit path. The link lives at most five minutes; Ctrl+C, cancelling on
   the page or the timeout closes the server. If the browser does not open, the terminal prints the link.
 - Exact Host, Origin and path checks; cross-site requests are refused. Every POST needs the local Origin.
-- The endpoint must be the known HTTPS Cap host and match the challenged site key, packet and action. Redirects are
+- The endpoint must be on the site's own Cap (`https://cap.lafi.sh`; for a test site, `HB_LAFISH_CAP_ORIGIN`) and match the challenged site key, packet and action. Redirects are
   not followed. Request bodies are capped at 64 KiB, responses at 2 MiB.
 - Cookies, personal tokens and CSRF values stay in the Go process and never reach the page or Cap.
 - One upstream operation at a time; completion is single-use.

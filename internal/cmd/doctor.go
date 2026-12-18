@@ -13,6 +13,7 @@ import (
 	"hb/internal/browser"
 	"hb/internal/httpx"
 	"hb/internal/i18n"
+	"hb/internal/provider/lafish"
 	"hb/internal/store"
 	"hb/internal/ui"
 )
@@ -23,9 +24,14 @@ type doctorTarget struct {
 }
 
 var doctorTargets = []doctorTarget{
-	{"hb.lafi.sh (lafish)", "https://hb.lafi.sh/"},
 	{"credit.linux.do (LDC)", "https://credit.linux.do/"},
 	{"hb.unsnow.org (Unsnow)", "https://hb.unsnow.org/"},
+}
+
+func lafishTarget() doctorTarget {
+	o := lafish.Origin()
+	_, host, _ := strings.Cut(o, "://")
+	return doctorTarget{host + " (lafish)", o + "/"}
 }
 
 type doctorResult struct {
@@ -51,8 +57,8 @@ func newDoctorCmd() *cobra.Command {
 				return err
 			}
 			c := httpx.New()
-			results := make([]doctorResult, 0, len(doctorTargets))
-			for _, t := range doctorTargets {
+			results := make([]doctorResult, 0, len(doctorTargets)+1)
+			for _, t := range append([]doctorTarget{lafishTarget()}, doctorTargets...) {
 				results = append(results, probe(ctx, c, t))
 			}
 

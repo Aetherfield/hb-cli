@@ -194,7 +194,7 @@ func TestSolveCancelAndTimeoutCloseListener(t *testing.T) {
 	for _, cancelPage := range []bool{false, true} {
 		ctx, cancel := context.WithTimeout(context.Background(), 150*time.Millisecond)
 		var address string
-		_, err := Solve(ctx, Options{Endpoint: testEndpoint, Open: func(u string) error {
+		_, err := Solve(ctx, Options{Origin: "https://cap.lafi.sh", Endpoint: testEndpoint, Open: func(u string) error {
 			address = u
 			if cancelPage {
 				r, _ := http.NewRequest("POST", u+"cancel", nil)

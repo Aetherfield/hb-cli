@@ -26,13 +26,15 @@ import (
 var files embed.FS
 
 var page = template.Must(template.ParseFS(files, "web/index.html"))
-var endpointPattern = regexp.MustCompile(`^https://cap\.lafi\.sh/[A-Za-z0-9_-]{1,128}/scope/(claim|register):[A-Za-z0-9_.-]{1,100}/$`)
+var scopePattern = regexp.MustCompile(`^/[A-Za-z0-9_-]{1,128}/scope/(claim|register):[A-Za-z0-9_.-]{1,100}/$`)
 
 var ErrCanceled = errors.New("verification canceled")
 
 const lifetime = 5 * time.Minute
 
 type Options struct {
+	// Origin is the site's Cap service; Endpoint must be a scope of it.
+	Origin   string
 	Endpoint string
 	Title    string
 	// Open uses the person's normal browser, without remote debugging.
@@ -66,7 +68,7 @@ func randomKey() string {
 // Solve opens one short-lived page. A successful redeem is held in memory
 // until the page acknowledges delivery; a browser cannot supply its own token.
 func Solve(ctx context.Context, o Options) (string, error) {
-	if !endpointPattern.MatchString(o.Endpoint) {
+	if scope, ok := strings.CutPrefix(o.Endpoint, o.Origin); o.Origin == "" || !ok || !scopePattern.MatchString(scope) {
 		return "", errors.New("unsupported Cap endpoint")
 	}
 	ctx, cancel := context.WithTimeout(ctx, lifetime)

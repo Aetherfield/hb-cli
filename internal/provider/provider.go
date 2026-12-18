@@ -52,6 +52,12 @@ type CSRFFetcher interface {
 	FetchCSRF(ctx context.Context, s auth.Session) (string, error)
 }
 
+// Sited is implemented by providers that can be pointed at another deployment
+// of their site. Sessions are kept per site; "" is the real one.
+type Sited interface {
+	SiteKey() (string, error)
+}
+
 type Provider interface {
 	Name() string
 	LoginSpec() LoginSpec

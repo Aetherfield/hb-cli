@@ -29,6 +29,9 @@ func NewRoot() *cobra.Command {
 		Version:       version(),
 		SilenceUsage:  true,
 		SilenceErrors: true,
+		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
+			return announceSite(cmd)
+		},
 	}
 	root.PersistentFlags().BoolVar(&flagJSON, "json", false, "output JSON (keys always English, no secrets)")
 	root.PersistentFlags().StringVar(&flagProfile, "profile", "", "profile name (default: config default_profile)")

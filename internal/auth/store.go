@@ -36,9 +36,12 @@ func (c Cookie) AppliesTo(host string) bool {
 
 // Session is everything needed to act as the logged-in user on one site.
 type Session struct {
-	Provider string   `json:"provider"`
-	Cookies  []Cookie `json:"cookies"`
-	CSRF     string   `json:"csrf,omitempty"`
+	Provider string `json:"provider"`
+	// Site is the origin the session was made on, when that is not the provider's
+	// real site (a test deployment); "" is the real one.
+	Site    string   `json:"site,omitempty"`
+	Cookies []Cookie `json:"cookies"`
+	CSRF    string   `json:"csrf,omitempty"`
 	// UserAgent is the browser's User-Agent at login. Sites behind Cloudflare
 	// bind cf_clearance to it, so requests must send the same one.
 	UserAgent string `json:"user_agent,omitempty"`
@@ -54,7 +57,15 @@ type Session struct {
 	SavedAt     time.Time `json:"saved_at"`
 }
 
-func key(profile, provider string) string { return profile + ":" + provider }
+// key keeps the sessions of a test site apart from the real site's, whose key
+// is the one used before there was a choice.
+func key(profile, provider, site string) string {
+	k := profile + ":" + provider
+	if site != "" {
+		k += "@" + site
+	}
+	return k
+}
 
 // Save keeps the session in the OS keychain (Windows Credential Manager, macOS
 // Keychain, Linux Secret Service). Where there is no keychain it falls back to
@@ -65,7 +76,7 @@ func Save(profile string, s Session) error {
 	if err != nil {
 		return err
 	}
-	k := key(profile, s.Provider)
+	k := key(profile, s.Provider, s.Site)
 	if kerr := keyring.Set(service, k, string(b)); kerr != nil {
 		if ferr := saveFallback(k, s); ferr != nil {
 			return fmt.Errorf("neither the keychain (%v) nor the fallback file (%v) could store the session", kerr, ferr)
@@ -78,9 +89,20 @@ func Save(profile string, s Session) error {
 	return nil
 }
 
-// Load reads the session from the keychain, then from the fallback file.
-func Load(profile, provider string) (Session, error) {
-	k := key(profile, provider)
+// Load reads the session of the provider's real site.
+func Load(profile, provider string) (Session, error) { return LoadSite(profile, provider, "") }
+
+// LoadSite reads the session made on one site.
+func LoadSite(profile, provider, site string) (Session, error) {
+	s, err := load(key(profile, provider, site))
+	if err == nil && s.Site != site {
+		return Session{}, fmt.Errorf("the saved session belongs to another site (%q)", s.Site)
+	}
+	return s, err
+}
+
+// load reads from the keychain, then from the fallback file.
+func load(k string) (Session, error) {
 	v, err := keyring.Get(service, k)
 	if err == nil {
 		var s Session
@@ -98,9 +120,12 @@ func Load(profile, provider string) (Session, error) {
 	return Session{}, fmt.Errorf("keychain: %w (and no session in the fallback file)", err)
 }
 
-// Delete removes the session from both places.
-func Delete(profile, provider string) error {
-	k := key(profile, provider)
+// Delete removes the session of the provider's real site.
+func Delete(profile, provider string) error { return DeleteSite(profile, provider, "") }
+
+// DeleteSite removes the session made on one site, from both places.
+func DeleteSite(profile, provider, site string) error {
+	k := key(profile, provider, site)
 	deleteFallback(k)
 	err := keyring.Delete(service, k)
 	if err == nil || errors.Is(err, keyring.ErrNotFound) {

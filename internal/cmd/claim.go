@@ -298,7 +298,12 @@ func confirm(question string, yes bool) error {
 // browser; they start the check themselves. Messages go to w.
 func capCheck(title string, w io.Writer) lafish.HumanCheckFunc {
 	return func(ctx context.Context, c lafish.HumanCheckChallenge) (string, error) {
+		site, err := lafish.CurrentSite()
+		if err != nil {
+			return "", err
+		}
 		return capbridge.Solve(ctx, capbridge.Options{
+			Origin:   site.CapOrigin,
 			Endpoint: c.Endpoint,
 			Title:    title,
 			Open:     zyese.OpenBrowser,
@@ -394,9 +399,9 @@ func showClaimResult(out io.Writer, raw json.RawMessage) error {
 
 func packetLink(id string) string {
 	if code, err := ecoji.Encode(id); err == nil {
-		return lafish.Origin + "/🧧/" + code
+		return lafish.Origin() + "/🧧/" + code
 	}
-	return lafish.Origin
+	return lafish.Origin()
 }
 
 // oneLine keeps a sender-written title from moving the terminal around.

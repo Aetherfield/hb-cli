@@ -17,7 +17,6 @@ import (
 	"hb/internal/provider"
 	"hb/internal/provider/lafish"
 	"hb/internal/provider/unsnow"
-	"hb/internal/store"
 )
 
 // kddbGateway opens a packet's 矿洞夺宝 for the MCP server, with the same game
@@ -84,7 +83,7 @@ func newMCPCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			home, err := store.Home()
+			home, err := mcpHome()
 			if err != nil {
 				return err
 			}
@@ -103,7 +102,7 @@ func newMCPCmd() *cobra.Command {
 			}
 			srv := mcpserver.New(mcpserver.Options{
 				Lafish: lf, Unsnow: un, Kddb: kddbGateway{lf}, ReadOnly: readOnly, Version: version(),
-				Session:    func(site string) (auth.Session, error) { return auth.Load(prof, site) },
+				Session:    func(site string) (auth.Session, error) { return loadSession(prof, site) },
 				Guard:      mcpserver.NewGuard(filepath.Join(home, "mcp-guard.json"), lim, time.Now),
 				GrantGuard: mcpserver.NewGuard(filepath.Join(home, "mcp-grants.json"), mcpserver.DefaultGrantLimits(), time.Now),
 				Audit:      mcpserver.NewAudit(filepath.Join(home, "mcp-audit.jsonl"), time.Now),

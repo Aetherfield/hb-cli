@@ -32,7 +32,14 @@ func (c HumanCheckChallenge) validateCap(id string) error {
 	if !capSiteKey.MatchString(c.SiteKey) || c.CData != id || (c.Action != "claim" && c.Action != "register") {
 		return errors.New("lafish: Cap challenge does not match this packet/action")
 	}
-	want := "https://cap.lafi.sh/" + c.SiteKey + "/scope/" + url.PathEscape(c.Action+":"+id) + "/"
+	site, err := CurrentSite()
+	if err != nil {
+		return err
+	}
+	if site.CapOrigin == "" {
+		return fmt.Errorf("%s 要 Cap 验证，但不知道它的 Cap 在哪：用 %s 指定", site.Origin, EnvCapOrigin)
+	}
+	want := site.CapOrigin + "/" + c.SiteKey + "/scope/" + url.PathEscape(c.Action+":"+id) + "/"
 	if c.Endpoint != want {
 		return errors.New("lafish: unexpected Cap endpoint")
 	}
