@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"hb/internal/auth"
+	"hb/internal/ldc"
 	"hb/internal/provider"
 	"hb/internal/provider/lafish"
 	"hb/internal/store"
@@ -63,6 +64,16 @@ func announceSite(cmd *cobra.Command) error {
 	if !site.Production() {
 		w := cmd.ErrOrStderr()
 		fmt.Fprintln(w, ui.For(w).Warn("[测试站] lafish → "+site.Origin+"（"+lafish.EnvOrigin+"）"))
+	}
+	if strings.HasPrefix(cmd.CommandPath()+" ", "hb ldc ") {
+		credit, err := ldc.CurrentSite()
+		if err != nil {
+			return err
+		}
+		if !credit.Production() {
+			w := cmd.ErrOrStderr()
+			fmt.Fprintln(w, ui.For(w).Warn("[测试站] Credit → "+credit.Origin+"（"+ldc.EnvOrigin+"）"))
+		}
 	}
 	return nil
 }

@@ -97,6 +97,14 @@ var shorts = map[string]string{
 	"hb redeem":          "首页口令兑换：先查匹配到哪些红包，确认后领一个",
 	"hb watch":           "盯 lafish 红包广场，自动领取与定时报名",
 	"hb login":           "登录某个站点并保存会话",
+	"hb ldc":             "用自己的集市应用付 LDC",
+	"hb ldc add":         "保存一个集市应用（Client ID 和 Secret）",
+	"hb ldc apps":        "列出保存的应用",
+	"hb ldc remove":      "删掉一个应用和它的 Secret",
+	"hb ldc pay":         "付 LDC 给一个人",
+	"hb ldc order":       "看付过的单，或查一笔的结果",
+	"hb ldc link":        "把应用填进 lafish 的商户配置",
+	"hb ldc contacts":    "通讯录：用户名和数字 ID",
 	"hb unsnow":          "Unsnow 红包（官方只读接口）",
 	"hb mcp":             "给 AI 助手用的 MCP 服务",
 	"hb unsnow check":    "查一个红包现在能不能领（不会领取）",
@@ -121,6 +129,7 @@ var shorts = map[string]string{
 var groups = []struct{ id, title string }{
 	{"account", "账号"},
 	{"lafish", "lafish（hb.lafi.sh）"},
+	{"ldc", "LDC（credit.linux.do）"},
 	{"unsnow", "Unsnow（hb.unsnow.org）"},
 	{"zyese", "打飞机（zyese.xyz）"},
 	{"ai", "AI 助手"},
@@ -129,6 +138,7 @@ var groups = []struct{ id, title string }{
 var groupOf = map[string]string{
 	"login": "account", "logout": "account", "whoami": "account",
 	"watch": "lafish", "play": "lafish", "claim": "lafish", "redeem": "lafish", "kddb": "lafish", "assets": "lafish",
+	"ldc":    "ldc",
 	"unsnow": "unsnow", "zyese": "zyese", "mcp": "ai",
 }
 

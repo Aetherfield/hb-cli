@@ -101,7 +101,7 @@ func newUnsnowCmd() *cobra.Command {
 					note = st.Dim("已结束")
 				}
 				fmt.Fprintf(out, "%s %s %s  %s\n    %s\n", st.Mark(pk.CanClaim), st.Accent(pk.Creator.Username),
-					st.Dim(typeName(pk.Type)+" · "+progressText(pk.Progress)+" · 总额 "+ldc(pk.TotalAmount)), note, st.Link(pk.Link))
+					st.Dim(typeName(pk.Type)+" · "+progressText(pk.Progress)+" · 总额 "+ldcText(pk.TotalAmount)), note, st.Link(pk.Link))
 			}
 			moreLine(out, st, page, len(pl.List), pl.Total, pl.HasMore)
 			return nil
@@ -177,7 +177,7 @@ func newUnsnowCmd() *cobra.Command {
 			for _, r := range h.List {
 				fmt.Fprintf(out, "%s %s %s  已到账 %s / 总额 %s  %s\n    %s %s\n",
 					st.Dim(when(r.CreatedAt)), st.Accent(typeName(r.Type)), st.Dim(statusName(r.Status)),
-					st.Good(ldc(r.SentAmount)), ldc(r.TotalAmount), st.Dim(fmt.Sprintf("%d/%d 份", r.SentCount, r.Count)),
+					st.Good(ldcText(r.SentAmount)), ldcText(r.TotalAmount), st.Dim(fmt.Sprintf("%d/%d 份", r.SentCount, r.Count)),
 					st.Link(r.Link), st.Dim(wishText(r.Wish)))
 			}
 			moreLine(out, st, sentPage, len(h.List), h.Total, h.HasMore)
@@ -209,7 +209,7 @@ func newUnsnowCmd() *cobra.Command {
 			st := ui.For(out)
 			for _, r := range h.List {
 				fmt.Fprintf(out, "%s %s 来自 %s  %s\n    %s %s\n",
-					st.Dim(when(r.ReceivedAt)), st.Good(ldc(r.ReceivedAmount)), st.Accent(r.CreatorUsername), st.Dim(typeName(r.Type)),
+					st.Dim(when(r.ReceivedAt)), st.Good(ldcText(r.ReceivedAmount)), st.Accent(r.CreatorUsername), st.Dim(typeName(r.Type)),
 					st.Link(r.Link), st.Dim(wishText(r.Wish)))
 			}
 			moreLine(out, st, receivedPage, len(h.List), h.Total, h.HasMore)
@@ -256,7 +256,7 @@ func lookupHint(err error) error {
 
 func writePacket(out io.Writer, u *ui.UI, pk unsnow.Packet) {
 	fmt.Fprintf(out, "%s %s\n", u.Title(pk.Creator.Username+" 的"+typeName(pk.Type)+"红包"),
-		u.Dim(progressText(pk.Progress)+" · 总额 "+ldc(pk.TotalAmount)+" · "+statusName(pk.Status)))
+		u.Dim(progressText(pk.Progress)+" · 总额 "+ldcText(pk.TotalAmount)+" · "+statusName(pk.Status)))
 	if pk.Wish != nil && *pk.Wish != "" {
 		fmt.Fprintf(out, "%s %s\n", u.Dim("祝福"), *pk.Wish)
 	}
@@ -342,7 +342,7 @@ func progressText(p unsnow.Progress) string {
 	return fmt.Sprintf("%d/%d 份", p.Used, p.Total)
 }
 
-func ldc(v float64) string { return fmt.Sprintf("%.2f LDC", v) }
+func ldcText(v float64) string { return fmt.Sprintf("%.2f LDC", v) }
 
 func when(ms int64) string { return time.UnixMilli(ms).Local().Format("01-02 15:04") }
 

@@ -10,8 +10,8 @@ import (
 	"github.com/pelletier/go-toml/v2"
 )
 
-// Limits are the spend guardrails shared by send/transfer/points/move.
-// Zero means "not set", which commands treat as "refuse to spend".
+// Limits are the spend guardrails, in LDC. Zero means "not set": a payment is
+// then only made when the person confirms it on a terminal, never by --yes.
 type Limits struct {
 	PerCommand float64 `toml:"per_command"`
 	Daily      float64 `toml:"daily"`
