@@ -42,13 +42,13 @@ func CurrentSite() (Site, error) {
 		}
 		return prod, nil
 	}
-	origin, err := parseOrigin(rawOrigin)
+	origin, err := ParseOrigin(rawOrigin)
 	if err != nil {
 		return Site{}, fmt.Errorf("%s：%w", EnvOrigin, err)
 	}
 	capOrigin := ""
 	if rawCap != "" {
-		if capOrigin, err = parseOrigin(rawCap); err != nil {
+		if capOrigin, err = ParseOrigin(rawCap); err != nil {
 			return Site{}, fmt.Errorf("%s：%w", EnvCapOrigin, err)
 		}
 	}
@@ -61,9 +61,9 @@ func CurrentSite() (Site, error) {
 	return Site{origin, capOrigin}, nil
 }
 
-// parseOrigin accepts an https origin, or http on this computer only: a
+// ParseOrigin accepts an https origin, or http on this computer only: a
 // session must not cross a network in the clear.
-func parseOrigin(raw string) (string, error) {
+func ParseOrigin(raw string) (string, error) {
 	u, err := url.Parse(raw)
 	if err != nil || u.Hostname() == "" {
 		return "", errors.New("不是一个网址，要像 https://hb.example.com 或 http://127.0.0.1:4195")

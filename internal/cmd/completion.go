@@ -109,13 +109,19 @@ func addCompletions(root *cobra.Command) {
 		find(name).ValidArgsFunction = siteNames
 	}
 	// a link, a packet id or a passcode is the person's to type
-	for _, path := range [][]string{{"watch"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}} {
+	for _, path := range [][]string{{"watch"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}, {"ldc", "add"}, {"ldc", "pay"}, {"ldc", "order"}} {
 		find(path...).ValidArgsFunction = cobra.NoFileCompletions
 	}
 	reg := func(c *cobra.Command, flag string, fn func(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective)) {
 		if err := c.RegisterFlagCompletionFunc(flag, fn); err != nil {
 			panic(err)
 		}
+	}
+	for _, name := range []string{"remove", "link"} {
+		find("ldc", name).ValidArgsFunction = appAliases
+	}
+	for _, name := range []string{"pay", "order"} {
+		reg(find("ldc", name), "app", appAliasFlag)
 	}
 	reg(find("login"), "method", choices(
 		"token", "个人令牌",

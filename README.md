@@ -12,6 +12,7 @@ LINUX DO 红包的命令行工具。一个命令行里看 lafish（hb.lafi.sh）
 **做**：
 
 - **lafish**：登录、看红包信息、领一个红包（`hb claim`）、兑换你手上的口令（`hb claim --code`、`hb redeem`）、提交一次判定、`hb watch` 盯红包广场（直接领取的红包自动领、定时红包自动报名），以及在终端里玩矿洞夺宝（全屏界面，或一行一个命令的安静模式）。
+- **LDC**：用你自己在 LINUX DO Credit 集市里的应用付 LDC 给别人、查单，或者把应用填进 lafish 的商户配置（`hb ldc`）。
 - **Unsnow**：用站点官方的只读接口查口令和红包链接、看广场、看自己发出和领到的记录。
 
 **不做**，这是有意的：
@@ -130,6 +131,37 @@ hb zyese logout
 - 访问令牌和刷新令牌存在系统凭据库里，快到期时自动刷新；刷新失败就删掉，要你重新登录。
 - 断线后会在约两分钟内用同一局重连，没确认的按键按原序号重发。
 
+### LDC
+
+用你自己的集市应用（credit.linux.do → 集市）付 LDC。钱从应用主人的余额出。
+
+```sh
+hb ldc add shop                  # 填 Client ID 和 Secret；核对通过才保存
+hb ldc pay neo 10                # 付 10 LDC 给 @neo，先显示对方资料，你确认后才付
+hb ldc pay neo 10 --id 1         # 自己填数字 ID
+hb ldc order                     # 这台电脑付过的单
+hb ldc order <单号>              # 向 Credit 查一笔
+hb ldc order <单号> --resend     # 结果不明的，用原单号再发一次
+hb ldc link shop                 # 把应用填进 lafish 的商户配置
+hb ldc contacts                  # 通讯录
+```
+
+- **Client ID 和 Secret 就能花钱**，所以只填自己的应用。Secret 存在系统钥匙串里；没有钥匙串时会存进一个没有加密的文件，`hb` 会提醒。
+- Credit 要用户名和数字 ID 都对得上才付。`hb` 依次从通讯录、lafish 找数字 ID，都没有就问你。lafish 只查得到登录过它的人，并且你要先登录 lafish（它支持令牌查人之前，要用 cookie 登录）。付成功的人会记进通讯录。
+- **不会付两次。** 每笔先在本机记下单号再发出，Credit 对同一个单号只收一次。断网或者回答看不懂时，`hb` 拿原单号去查；还查不清就标成「不明」，同一个人同样的数量在弄清以前不能再付。
+- 付款默认要你在终端里确认。`--yes` 不再询问，所以要先在 `config.toml` 里设上限，设了以后手动付款也受它限制：
+
+  ```toml
+  [limits]
+  per_command = 10   # 单笔最多
+  daily = 50         # 一天最多（按这台电脑的记录算）
+  ```
+
+- 手续费由 Credit 按应用主人的支付等级从对方到账里扣，`hb` 查不到具体是多少。
+- `hb ldc link` 会把 Secret 交给 lafish，要用 cookie 登录。一个 Client ID 在 lafish 只归第一个填它的账号，之后换不了。
+- 终端支持 Sixel 时（比如 Windows Terminal 1.22 以上），付款前会显示对方的头像；不支持就只有文字。
+- 余额、流水、转账和 Credit 自带的红包要网页登录和支付密码，这里没有做。`hb mcp` 也没有付款工具。
+
 ## 命令
 
 | 命令 | 作用 |
@@ -142,6 +174,7 @@ hb zyese logout
 | `hb assets fetch\|check\|clean` | 取、核对、删除 Minecraft 图标 |
 | `hb unsnow me\|check\|plaza\|sent\|received` | Unsnow 的只读查询 |
 | `hb zyese login\|me\|stats\|rank\|play\|logout` | 打飞机打字游戏（Luminet OpenAPI） |
+| `hb ldc add\|apps\|remove\|pay\|order\|link\|contacts` | 用自己的集市应用付 LDC |
 | `hb doctor` | 检查配置、浏览器、网络可达和时钟 |
 
 全局选项：`--json`（输出 JSON，键名始终是英文，不含密钥）、`--profile <名>`。`hb <命令> --help` 有每个命令的详细说明。
@@ -220,6 +253,7 @@ cp -r skills/hb-red-packet ~/.claude/skills/   # 配套的 Skill：规定助手�
 | `HB_ASSETS` | Minecraft 图标的缓存目录 |
 | `HB_LAFISH_ORIGIN` | 开发用：让 hb 连另一个 lafish 站点，比如 `http://127.0.0.1:4195`。只接受 https，或本机的 http |
 | `HB_LAFISH_CAP_ORIGIN` | 开发用：那个站点的 Cap 地址，领要 Cap 验证的红包时需要 |
+| `HB_CREDIT_ORIGIN` | 开发用：让 `hb ldc` 连另一个 Credit。应用、通讯录和付款记录按站点分开存，线上和测试不会混用 |
 
 设了 `HB_LAFISH_ORIGIN` 以后，每条命令都会在 stderr 标明连的是测试站。登录按站点分开存，线上的登录不会发给测试站，
 反过来也一样；`hb mcp` 的领取次数和记录也分开算。浏览器扩展只能读线上站点，测试站请用 `--method token`、`paste` 或 `clean`。
