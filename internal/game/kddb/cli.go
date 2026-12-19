@@ -101,7 +101,7 @@ func (s *Shell) load(force bool) error {
 	s.setMe(st.Me)
 	if s.currentCard() == nil { // first time, or the card went away: the lowest card with something left to dig
 		for _, c := range s.cards() {
-			if c.Opened() < len(c.Cells) {
+			if c.Shop == nil && c.Opened() < len(c.Cells) {
 				s.card = c.ID
 				break
 			}
@@ -150,6 +150,8 @@ const helpText = `命令（每条只做一个动作）：
   d <行> <列>  挖一格（也可 d <第几格>）            f [n] 动态      g  收益卡    r  刷新
   u <道具> [行 列]  用道具：sg 望远镜  t 火把  ph/pv/px 附魔镐横/竖/十字  k 钥匙
                     map 藏宝图  p 急迫药水  e y 末影箱(要带 y)  tb h|v|x 附魔台
+                    fl 打火石（点一格：是 TNT 才炸开周围 3×3，不是就白用掉）
+  trade [行 y] 在流浪商人的摊子上交易一次（先 c 到那张卡；不带行号只看）
   claim [y]    领取（不带 y 会再问一次）            l  图例
   b            老板键：清屏和滚动缓冲            h  帮助      q  退出`
 
@@ -182,6 +184,8 @@ func (s *Shell) Exec(line string) (quit bool, err error) {
 		err = s.cmdDig(args)
 	case "u", "use":
 		err = s.cmdUse(args)
+	case "trade":
+		err = s.cmdTrade(args)
 	case "claim":
 		err = s.cmdClaim(args)
 	case "f", "feed":
@@ -203,7 +207,7 @@ var itemCodes = map[string]string{
 	"sg": "spyglass", "spyglass": "spyglass", "t": "torch", "torch": "torch",
 	"ph": "pick-h", "pv": "pick-v", "px": "pick-x", "pick-h": "pick-h", "pick-v": "pick-v", "pick-x": "pick-x",
 	"k": "key", "key": "key", "map": "map", "p": "potion", "potion": "potion",
-	"e": "ender", "ender": "ender", "tb": "table", "table": "table",
+	"e": "ender", "ender": "ender", "fl": "flint", "flint": "flint", "tb": "table", "table": "table",
 }
 
 func codeOf(id string) string {
@@ -270,6 +274,10 @@ func (s *Shell) cmdList() error {
 		mark := " "
 		if c.ID == s.card {
 			mark = "*"
+		}
+		if c.Shop != nil {
+			s.say("%s#%d %s", mark, c.ID, c.Shop.title())
+			continue
 		}
 		name := "普通"
 		if n := BiomeNames[c.Kind]; n != "" {
@@ -477,6 +485,10 @@ func (s *Shell) cmdMap(args []string) error {
 	if c == nil {
 		return errors.New("还没有地图")
 	}
+	if c.Shop != nil {
+		s.sayStall(*c)
+		return nil
+	}
 	name := "普通"
 	if n := BiomeNames[c.Kind]; n != "" {
 		name = n
@@ -547,6 +559,9 @@ func (s *Shell) cmdDig(args []string) error {
 	c := s.currentCard()
 	if c == nil {
 		return errors.New("还没有地图")
+	}
+	if c.Shop != nil {
+		return errors.New("这是流浪商人的摊子，没有能挖的格子；trade 看能换什么")
 	}
 	idx, err := cellArg(args, *c)
 	if err != nil {
@@ -663,6 +678,11 @@ func (s *Shell) cmdUse(args []string) error {
 	if err != nil {
 		return err
 	}
+	return s.used(def, ans)
+}
+
+// used merges the answer to an item or a trade and says what happened.
+func (s *Shell) used(def itemDef, ans UseAnswer) error {
 	s.setMe(ans.Me)
 	if !ans.OK {
 		if ans.Card != nil {
@@ -683,7 +703,7 @@ func (s *Shell) cmdUse(args []string) error {
 		s.st.Game.Left = *ans.Left
 	}
 	line := def.Name + "：" + firstNonEmpty(ans.Text, "用掉了")
-	if n := len(ans.Results); n > 1 {
+	if n := len(ans.Results); n > 1 && def.ID != "flint" {
 		total := 0
 		for _, r := range ans.Results {
 			total += r.Amount

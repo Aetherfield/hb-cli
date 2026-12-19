@@ -34,6 +34,9 @@ func (s *State) Apply(m Live) (inSync bool) {
 			}
 			for _, b := range m.Burned {
 				if b.Index >= 0 && b.Index < len(card.Cells) {
+					if card.Cells[b.Index] == nil && card.Left[b.Kind] > 0 {
+						card.Left[b.Kind]--
+					}
 					card.Cells[b.Index] = &OpenCell{Kind: b.Kind, Burn: 1}
 				}
 			}
@@ -124,6 +127,7 @@ func (g *PublicGame) put(c PublicCard) {
 			c.Cells[i] = cell
 		}
 	}
+	c.Shop.later(old.Shop)
 	*old = c
 }
 

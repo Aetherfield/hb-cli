@@ -17,7 +17,7 @@ var KindNames = map[Kind]string{
 }
 
 var BiomeNames = map[string]string{
-	"end": "末地宝藏", "trial": "试炼密室", "mine": "废弃矿井", "nether": "下界", "deep": "深暗之域",
+	"end": "末地宝藏", "trial": "试炼密室", "mine": "废弃矿井", "nether": "下界", "deep": "深暗之域", "shop": "流浪商人",
 }
 
 type OpenCell struct {
@@ -58,6 +58,7 @@ type PublicCard struct {
 	Cells    []*OpenCell       `json:"cells"` // null = not dug yet
 	Left     map[Kind]int      `json:"left"`
 	Finished bool              `json:"finished"`
+	Shop     *Shop             `json:"shop,omitempty"` // a trader's stall (Kind "shop"): no cell can be dug
 }
 
 type FeedItem struct {
@@ -86,6 +87,7 @@ type Rules struct {
 	Items       int     `json:"items"`              // 1: item bar; 2: second item rules (torch lights a 3x3 on the cell itself)
 	EyeEvery    int     `json:"eyeEvery,omitempty"` // every Nth pearl-spawned card hides an ender eye
 	Hint        string  `json:"hint,omitempty"`     // "hide" (judge v13+): server omits per-card Left counts
+	Merchant    int     `json:"merchant,omitempty"` // traders' stalls and the flint (games opened since 2026-12-19)
 	Step        string  `json:"step"`               // smallest unit of a third-party-points packet
 }
 
@@ -109,6 +111,7 @@ type Items struct {
 	Ender  int            `json:"ender"`
 	Table  int            `json:"table"`
 	Key    int            `json:"key"`
+	Flint  int            `json:"flint"`
 	Pick   map[string]int `json:"pick"` // h, v, x
 }
 
@@ -121,6 +124,7 @@ type DigResult struct {
 	Text      string `json:"text"`
 	NewCardID *int   `json:"newCardId"`
 	Loot      string `json:"loot,omitempty"`
+	Wave      int    `json:"wave,omitempty"` // flint: which TNT blew this cell up, from 1
 }
 
 // Peek is a cell only you know (spyglass or treasure map).
@@ -206,6 +210,7 @@ type Step struct {
 	A int    `json:"a"`
 	P int    `json:"p"`
 	B int    `json:"b,omitempty"`
+	F int    `json:"f,omitempty"` // a danger a flint blew up: nobody was hurt
 }
 type TopEntry struct {
 	UID    int64  `json:"uid"`

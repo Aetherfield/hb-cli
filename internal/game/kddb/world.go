@@ -73,6 +73,9 @@ func tileOf(c PublicCard, current bool) (string, string) {
 	if opened > 0 && filled == 0 {
 		filled = 1
 	}
+	if c.Shop != nil { // a stall has nothing to dig: a solid awning
+		opened, filled = 0, tileW
+	}
 	top := lipgloss.NewStyle().Foreground(lipgloss.Color("15")).Background(lipgloss.Color("236"))
 	bar := lipgloss.NewStyle().Foreground(lipgloss.Color(col)).Background(lipgloss.Color("236"))
 	switch {
