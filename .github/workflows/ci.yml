@@ -46,6 +46,8 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+      - name: every linked module has a licence
+        run: go run ./scripts/licenses docs/licenses/GO-MODULES.txt
       - name: build
         env:
           CGO_ENABLED: "0"

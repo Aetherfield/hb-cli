@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write # sign the provenance
+  attestations: write # and store it
 
 jobs:
   release:
@@ -36,3 +38,8 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # provenance: these archives were built by this workflow from this commit
+      # (gh attestation verify <archive> -R Aetherfield/hb-cli)
+      - uses: actions/attest@v4
+        with:
+          subject-checksums: dist/checksums.txt

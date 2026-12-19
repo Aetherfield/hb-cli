@@ -18,5 +18,9 @@ files. Nothing below is bundled in hb's releases except where marked.
 | 打飞机 (zyese.xyz) OpenAPI | Luminet: the `openapi-v1.yaml` they gave hb, and their OIDC sign-in | Read as a specification for `internal/zyese`, with the client id Luminet registered for hb | No |
 | Unsnow (hb.unsnow.org) | Closed source. Its published read-only CLI API: `https://hb.unsnow.org/openapi.json` (2026-11-15, v1.1.0) | The only API hb calls (`/api/cli/v1/...`, with the account's own personal token); `internal/provider/unsnow`, summarised in `docs/api-notes.md`. The older notes there, from a HAR of the player's own browser session, are background only | No |
 
+Go and the Go modules linked into hb: their licence texts are collected by
+`scripts/licenses` at release time and ship in the archives as
+`docs/licenses/GO-MODULES.txt`.
+
 Minecraft is a trademark of Mojang / Microsoft. hb has no affiliation with
 Minecraft, Mojang, Microsoft, LINUX DO, lafish or Unsnow.
