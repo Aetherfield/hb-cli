@@ -19,7 +19,7 @@ type Person struct {
 }
 
 // FindPerson looks someone up by LINUX DO username; nil when they have never
-// been on the site. The site may take only the cookie for this, not a personal token.
+// been on the site.
 func (l *Lafish) FindPerson(ctx context.Context, s auth.Session, username string) (*Person, error) {
 	raw, err := l.do(ctx, s, http.MethodGet, "/people?username="+url.QueryEscape(username), nil)
 	if err != nil {

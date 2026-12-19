@@ -36,7 +36,7 @@ func (e *APIError) Error() string {
 		return "lafish: 这个红包的发放者不允许用个人令牌领取（也不能用令牌进它的附带网页），请在网页上领"
 	}
 	if e.ByToken && e.Code == "PERSONAL_TOKEN_NOT_ALLOWED" {
-		return "lafish: 这个操作令牌做不了（令牌只管查看、领取、口令兑换和附带网页认人），请在网页上操作"
+		return "lafish: 这个操作令牌做不了（令牌只管查看、领取、口令兑换、附带网页认人和写自己的判定器），请在网页上操作"
 	}
 	return fmt.Sprintf("lafish: HTTP %d %s: %s", e.Status, e.Code, e.Message)
 }

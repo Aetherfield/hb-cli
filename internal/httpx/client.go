@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"math/rand/v2"
 	"net/http"
 	"strconv"
@@ -19,6 +20,7 @@ const UserAgent = "hb-cli/0.1 (+red-packet helper)"
 // automatically: callers schedule the next attempt using RetryAfter.
 type RateLimitedError struct {
 	RetryAfter time.Duration
+	Body       []byte // the answer, for a caller that knows its error codes
 }
 
 func (e *RateLimitedError) Error() string {
@@ -76,8 +78,9 @@ func (c *Client) Do(ctx context.Context, req *http.Request) (*http.Response, err
 		}
 		if resp.StatusCode == http.StatusTooManyRequests {
 			ra := parseRetryAfter(resp.Header.Get("Retry-After"))
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 			resp.Body.Close()
-			return nil, &RateLimitedError{RetryAfter: ra}
+			return nil, &RateLimitedError{RetryAfter: ra, Body: body}
 		}
 		if resp.StatusCode >= 500 && i < attempts-1 {
 			resp.Body.Close()
