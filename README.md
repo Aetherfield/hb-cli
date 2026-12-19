@@ -38,6 +38,8 @@ cd hb-cli
 
 不想装 Go：在仓库的 Releases 页面下载对应系统的压缩包（Windows 和 macOS、Linux 的 amd64 和 arm64 都有，
 Windows 是 `.zip`，其余是 `.tar.gz`），用 `checksums.txt` 核对，把里面的 `hb` 放进 `PATH`。
+从 v0.2.0 起，还可以用 [GitHub CLI](https://cli.github.com) 核对压缩包确实由本仓库的发版工作流编出：
+`gh attestation verify <压缩包> -R Aetherfield/hb-cli`。程序没有代码签名，Windows 和 macOS 第一次运行时可能会提醒。
 
 平台：Windows 是主要的开发环境；macOS 和 Linux 在 CI 里跑 `go vet` 和 `go test`。macOS 有人在日常使用，但没有逐项验证过每个功能。
 

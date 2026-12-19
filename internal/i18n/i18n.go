@@ -29,8 +29,8 @@ var catalog = map[string]map[Lang]string{
 		EN: "hb — red-packet CLI for LINUX DO",
 	},
 	"root.long": {
-		ZH: "查红包、玩矿洞夺宝。领取和人机验证永远由你自己来，hb 不会替你循环、轮询或重试。",
-		EN: "Look up red packets, play 矿洞夺宝. Claiming and human checks are always yours; hb never loops, polls or retries for you.",
+		ZH: "看红包、领红包、玩矿洞夺宝。人机验证永远由你自己来；只有 hb watch 会盯着广场自动领取和报名。",
+		EN: "Look up and claim red packets, play 矿洞夺宝. Human checks are always yours; only hb watch follows the square and claims or registers by itself.",
 	},
 	"login.short": {
 		ZH: "登录某个站点并保存会话",

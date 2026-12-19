@@ -1,5 +1,6 @@
 hb.exe
 /dist/
+/docs/licenses/GO-MODULES.txt
 /.dev-site/
 *.test
 .env
