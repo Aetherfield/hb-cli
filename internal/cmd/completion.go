@@ -90,6 +90,10 @@ func siteNames(_ *cobra.Command, args []string, _ string) ([]cobra.Completion, c
 	return out, cobra.ShellCompDirectiveNoFileComp
 }
 
+func directories(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective) {
+	return nil, cobra.ShellCompDirectiveFilterDirs
+}
+
 func choices(pairs ...string) func(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective) {
 	return func(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective) {
 		return described(pairs...), cobra.ShellCompDirectiveNoFileComp
@@ -109,7 +113,7 @@ func addCompletions(root *cobra.Command) {
 		find(name).ValidArgsFunction = siteNames
 	}
 	// a link, a packet id or a passcode is the person's to type
-	for _, path := range [][]string{{"watch"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}, {"ldc", "add"}, {"ldc", "pay"}, {"ldc", "order"}} {
+	for _, path := range [][]string{{"watch"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}, {"judge", "pull"}, {"judge", "try"}, {"judge", "withdraw"}, {"judge", "listing"}, {"judge", "notice"}, {"ldc", "add"}, {"ldc", "pay"}, {"ldc", "order"}} {
 		find(path...).ValidArgsFunction = cobra.NoFileCompletions
 	}
 	reg := func(c *cobra.Command, flag string, fn func(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective)) {
@@ -123,6 +127,16 @@ func addCompletions(root *cobra.Command) {
 	for _, name := range []string{"pay", "order"} {
 		reg(find("ldc", name), "app", appAliasFlag)
 	}
+	for _, name := range []string{"init", "check", "deploy"} {
+		find("judge", name).ValidArgsFunction = directories
+	}
+	if err := find("judge", "pull").MarkFlagDirname("dir"); err != nil {
+		panic(err)
+	}
+	reg(find("judge", "square"), "tab", choices("all", "全部", "featured", "站长精选"))
+	reg(find("judge", "square"), "sort", choices("recent", "最近", "used", "用得多"))
+	reg(find("square"), "status", choices("active", "进行中", "upcoming", "快开了", "ended", "结束了", "all", "全部"))
+	reg(find("square"), "type", choices("all", "全部", "ldc", "LDC", "fixed", "固定金额", "custom", "自定金额", "random", "随机金额", "timed_draw", "限时开奖"))
 	reg(find("login"), "method", choices(
 		"token", "个人令牌",
 		"ext", "浏览器扩展：用日常浏览器里已有的登录",

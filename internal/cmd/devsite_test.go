@@ -1,18 +1,23 @@
 package cmd
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
+	"net/http/cookiejar"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/zalando/go-keyring"
 
+	"hb/internal/auth"
 	"hb/internal/capbridge"
 	"hb/internal/httpx"
 	"hb/internal/provider/lafish"
@@ -106,6 +111,8 @@ func TestDevSite(t *testing.T) {
 		}
 		t.Fatalf("the seeded packet is not among %d on the square", len(sq.Items))
 	})
+	t.Run("hb square", func(t *testing.T) { ok(t, packetLink(seed.Packets["square"]), "square", "--limit", "100") })
+	t.Run("judge", func(t *testing.T) { judgeOnDevSite(t, ok, refused) })
 	t.Run("claim direct", func(t *testing.T) {
 		ok(t, "领到了：0.10", "claim", packetLink(seed.Packets["direct"]), "--yes")
 	})
@@ -156,4 +163,90 @@ func TestDevSite(t *testing.T) {
 			t.Fatalf("opened=%v err=%v", opened, err)
 		}
 	})
+}
+
+// judgeOnDevSite writes a 判定器 from nothing with the token, then lists it
+// with the cookie.
+func judgeOnDevSite(t *testing.T, ok, refused func(*testing.T, string, ...string)) {
+	dir := filepath.Join(t.TempDir(), "猜口令")
+	ok(t, "已新建", "judge", "init", dir)
+	// its own each time: the site counts a day's new code by what it says
+	js := filepath.Join(dir, "judge.js")
+	edit := func(note string) {
+		b, err := os.ReadFile(js)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b = fmt.Appendf(b, "// %s %d\n", note, time.Now().UnixNano())
+		if err := os.WriteFile(js, b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	edit("first")
+	ok(t, "过了 3 个", "judge", "check", dir)
+	ok(t, "第 1 版", "judge", "deploy", dir)
+	m, err := readManifest(dir)
+	if err != nil || m.ID == "" {
+		t.Fatalf("judge.json: %+v %v", m, err)
+	}
+	edit("second")
+	ok(t, "第 2 版", "judge", "deploy", dir)
+	ok(t, m.ID, "judge", "mine")
+
+	t.Chdir(dir)
+	ok(t, "加 1.00 · 结清", "judge", "try", "--input", "HELLO world")
+	ok(t, "还能再试 2 次", "judge", "try", m.ID, "--version", "1", "--input", "x", "--params", `{"answer":"8","reward":100,"tries":3}`)
+
+	ok(t, "第 2 版", "judge", "pull", m.ID, "--dir", "back")
+	for _, name := range []string{"judge.js", "tests.json"} {
+		sent, _ := os.ReadFile(name)
+		back, err := os.ReadFile(filepath.Join("back", name))
+		if err != nil || !bytes.Equal(sent, back) {
+			t.Errorf("%s came back different (%v)", name, err)
+		}
+	}
+	ok(t, "第 2 版已撤回", "judge", "withdraw", m.ID, "--yes")
+	ok(t, "能用第 1 版", "judge", "mine")
+	refused(t, "个人令牌", "judge", "listing", m.ID, "--listed", "--yes")
+
+	ok(t, "已放到", "judge", "pull", m.ID, "--dir", "copy", "--fork")
+	if err := writeManifest("copy", judgeManifest{Name: "改版", BasedOn: "00000000-0000-4000-8000-000000000000"}); err != nil {
+		t.Fatal(err)
+	}
+	refused(t, "basedOn", "judge", "deploy", "copy")
+
+	old := claimSession
+	cookie := devSiteCookie(t)
+	claimSession = func(context.Context) (lafishSession, error) {
+		return lafishSession{&lafish.Lafish{HTTP: httpx.New()}, cookie}, nil
+	}
+	defer func() { claimSession = old }()
+	ok(t, "公告：先别用", "judge", "notice", m.ID, "--text", "先别用")
+	ok(t, "标记了过时", "judge", "notice", m.ID, "--outdated")
+	ok(t, "在广场里", "judge", "listing", m.ID, "--listed", "--yes")
+	ok(t, "不在广场里", "judge", "listing", m.ID, "--listed=false")
+	// "back" holds the withdrawn version's code
+	refused(t, "撤回的版本不能再部署", "judge", "deploy", "back", "--yes")
+}
+
+// devSiteCookie signs the seeded account in as a browser would, through the
+// local site's stand-in for LINUX DO.
+func devSiteCookie(t *testing.T) auth.Session {
+	t.Helper()
+	jar, _ := cookiejar.New(nil)
+	c := &http.Client{Jar: jar, Timeout: 30 * time.Second}
+	resp, err := c.Get(lafish.Origin() + "/__local/full-app/login?role=recipient&returnTo=%2F")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	u, _ := url.Parse(lafish.Origin() + "/api/session")
+	s := auth.Session{Provider: "lafish", Site: lafish.Origin()}
+	for _, k := range jar.Cookies(u) {
+		s.Cookies = append(s.Cookies, auth.Cookie{Name: k.Name, Value: k.Value, Domain: u.Hostname(), Path: "/"})
+	}
+	if s.CSRF, err = (&lafish.Lafish{HTTP: httpx.New()}).FetchCSRF(context.Background(), s); err != nil {
+		t.Fatal(err)
+	}
+	return s
 }

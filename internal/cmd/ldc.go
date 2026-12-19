@@ -278,12 +278,7 @@ var findPerson = func(ctx context.Context, username string) (*lafish.Person, err
 	if err != nil {
 		return nil, errors.New("没有登录 lafish")
 	}
-	p, err := (&lafish.Lafish{HTTP: httpx.New()}).FindPerson(ctx, s, username)
-	var ae *lafish.APIError
-	if errors.As(err, &ae) && ae.Status == http.StatusUnauthorized && s.Token != "" {
-		return nil, errors.New("lafish 查人目前只认 cookie 登录，现在登录用的是个人令牌")
-	}
-	return p, err
+	return (&lafish.Lafish{HTTP: httpx.New()}).FindPerson(ctx, s, username)
 }
 
 // findPayee works out the numeric id: what was typed, the contacts, lafish,
@@ -433,7 +428,7 @@ func newLDCPayCmd() *cobra.Command {
 		Use:   "pay <用户名> <数量>",
 		Short: "付 LDC 给一个人",
 		Long: "从应用主人的余额付 LDC 给一个人。对方要登录过 Credit。\n\n" +
-			"Credit 要用户名和数字 ID 都对得上才付。hb 依次从通讯录、lafish（要 cookie 登录，对方登录过 lafish 才查得到）找数字 ID，\n" +
+			"Credit 要用户名和数字 ID 都对得上才付。hb 依次从通讯录、lafish（要登录，对方登录过 lafish 才查得到）找数字 ID，\n" +
 			"都没有就问你。付成功以后记进通讯录。\n\n" +
 			"每笔只发一次。结果不明时（比如断网）会拿单号去查，不会换个单号重付；还查不清就用 hb ldc order <单号> 接着处理。",
 		Example: "  hb ldc pay neo 10\n  hb ldc pay neo 0.5 --app shop --remark 奶茶",

@@ -16,7 +16,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = "https://github.com/LeUKi/hb.git";
-const COMMIT = "6a1b2c2"; // the one hb's contracts were last read at
+const COMMIT = "dd2018a"; // the one hb's contracts were last read at
 const ORIGIN = "http://127.0.0.1:4195";
 const CAP_ORIGIN = "http://127.0.0.1:4187";
 const CONTROL = "http://127.0.0.1:4196";
@@ -159,6 +159,17 @@ async function merchantOf(author) {
 async function seed() {
   const author = await signIn("author");
   const merchant = await merchantOf(author);
+  // 代码判定 is off on a new site; the author is its 站长 here
+  const { settings } = await author.api("GET", "/admin/judge/settings");
+  const { version, updatedAt: _, ...judging } = settings;
+  if (!judging.enabled || judging.dailyDeployLimit < 20)
+    await author.api("PUT", "/admin/judge/settings", {
+      ...judging,
+      enabled: true,
+      dailyDeployLimit: 20,
+      dailyDeployLimitPlus: Math.max(20, judging.dailyDeployLimitPlus),
+      expectedVersion: version,
+    });
   const tag = randomUUID().slice(0, 6);
   const open = async (title, more) => {
     const { activity } = await author.api("POST", "/activities", {

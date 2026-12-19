@@ -278,6 +278,11 @@ func describeItem(it lafish.RedemptionItem) string {
 
 // confirm asks y/n on a terminal; elsewhere only --yes goes ahead.
 func confirm(question string, yes bool) error {
+	return confirmAs(question, "领取", "没有领取", yes)
+}
+
+// confirmAs is confirm with the words for yes and for having said no.
+func confirmAs(question, affirm, declined string, yes bool) error {
 	if yes {
 		return nil
 	}
@@ -285,11 +290,11 @@ func confirm(question string, yes bool) error {
 		return errors.New("不是交互终端：确认要提交的话加 --yes")
 	}
 	ok := false
-	if err := huh.NewConfirm().Title(question).Affirmative("领取").Negative("算了").Value(&ok).Run(); err != nil {
+	if err := huh.NewConfirm().Title(question).Affirmative(affirm).Negative("算了").Value(&ok).Run(); err != nil {
 		return err
 	}
 	if !ok {
-		return errors.New("没有领取")
+		return errors.New(declined)
 	}
 	return nil
 }
