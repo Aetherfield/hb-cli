@@ -349,7 +349,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.st.Game.Left = *msg.ans.Left
 		}
 		m.notice = msg.def.Name + "：" + firstNonEmpty(msg.ans.Text, "用掉了")
-		if len(msg.ans.Results) > 1 {
+		if len(msg.ans.Results) > 1 && msg.def.ID != "flint" { // the flint's own words already add it up
 			total := 0
 			for _, r := range msg.ans.Results {
 				total += r.Amount
@@ -556,6 +556,10 @@ func (m *Model) act(c *PublicCard) (tea.Model, tea.Cmd) {
 		m.notice = "上一个请求还没回来，等一下。"
 		return m, nil
 	}
+	if c.Shop != nil {
+		m.askTrade(c)
+		return m, nil
+	}
 	if m.mode == modeAim && m.aim != nil {
 		d := *m.aim
 		if why := aimProblem(d, c, m.cur, m.st.Game.Rules); why != "" {
@@ -643,6 +647,14 @@ func (m *Model) move(c *PublicCard, dx, dy int) {
 	if c == nil || c.Size == 0 {
 		return
 	}
+	if c.Shop != nil { // a stall: up and down choose a row, left and right leave
+		if n := m.stallRow(c) + dy; dy != 0 && n >= 0 && n < c.Shop.size() {
+			m.cur = n
+			return
+		}
+		m.crossEdge(c, dx, dy)
+		return
+	}
 	x, y := m.cur%c.Size+dx, m.cur/c.Size+dy
 	if x >= 0 && y >= 0 && x < c.Size && y < c.Size {
 		m.cur = y*c.Size + x
@@ -689,6 +701,9 @@ func (m *Model) crossEdge(c *PublicCard, dx, dy int) {
 		row = o.Size - 1
 	}
 	m.cur = min(row, o.Size-1)*o.Size + min(col, o.Size-1)
+	if o.Shop != nil {
+		m.cur = 0
+	}
 }
 
 func nextZoom(z int) int {

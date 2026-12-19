@@ -287,7 +287,11 @@ func TestEnchantingTableOffersOnlyTheGivenShapes(t *testing.T) {
 
 func TestAimRulesDependOnTheItemRules(t *testing.T) {
 	c := card(1, 0, 0, 3)
-	torch, key := itemDefs[1], itemDefs[5]
+	def := map[string]itemDef{}
+	for _, d := range itemDefs {
+		def[d.ID] = d
+	}
+	torch, key := def["torch"], def["key"]
 	if aimProblem(torch, &c, 0, Rules{Items: 1}) == "" {
 		t.Error("first item rules: a torch needs a cell below and right of the top-left")
 	}

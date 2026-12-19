@@ -37,6 +37,7 @@ func inv(me Me, f func(*Items) int) int {
 // itemDefs is the toolbar, in the web page's order.
 var itemDefs = []itemDef{
 	{"spyglass", "望远镜", "望", useAim, "看一格是什么（只有你看得见）", func(m Me) int { return m.Spyglasses }},
+	{"flint", "打火石", "火", useAim, "点一格没挖开的：是 TNT 就炸开周围 3×3，都归你、不扣分，炸到的 TNT 接着炸；不是 TNT 就白用掉", func(m Me) int { return inv(m, func(i *Items) int { return i.Flint }) }},
 	{"torch", "火把", "炬", useAim, "插在一格上，大家都看得见它周围的危险", func(m Me) int { return inv(m, func(i *Items) int { return i.Torch }) }},
 	{"pick-h", "附魔镐·横", "横", useAim, "一次挖开横向三格，不花机会", func(m Me) int { return pick(m, "h") }},
 	{"pick-v", "附魔镐·竖", "竖", useAim, "一次挖开竖向三格，不花机会", func(m Me) int { return pick(m, "v") }},
@@ -66,8 +67,15 @@ func aimProblem(d itemDef, c *PublicCard, idx int, rules Rules) string {
 	if c == nil || idx < 0 || idx >= len(c.Cells) {
 		return "先选一格"
 	}
+	if c.Shop != nil {
+		return "这是流浪商人的摊子，用不了道具"
+	}
 	row, col := idx/c.Size, idx%c.Size
 	switch d.ID {
+	case "flint":
+		if c.Closed || c.Cells[idx] != nil || c.Fixed[fmt.Sprint(idx)] != "" {
+			return "打火石要点没挖开的格子"
+		}
 	case "torch":
 		// first item rules: the torch sits on a corner (needs a cell with a row and column above and left)
 		if rules.Items != 2 && (row < 1 || col < 1) {

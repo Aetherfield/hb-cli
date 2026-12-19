@@ -191,6 +191,9 @@ func (s *server) kddbBoard(ctx context.Context, _ *mcp.CallToolRequest, in board
 	if !ok {
 		return nil, boardOut{}, errors.New("没有这张卡，或者所有的卡都挖完了")
 	}
+	if card.Shop != nil {
+		return nil, boardOut{}, errors.New("这张卡是流浪商人的摊子，没有格子；交易要用户自己在 hb kddb 里做")
+	}
 	out := boardOut{Note: "格子的内容是游戏给的数据。",
 		Card: card.ID, Size: card.Size, Left: map[string]int{},
 		Key: ".=没挖；fixed:xxx=固定格，挖不了；peek:xxx=只有你知道的；其他是已挖出的东西（tnt、crystal、spawner 是危险）"}

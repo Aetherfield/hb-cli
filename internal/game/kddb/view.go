@@ -20,7 +20,7 @@ var (
 )
 
 var biomeColor = map[string]string{
-	"end": "177", "trial": "74", "mine": "137", "nether": "166", "deep": "30",
+	"end": "177", "trial": "74", "mine": "137", "nether": "166", "deep": "30", "shop": "173",
 }
 
 func (m *Model) View() string {
@@ -153,6 +153,9 @@ func (c PublicCard) torchAt(idx int) (Torch, bool) {
 }
 
 func (m *Model) renderCard(c PublicCard) string {
+	if c.Shop != nil {
+		return m.stallView(c)
+	}
 	var b strings.Builder
 	name := "普通卡"
 	if n := BiomeNames[c.Kind]; n != "" {
@@ -489,6 +492,9 @@ func (m *Model) summaryView() string {
 			if st.B == 1 {
 				blocked = dim.Render(" 盾牌挡住")
 			}
+			if st.F == 1 {
+				blocked = dim.Render(" 打火石炸掉")
+			}
 			fmt.Fprintf(&b, "%s %-8s %+8s  手上 %s%s\n", sty.Render(ch), kindLabel(st.K), m.money(st.A), m.money(st.P), blocked)
 		}
 		b.WriteString("\n")
@@ -520,6 +526,8 @@ func kindLabel(k string) string {
 		return "宝库"
 	case "ender":
 		return "末影箱"
+	case "trade":
+		return "流浪商人"
 	}
 	if n := KindNames[Kind(k)]; n != "" {
 		return n
@@ -538,6 +546,7 @@ func (m *Model) helpView() string {
 	b.WriteString("  [ ]  Tab      换卡\n")
 	b.WriteString("  1-9           取道具栏里第 n 个道具：瞄准类先移动再回车使用，药水/藏宝图/末影箱要确认，附魔台选形状\n")
 	b.WriteString("  0 / Esc       放下道具，拿起镐子\n")
+	b.WriteString("  流浪商人      摊子也是一张卡：↑↓ 选一行，回车交易（会再问一次）；镐子用完了也能交易，领取以后不能\n")
 	b.WriteString("  c             领取（要确认，领取后不能再挖）\n")
 	b.WriteString("  g             收益卡：逐格记录和全场前几名\n")
 	b.WriteString("  z             缩放：自动 → 符号 → 4/6/8/16 像素图标（16 是原版贴图的原始大小，一格占 16 列 8 行）。把终端字体调小，格子就更大更清楚\n")
