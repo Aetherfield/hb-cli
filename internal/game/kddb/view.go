@@ -466,7 +466,7 @@ func (m *Model) hint() string {
 	case modeConfirm, modeChoose:
 		return ""
 	}
-	return dim.Render("←↑↓→/hjkl 或鼠标 移动  空格/回车 挖  1-9 道具  [ ] 换卡  c 领取  g 收益卡  z 缩放  r 刷新  ? 帮助  q 退出")
+	return dim.Render("←↑↓→/hjkl 或鼠标 移动  空格/回车 挖  1-9 道具  [ ] 换卡  n 定位  c 领取  g 收益卡  z 缩放  r 刷新  ? 帮助  q 退出")
 }
 
 // ---- overlays ----
@@ -546,6 +546,7 @@ func (m *Model) helpView() string {
 	b.WriteString("  [ ]  Tab      换卡\n")
 	b.WriteString("  1-9           取道具栏里第 n 个道具：瞄准类先移动再回车使用，药水/藏宝图/末影箱要确认，附魔台选形状\n")
 	b.WriteString("  0 / Esc       放下道具，拿起镐子\n")
+	b.WriteString("  n / N  f      跳到下一个 / 上一个火把、流浪商人、宝库；f 选只找哪一种。只移动光标，不会挖\n")
 	b.WriteString("  流浪商人      摊子也是一张卡：↑↓ 选一行，回车交易（会再问一次）；镐子用完了也能交易，领取以后不能\n")
 	b.WriteString("  c             领取（要确认，领取后不能再挖）\n")
 	b.WriteString("  g             收益卡：逐格记录和全场前几名\n")

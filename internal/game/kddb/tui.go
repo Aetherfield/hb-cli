@@ -127,7 +127,8 @@ type Model struct {
 	width    int
 	height   int
 
-	zoom    int // 0 auto, -1 symbols, else a fixed icon size in pixels (4, 6, 8)
+	find    string // which kind of thing n and N go to; "" is all
+	zoom    int    // 0 auto, -1 symbols, else a fixed icon size in pixels (4, 6, 8)
 	masters map[Kind]grid
 	icons   map[iconKey]grid
 	stones  map[stoneKey]grid
@@ -506,7 +507,7 @@ func (m *Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	// anything that acts waits for the answer
 	if m.busy {
 		switch s {
-		case "left", "h", "right", "l", "up", "k", "down", "j", "[", "shift+tab", "pgup", "]", "tab", "pgdown":
+		case "left", "h", "right", "l", "up", "k", "down", "j", "n", "N", "f", "[", "shift+tab", "pgup", "]", "tab", "pgdown":
 		default:
 			return m, nil
 		}
@@ -521,6 +522,12 @@ func (m *Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.move(c, 0, -1)
 	case "down", "j":
 		m.move(c, 0, 1)
+	case "n":
+		m.jump(1)
+	case "N":
+		m.jump(-1)
+	case "f":
+		m.nextFind()
 	case "[", "shift+tab", "pgup":
 		m.stepCard(-1)
 	case "]", "tab", "pgdown":

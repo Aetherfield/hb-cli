@@ -151,6 +151,7 @@ const helpText = `命令（每条只做一个动作）：
   u <道具> [行 列]  用道具：sg 望远镜  t 火把  ph/pv/px 附魔镐横/竖/十字  k 钥匙
                     map 藏宝图  p 急迫药水  e y 末影箱(要带 y)  tb h|v|x 附魔台
                     fl 打火石（点一格：是 TNT 才炸开周围 3×3，不是就白用掉）
+  find [种类]  火把、摊子、宝库在哪：green yellow orange red shop vault，不写就全列
   trade [行 y] 在流浪商人的摊子上交易一次（先 c 到那张卡；不带行号只看）
   claim [y]    领取（不带 y 会再问一次）            l  图例
   b            老板键：清屏和滚动缓冲            h  帮助      q  退出`
@@ -184,6 +185,8 @@ func (s *Shell) Exec(line string) (quit bool, err error) {
 		err = s.cmdDig(args)
 	case "u", "use":
 		err = s.cmdUse(args)
+	case "find":
+		err = s.cmdFind(args)
 	case "trade":
 		err = s.cmdTrade(args)
 	case "claim":
