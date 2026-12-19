@@ -41,6 +41,14 @@ Windows 是 `.zip`，其余是 `.tar.gz`），用 `checksums.txt` 核对，把�
 从 v0.2.0 起，还可以用 [GitHub CLI](https://cli.github.com) 核对压缩包确实由本仓库的发版工作流编出：
 `gh attestation verify <压缩包> -R Aetherfield/hb-cli`。程序没有代码签名，Windows 和 macOS 第一次运行时可能会提醒。
 
+从 v0.2.1 起，在终端里用发布的版本时，hb 每天向 GitHub 查一次有没有新版（没查到就隔一小时再试），有就在命令结束后提示一行，不会自己下载或更新。
+请求里没有账号信息。脚本、`--json`、`hb mcp` 和直接 `go build` 的版本不查。不想要就设环境变量 `HB_NO_UPDATE_CHECK=1`，或在 `config.toml` 里写：
+
+```toml
+[update]
+check = false
+```
+
 平台：Windows 是主要的开发环境；macOS 和 Linux 在 CI 里跑 `go vet` 和 `go test`。macOS 有人在日常使用，但没有逐项验证过每个功能。
 
 ## 开始用
@@ -342,7 +350,7 @@ node scripts/dev-site.mjs --seed   # 站点开着时，再造一批红包和一�
 改仓库根目录的 `VERSION`（`<major>.<minor>.<patch>`）并提交，然后打同名标签：
 
 ```sh
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.2.1 && git push origin v0.2.1
 ```
 
 `release` 工作流会核对标签和 `VERSION` 一致，跑 `go vet`、`go test`，用 goreleaser 编出六个平台的压缩包，附到一个**草稿**
