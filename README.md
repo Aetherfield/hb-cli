@@ -52,6 +52,10 @@ hb login lafish        # 选一种登录方式，会话存进系统钥匙串
 hb whoami              # 看各站点现在登录的是谁
 hb watch               # 盯红包广场：直接领的红包自动领取，定时红包自动报名（Ctrl-C 停止）
 hb watch --no-claim    # 只看广场提醒新红包，不自动领取或报名
+hb watch --notify      # 要你自己动手的红包（口令、判定、人机验证）另外弹系统通知
+hb notify add ntfy     # 这些通知也推到手机（ntfy 或 bark）
+hb received            # 我领到和报名的红包，带金额和发放状态
+hb sent                # 我发出的红包
 hb play <红包链接|id>   # 认出矿洞夺宝就进终端游戏；否则看文字信息
 hb claim <红包链接|id>              # 领一个点一下就领的红包（先显示信息，你确认后提交一次）
 hb claim <红包链接|id> --code 口令   # 在这个红包的页上兑换口令
@@ -72,6 +76,28 @@ hb redeem 口令                      # 首页口令兑换：先查匹配到哪�
   hb 会告诉你要等多久，不会自动重试。
 - 站长可以暂时关掉个人令牌，发红包的人也可以在某个红包上不允许用令牌领；这两种情况 hb 都会说明原因，这时到网页上操作。
 - **用令牌领的红包，名单上名字后面会有一把灰色钥匙**，别人能看出这是脚本或客户端领的，不是在网页上点的。
+
+系统通知（`hb watch --notify`）：
+
+- 默认不弹。`--notify` 只弹要你自己动手的；`--notify=all` 连自动领到、报上名的也弹。想一直开着，在 `config.toml` 里写：
+
+  ```toml
+  [watch]
+  notify = "manual"
+  ```
+
+- 开始时广场上已有的只合并弹一条；之后每一轮最多逐个弹 3 条，其余合并成一条。
+- Windows：以 hb 的名字弹，点一下打开红包页。为此 hb 会在当前用户的注册表里登记 `HKCU\Software\Classes\AppUserModelId\Aetherfield.hb`，图标放在配置目录的 `icon.png`；不用了，两个都可以直接删。登记不了时显示为 Windows PowerShell。
+- macOS：装了 [terminal-notifier](https://github.com/julienXX/terminal-notifier)（`brew install terminal-notifier`）就用它，点一下打开红包页，第一次要允许它发通知；没装就用系统自带的 `osascript`，点了不会打开红包。
+- Linux：直接和桌面的通知服务（D-Bus）说话，hb 还开着的时候点一下打开红包页。桌面不支持点击的，把链接写在通知里。
+- 系统开着勿扰，或者关掉了对应程序的通知，就看不到。终端里照常会写。用 `hb notify test` 试一下；macOS 和 Linux 的真实桌面上还没有试过。
+
+推到手机（`hb notify`）：
+
+- `hb notify add ntfy` 填 `https://ntfy.sh/你的主题`，`hb notify add bark` 填 `https://api.day.app/你的key`，自己架的服务器也行。保存前先推一条测试。每种存一个，再加就是换掉；`hb notify remove` 删掉。
+- 加了以后，`hb watch --notify` 弹什么就推什么。没有桌面的服务器上也能推。
+- 推送会经过对应的服务器，红包标题、发红包的人和红包链接它都看得到。ntfy.sh 的主题默认没有密码，知道主题名的人都能看、能发，起个别人猜不到的；要访问令牌的主题加 `--token`。
+- 地址和令牌存在系统钥匙串里，`hb notify list` 只显示服务器。推不出去不重试，终端里说一次。
 
 领红包和兑换口令：
 
@@ -190,7 +216,9 @@ hb ldc contacts                  # 通讯录
 | `hb login [站点]` / `hb logout [站点]` | 登录并保存会话 / 删除已保存的会话 |
 | `hb whoami` | 各站点当前登录的身份 |
 | `hb square` | 看一眼 lafish 红包广场，不领取（`--status`、`--type`、`--limit`） |
-| `hb watch` | 盯 lafish 红包广场，自动领取与定时报名（`--interval`、`--no-claim`、`--no-register`） |
+| `hb watch` | 盯 lafish 红包广场，自动领取与定时报名（`--interval`、`--no-claim`、`--no-register`、`--notify`） |
+| `hb notify add\|list\|remove\|test` | 把 `hb watch` 的通知推到手机（ntfy、Bark），发测试通知 |
+| `hb received` / `hb sent` | 我在 lafish 领到和报名的红包 / 我发出的红包（`--status`、`--limit`） |
 | `hb play <红包>` | 玩一个 lafish 红包（`--mode auto\|tui\|cli\|text`） |
 | `hb judge init\|check\|deploy\|try\|pull\|mine\|square\|withdraw\|listing\|notice` | 在本地写 lafish 代码判定器 |
 | `hb kddb <红包>` | 直接进矿洞夺宝（等价于识别为矿洞夺宝的 `hb play`） |

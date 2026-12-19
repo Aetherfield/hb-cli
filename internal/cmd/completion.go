@@ -137,6 +137,17 @@ func addCompletions(root *cobra.Command) {
 	reg(find("judge", "square"), "sort", choices("recent", "最近", "used", "用得多"))
 	reg(find("square"), "status", choices("active", "进行中", "upcoming", "快开了", "ended", "结束了", "all", "全部"))
 	reg(find("square"), "type", choices("all", "全部", "ldc", "LDC", "fixed", "固定金额", "custom", "自定金额", "random", "随机金额", "timed_draw", "限时开奖"))
+	for _, name := range []string{"add", "remove"} {
+		find("notify", name).ValidArgsFunction = func(_ *cobra.Command, args []string, _ string) ([]cobra.Completion, cobra.ShellCompDirective) {
+			if len(args) > 0 {
+				return nil, cobra.ShellCompDirectiveNoFileComp
+			}
+			return described("ntfy", "ntfy.sh 或自己的服务器", "bark", "iPhone 上的 Bark"), cobra.ShellCompDirectiveNoFileComp
+		}
+	}
+	reg(find("watch"), "notify", choices("off", "不弹", "manual", "只弹要你自己动手的", "all", "领到和报上名的也弹"))
+	reg(find("sent"), "status", choices("all", "全部", "draft", "草稿", "active", "进行中", "ended", "结束了"))
+	reg(find("received"), "status", choices("all", "全部", "active", "进行中", "ended", "结束了"))
 	reg(find("login"), "method", choices(
 		"token", "个人令牌",
 		"ext", "浏览器扩展：用日常浏览器里已有的登录",

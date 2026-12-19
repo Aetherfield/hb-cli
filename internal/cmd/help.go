@@ -81,6 +81,7 @@ var flagUsage = map[string]string{
 	"no-register":     "不自动报名限时开奖红包（只领直接开抢的红包）",
 	"no-upcoming":     "不检查即将开放的定时红包",
 	"once":            "只检查一轮当前广场就退出",
+	"notify":          "系统通知（hb notify 加过的手机推送也发）：off 不弹 | manual 只弹要你自己动手的（只写 --notify 就是它）| all 领到和报上名的也弹",
 	"no-descriptions": "补全时不带说明",
 }
 
@@ -96,8 +97,15 @@ var shorts = map[string]string{
 	"hb claim":           "领一个 lafish 红包（直接领取，或在红包页兑换口令）",
 	"hb redeem":          "首页口令兑换：先查匹配到哪些红包，确认后领一个",
 	"hb watch":           "盯 lafish 红包广场，自动领取与定时报名",
+	"hb notify":          "把 hb watch 的通知推到手机（ntfy、Bark）",
+	"hb notify add":      "加一个推送，已有的换成新的",
+	"hb notify list":     "列出加过的推送",
+	"hb notify remove":   "删掉一个推送和它的地址",
+	"hb notify test":     "每个通知渠道各发一条测试",
 	"hb login":           "登录某个站点并保存会话",
 	"hb square":          "看一眼 lafish 红包广场",
+	"hb sent":            "我在 lafish 发出的红包",
+	"hb received":        "我在 lafish 领到和报名的红包",
 	"hb judge":           "在本地写 lafish 代码判定器",
 	"hb ldc":             "用自己的集市应用付 LDC",
 	"hb ldc add":         "保存一个集市应用（Client ID 和 Secret）",
@@ -139,7 +147,7 @@ var groups = []struct{ id, title string }{
 
 var groupOf = map[string]string{
 	"login": "account", "logout": "account", "whoami": "account",
-	"square": "lafish", "judge": "lafish", "watch": "lafish", "play": "lafish", "claim": "lafish", "redeem": "lafish", "kddb": "lafish", "assets": "lafish",
+	"square": "lafish", "sent": "lafish", "received": "lafish", "judge": "lafish", "watch": "lafish", "notify": "lafish", "play": "lafish", "claim": "lafish", "redeem": "lafish", "kddb": "lafish", "assets": "lafish",
 	"ldc":    "ldc",
 	"unsnow": "unsnow", "zyese": "zyese", "mcp": "ai",
 }
