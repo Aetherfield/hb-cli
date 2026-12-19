@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const UserAgent = "hb-cli/0.1 (+red-packet helper)"
+const UserAgent = "hb-cli/0.2 (+red-packet helper)"
 
 // RateLimitedError is returned on HTTP 429. The client never retries it
 // automatically: callers schedule the next attempt using RetryAfter.

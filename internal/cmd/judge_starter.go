@@ -1,6 +1,8 @@
 package cmd
 
-// What hb judge init writes: a 判定器 that works, with its tests.
+// What hb judge init writes: a 判定器 that works, with its tests. Modelled on the
+// examples of lafish's judge kit (github.com/LeUKi/hb kit/, MIT, see
+// docs/licenses/LAFISH-KIT-LICENSE).
 
 const starterJudgeJS = `// 示例判定器：答对口令领固定金额（单位：分）
 // 用 hb judge check 检查并跑测试，通过后用 hb judge deploy 部署。
