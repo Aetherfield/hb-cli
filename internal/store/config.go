@@ -17,10 +17,16 @@ type Limits struct {
 	Daily      float64 `toml:"daily"`
 }
 
+// Watch is hb watch's own settings.
+type Watch struct {
+	Notify string `toml:"notify"` // off | manual | all; empty is off
+}
+
 type Config struct {
 	Lang           string `toml:"lang"`
 	DefaultProfile string `toml:"default_profile"`
 	Limits         Limits `toml:"limits"`
+	Watch          Watch  `toml:"watch"`
 }
 
 // Home returns the hb data directory: $HB_HOME, else the user config dir + "hb".

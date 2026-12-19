@@ -116,6 +116,15 @@ func TestDevSite(t *testing.T) {
 	t.Run("claim direct", func(t *testing.T) {
 		ok(t, "领到了：0.10", "claim", packetLink(seed.Packets["direct"]), "--yes")
 	})
+	t.Run("received", func(t *testing.T) {
+		ok(t, "领到 0.10 LDC", "received")
+		ok(t, packetLink(seed.Packets["direct"]), "received", "--status", "active", "--json")
+		refused(t, "--status", "received", "--status", "draft")
+	})
+	t.Run("sent", func(t *testing.T) {
+		ok(t, "一共发过", "sent")
+		ok(t, `"items"`, "sent", "--status", "ended", "--json")
+	})
 	t.Run("claim with a wrong code", func(t *testing.T) {
 		ok(t, "口令不对", "claim", seed.Packets["password"], "--code", "肯定不是这个", "--yes")
 	})

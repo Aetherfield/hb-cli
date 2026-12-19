@@ -17,8 +17,10 @@ import (
 
 	"hb/internal/auth"
 	"hb/internal/httpx"
+	"hb/internal/notify"
 	"hb/internal/provider"
 	"hb/internal/provider/lafish"
+	"hb/internal/store"
 	"hb/internal/ui"
 )
 
@@ -44,6 +46,7 @@ type watchOptions struct {
 	NoUpcoming bool
 	Once       bool
 	JSON       bool
+	Notify     string // off | manual | all; "" is off
 }
 
 func newWatchCmd() *cobra.Command {
@@ -61,10 +64,29 @@ func newWatchCmd() *cobra.Command {
 边界与限制（代码强制）：
 - 自动领取和报名只用个人令牌（hb login lafish --method token）：遵循发红包人的「允许用令牌领」开关，名单上照常显示令牌标记；只看广场不领时可用 --no-claim。
 - 要求人机验证、口令或代码判定的红包一律不试、不过验证，只在终端给出红包链接。
-- 轮询间隔不低于 4 秒（站点个人令牌广场限流为每分钟 20 次），并遵循账号提交冷却与 429 Retry-After。`,
+- 轮询间隔不低于 4 秒（站点个人令牌广场限流为每分钟 20 次），并遵循账号提交冷却与 429 Retry-After。
+
+系统通知（--notify）：要你自己动手的红包（口令、代码判定、人机验证）除了写在终端，还弹一条系统通知，
+hb notify add 加过 ntfy 或 Bark 的也推一条；--notify=all 连自动领到和报上名的也弹。想一直开着，在 config.toml 里写：
+[watch]
+notify = "manual"
+开始时广场上已有的只合并弹一条，之后每一轮最多逐个弹 3 条。`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			opts.JSON = flagJSON
+			if !cmd.Flags().Changed("notify") {
+				cfg, err := store.Load()
+				if err != nil {
+					return err
+				}
+				opts.Notify = cfg.Watch.Notify
+			}
+			if opts.Notify == "" {
+				opts.Notify = notifyOff
+			}
+			if err := validNotify(opts.Notify); err != nil {
+				return err
+			}
 			return runWatch(cmd, opts)
 		},
 	}
@@ -73,6 +95,8 @@ func newWatchCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&opts.NoRegister, "no-register", false, "不自动报名限时开奖红包（只领直接开抢的红包）")
 	cmd.Flags().BoolVar(&opts.NoUpcoming, "no-upcoming", false, "不检查即将开放的定时红包")
 	cmd.Flags().BoolVar(&opts.Once, "once", false, "只检查一轮当前广场就退出")
+	cmd.Flags().StringVar(&opts.Notify, "notify", notifyOff, "系统通知：off | manual | all")
+	cmd.Flags().Lookup("notify").NoOptDefVal = notifyManual
 	return cmd
 }
 
@@ -100,7 +124,21 @@ func runWatch(cmd *cobra.Command, opts watchOptions) error {
 		return errors.New("lafish provider unavailable")
 	}
 	w := newWatcher(lf, ses, opts, cmd.OutOrStdout())
-	return w.run(cmd.Context())
+	if opts.Notify != notifyOff {
+		list, err := outlets(cmd.Context())
+		if err != nil {
+			w.emitWarn("notify_error", sanitizeText(err.Error(), 200))
+		}
+		if len(list) > 0 {
+			w.notices = newNoticer(cmd.Context(), opts.Notify, list...)
+			defer w.notices.close()
+		}
+	}
+	err = w.run(cmd.Context())
+	if err != nil && w.notices != nil {
+		w.notices.put(notify.Message{Title: "hb watch 停了", Body: sanitizeText(err.Error(), 160)})
+	}
+	return err
 }
 
 type scheduledItem struct {
@@ -132,6 +170,8 @@ type watcher struct {
 
 	claimedCount    int
 	registeredCount int
+
+	notices *noticer // nil: no desktop notifications
 }
 
 func newWatcher(client watchClient, ses auth.Session, opts watchOptions, out io.Writer) *watcher {
@@ -232,6 +272,7 @@ func (w *watcher) run(ctx context.Context) error {
 			}
 		}
 
+		w.endNoticeRound()
 		tick++
 		if w.opts.Once {
 			w.emitStopped()
@@ -793,6 +834,11 @@ func (w *watcher) emitClaimed(c lafish.DiscoveryCard, amount string) {
 	author := sanitizeText(c.Author.Username, 40)
 	unit := sanitizeText(c.Unit(), 16)
 	link := c.Link()
+	prize := "已领取"
+	if amount != "" {
+		prize = fmt.Sprintf("已领取 %s %s", amount, unit)
+	}
+	w.noticeDone(c, prize)
 	if w.opts.JSON {
 		w.writeEvent(map[string]any{
 			"event":  "claimed",
@@ -805,16 +851,13 @@ func (w *watcher) emitClaimed(c lafish.DiscoveryCard, amount string) {
 		})
 		return
 	}
-	prize := "已领取"
-	if amount != "" {
-		prize = fmt.Sprintf("已领取 %s %s", amount, unit)
-	}
 	fmt.Fprintf(w.out, "%s %s %s  %s %s\n    %s\n",
 		w.ui.Dim("["+w.ts()+"]"), w.ui.Mark(true), w.ui.Good(prize),
 		w.ui.Bold(title), w.ui.Dim("来自 @"+author), w.ui.Link(link))
 }
 
 func (w *watcher) emitRegistered(c lafish.DiscoveryCard, drawAt string) {
+	w.noticeDone(c, "已报名定时开奖")
 	title := sanitizeText(c.Title, 80)
 	author := sanitizeText(c.Author.Username, 40)
 	link := c.Link()
@@ -877,6 +920,7 @@ func (w *watcher) emitUpcoming(c lafish.DiscoveryCard, openAt time.Time, willAut
 }
 
 func (w *watcher) emitAvailable(c lafish.DiscoveryCard, note string) {
+	w.noticeManual(c, note)
 	title := sanitizeText(c.Title, 80)
 	author := sanitizeText(c.Author.Username, 40)
 	link := c.Link()
@@ -902,6 +946,7 @@ func (w *watcher) emitAvailable(c lafish.DiscoveryCard, note string) {
 }
 
 func (w *watcher) emitManualPacket(c lafish.DiscoveryCard, reason string) {
+	w.noticeManual(c, reason)
 	title := sanitizeText(c.Title, 80)
 	author := sanitizeText(c.Author.Username, 40)
 	link := c.Link()

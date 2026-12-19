@@ -136,6 +136,7 @@ async function signIn(role) {
 }
 
 async function merchantOf(author) {
+  const secret = "full-app-merchant-secret";
   const list = await author.api("GET", "/me/merchants");
   let merchant = list.items.find((m) => m.id === list.currentMerchantId);
   merchant ??= (
@@ -143,13 +144,20 @@ async function merchantOf(author) {
       requestId: randomUUID(),
       label: "hb-cli 本地测试",
       clientId: "hb_full_app_merchant",
-      secret: "full-app-merchant-secret",
+      secret,
       mode: "real",
     })
   ).merchant;
+  // The site's check of a merchant holds for ten minutes, and the one from an
+  // earlier start is kept: saving the secret again has it checked anew.
+  if (!merchant.publicationEligibility.allowed && merchant.credentialVerification.status === "passed") {
+    const { confirmationToken } = await author.api("GET", `/me/merchants/${merchant.id}/change-impact`);
+    const { version, label } = merchant;
+    await author.api("PATCH", `/me/merchants/${merchant.id}`, { version, label, secret, confirmationToken });
+  }
   const deadline = Date.now() + 30_000;
   while (!merchant.publicationEligibility.allowed) {
-    if (Date.now() > deadline) throw new Error("the stand-in merchant was not verified");
+    if (Date.now() > deadline) throw new Error(`the stand-in merchant was not verified: ${JSON.stringify(merchant.publicationEligibility)}`);
     await new Promise((r) => setTimeout(r, 300));
     merchant = (await author.api("GET", `/me/merchants/${merchant.id}`)).merchant;
   }
