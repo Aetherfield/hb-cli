@@ -106,12 +106,15 @@ var shorts = map[string]string{
 	"hb square":          "看一眼 lafish 红包广场",
 	"hb sent":            "我在 lafish 发出的红包",
 	"hb received":        "我在 lafish 领到和报名的红包",
+	"hb balance":         "我在 lafish 的🐟额",
+	"hb withdraw":        "把 lafish 的🐟额转到自己的 LDC 钱包",
 	"hb judge":           "在本地写 lafish 代码判定器",
 	"hb ldc":             "用自己的集市应用付 LDC",
 	"hb ldc add":         "保存一个集市应用（Client ID 和 Secret）",
 	"hb ldc apps":        "列出保存的应用",
 	"hb ldc remove":      "删掉一个应用和它的 Secret",
 	"hb ldc pay":         "付 LDC 给一个人",
+	"hb ldc transfer":    "在两个人的应用之间转 LDC",
 	"hb ldc order":       "看付过的单，或查一笔的结果",
 	"hb ldc link":        "把应用填进 lafish 的商户配置",
 	"hb ldc contacts":    "通讯录：用户名和数字 ID",
@@ -147,7 +150,7 @@ var groups = []struct{ id, title string }{
 
 var groupOf = map[string]string{
 	"login": "account", "logout": "account", "whoami": "account",
-	"square": "lafish", "sent": "lafish", "received": "lafish", "judge": "lafish", "watch": "lafish", "notify": "lafish", "play": "lafish", "claim": "lafish", "redeem": "lafish", "kddb": "lafish", "assets": "lafish",
+	"square": "lafish", "sent": "lafish", "received": "lafish", "balance": "lafish", "withdraw": "lafish", "judge": "lafish", "watch": "lafish", "notify": "lafish", "play": "lafish", "claim": "lafish", "redeem": "lafish", "kddb": "lafish", "assets": "lafish",
 	"ldc":    "ldc",
 	"unsnow": "unsnow", "zyese": "zyese", "mcp": "ai",
 }

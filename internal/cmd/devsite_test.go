@@ -38,8 +38,12 @@ func TestDevSite(t *testing.T) {
 	}
 	var seed struct {
 		Origin, CapOrigin, Username, Token string
-		Passwords                          struct{ Password, Shared string }
-		Packets                            map[string]string
+		Session                            struct {
+			Cookies []auth.Cookie
+			CSRF    string
+		}
+		Passwords struct{ Password, Shared string }
+		Packets   map[string]string
 	}
 	if err := json.Unmarshal(raw, &seed); err != nil {
 		t.Fatal(err)
@@ -124,6 +128,17 @@ func TestDevSite(t *testing.T) {
 	t.Run("sent", func(t *testing.T) {
 		ok(t, "一共发过", "sent")
 		ok(t, `"items"`, "sent", "--status", "ended", "--json")
+	})
+	t.Run("withdraw", func(t *testing.T) {
+		ok(t, "可用", "balance")
+		refused(t, "cookie", "withdraw", "2", "--yes")
+		web := auth.Session{Provider: "lafish", Cookies: seed.Session.Cookies, CSRF: seed.Session.CSRF, Site: seed.Origin}
+		if err := auth.Save("web", web); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { flagProfile = "" })
+		ok(t, "已发放", "withdraw", "2", "--yes", "--profile", "web")
+		ok(t, "2.00 🐟  已发放", "balance", "--profile", "web")
 	})
 	t.Run("claim with a wrong code", func(t *testing.T) {
 		ok(t, "口令不对", "claim", seed.Packets["password"], "--code", "肯定不是这个", "--yes")

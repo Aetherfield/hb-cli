@@ -18,6 +18,9 @@ import (
 type App struct {
 	Alias    string `json:"alias"`
 	ClientID string `json:"client_id"`
+	// Owner is whose balance it pays from, as the person said: Credit has no way
+	// to ask. A transfer to this application is paid to them.
+	Owner *Contact `json:"owner,omitempty"`
 }
 
 // Contact is someone whose numeric id is known.
@@ -147,6 +150,9 @@ func (b *Book) SaveApp(a App, secret string) error {
 		if old.Alias != a.Alias && old.ClientID == a.ClientID {
 			return fmt.Errorf("这个 Client ID 已经存成「%s」了", old.Alias)
 		}
+		if old.Alias == a.Alias && a.Owner == nil {
+			a.Owner = old.Owner // a new secret, the same application
+		}
 		if old.Alias != a.Alias {
 			kept = append(kept, old)
 		}
@@ -157,6 +163,21 @@ func (b *Book) SaveApp(a App, secret string) error {
 	kept = append(kept, a)
 	sort.Slice(kept, func(i, j int) bool { return kept[i].Alias < kept[j].Alias })
 	return writeJSON(b.appsPath(), kept)
+}
+
+// SetOwner notes whose an application is.
+func (b *Book) SetOwner(alias string, owner Contact) error {
+	apps, err := b.Apps()
+	if err != nil {
+		return err
+	}
+	for i := range apps {
+		if apps[i].Alias == alias {
+			apps[i].Owner = &owner
+			return writeJSON(b.appsPath(), apps)
+		}
+	}
+	return fmt.Errorf("没有叫「%s」的应用", alias)
 }
 
 // RemoveApp forgets an application and its secret. Its payments stay.

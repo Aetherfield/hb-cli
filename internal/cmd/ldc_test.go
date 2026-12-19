@@ -120,6 +120,57 @@ func TestLDCPay(t *testing.T) {
 	}
 }
 
+func TestLDCTransferBetweenTwoPeople(t *testing.T) {
+	paid := ldcSite(t) // "shop", nobody's yet
+	setLimits(t, "per_command = 5\n")
+	b, _ := ldc.Open()
+	if err := b.SaveApp(ldc.App{Alias: "friend", ClientID: "app2"}, "good"); err != nil {
+		t.Fatal(err)
+	}
+	refused := func(want string, args ...string) {
+		t.Helper()
+		n := len(*paid)
+		if _, err := runCmd(t, append([]string{"ldc", "transfer"}, args...)...); err == nil || !strings.Contains(err.Error(), want) || len(*paid) != n {
+			t.Errorf("%v: %v, paid %v", args, err, *paid)
+		}
+	}
+	refused("--owner", "shop", "friend", "2", "--yes")
+	refused("同一个应用", "shop", "shop", "2", "--yes")
+	refused("没有叫", "shop", "other", "2", "--yes")
+	refused("单笔上限", "shop", "friend", "6", "--yes")
+	refused("要你确认", "shop", "friend", "2")
+	if out, err := runCmd(t, "ldc", "transfer", "shop", "friend", "2", "--owner", "neo", "--yes"); err != nil || !strings.Contains(out, "已付 2.00 LDC 给 @Neo") {
+		t.Fatalf("%v %s", err, out)
+	}
+	// the owner is remembered
+	if _, err := runCmd(t, "ldc", "transfer", "shop", "friend", "3", "--yes"); err != nil || len(*paid) != 2 || (*paid)[1]["user_id"] != float64(1) {
+		t.Fatalf("%v %v", err, *paid)
+	}
+	if out, _ := runCmd(t, "ldc", "apps"); !strings.Contains(out, "@Neo") {
+		t.Errorf("apps: %s", out)
+	}
+	refused("还不知道「shop」", "friend", "shop", "1", "--yes")
+	if err := b.SetOwner("shop", ldc.Contact{UserID: "1", Username: "Neo"}); err != nil {
+		t.Fatal(err)
+	}
+	refused("同一份余额", "shop", "friend", "1", "--yes")
+	// a person named like an application is paid only when written with @
+	refusedPay := len(*paid)
+	if _, err := runCmd(t, "ldc", "pay", "Friend", "1", "--app", "shop", "--yes"); err == nil || !strings.Contains(err.Error(), "transfer") || len(*paid) != refusedPay {
+		t.Errorf("paid someone named like an application: %v", err)
+	}
+	if _, err := runCmd(t, "ldc", "pay", "@friend", "1", "--app", "shop", "--id", "7", "--yes"); err != nil || (*paid)[refusedPay]["user_id"] != float64(7) {
+		t.Errorf("@name is the person: %v", err)
+	}
+	// a new secret does not forget the owner
+	if _, err := addApp(t, "good"); err != nil {
+		t.Fatal(err)
+	}
+	if apps, _ := b.Apps(); len(apps) != 2 || apps[1].Owner == nil || apps[1].Owner.UserID != "1" {
+		t.Errorf("%+v", apps)
+	}
+}
+
 func TestLDCPayStopsAtOneInDoubt(t *testing.T) {
 	paid := ldcSite(t)
 	setLimits(t, "per_command = 5\n")

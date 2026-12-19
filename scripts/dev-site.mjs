@@ -132,7 +132,33 @@ async function signIn(role) {
     if (!answer.ok) throw new Error(`${method} ${path}: HTTP ${answer.status} ${text.slice(0, 300)}`);
     return JSON.parse(text);
   };
-  return { user, api };
+  const cookies = () => [...jar].map(([name, value]) => ({ name, value }));
+  return { user, api, csrfToken, cookies };
+}
+
+/** 🐟额 for the recipient, and 转出 open: the author is the 站长 here. */
+async function fishFor(author, recipient) {
+  const { settings, platformApp } = await author.api("GET", "/admin/balance/settings");
+  const clientId = "hb_full_app_merchant_00000001"; // a name its stand-in for Credit takes
+  if (platformApp?.clientId === clientId) await author.api("POST", "/admin/balance/platform-app/check");
+  else
+    await author.api("PUT", "/admin/balance/platform-app", {
+      requestId: randomUUID(),
+      ...(platformApp && { version: platformApp.version }),
+      label: "hb-cli 本地测试",
+      clientId,
+      secret: "full-app-merchant-secret",
+    });
+  if (!settings.withdrawEnabled) {
+    const { version, updatedAt: _, ...rest } = settings;
+    await author.api("PATCH", "/admin/balance/settings", { ...rest, withdrawEnabled: true, expectedVersion: version });
+  }
+  await author.api("POST", `/admin/balance/users/${recipient.user.id}/adjustments`, {
+    requestId: randomUUID(),
+    direction: "add",
+    amount: "20.00",
+    reason: "hb-cli 本地测试",
+  });
 }
 
 async function merchantOf(author) {
@@ -218,6 +244,7 @@ async function seed() {
   };
 
   const recipient = await signIn("recipient");
+  await fishFor(author, recipient);
   const name = "hb-cli dev-site";
   for (const t of (await recipient.api("GET", "/me/personal-tokens")).items)
     if (t.name === name && t.status === "active") await recipient.api("POST", `/me/personal-tokens/${t.id}/revoke`, {});
@@ -228,6 +255,7 @@ async function seed() {
     capOrigin: CAP_ORIGIN,
     username: recipient.user.username,
     token,
+    session: { cookies: recipient.cookies(), csrf: recipient.csrfToken }, // to move 🐟额: tokens may not
     passwords: { password, shared },
     packets,
   };

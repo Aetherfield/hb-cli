@@ -65,6 +65,8 @@ hb watch --notify      # 要你自己动手的红包（口令、判定、人机�
 hb notify add ntfy     # 这些通知也推到手机（ntfy 或 bark）
 hb received            # 我领到和报名的红包，带金额和发放状态
 hb sent                # 我发出的红包
+hb balance             # 我的🐟额
+hb withdraw 10         # 把 10 🐟 转到自己的 LINUX DO Credit 账户（要 cookie 登录）
 hb play <红包链接|id>   # 认出矿洞夺宝就进终端游戏；否则看文字信息
 hb claim <红包链接|id>              # 领一个点一下就领的红包（先显示信息，你确认后提交一次）
 hb claim <红包链接|id> --code 口令   # 在这个红包的页上兑换口令
@@ -100,6 +102,19 @@ hb redeem 口令                      # 首页口令兑换：先查匹配到哪�
 - macOS：装了 [terminal-notifier](https://github.com/julienXX/terminal-notifier)（`brew install terminal-notifier`）就用它，点一下打开红包页，第一次要允许它发通知；没装就用系统自带的 `osascript`，点了不会打开红包。
 - Linux：直接和桌面的通知服务（D-Bus）说话，hb 还开着的时候点一下打开红包页。桌面不支持点击的，把链接写在通知里。
 - 系统开着勿扰，或者关掉了对应程序的通知，就看不到。终端里照常会写。用 `hb notify test` 试一下；macOS 和 Linux 的真实桌面上还没有试过。
+
+转出🐟额（`hb withdraw`）：
+
+- 和网页上的「转出」是同一件事：从 lafish 的🐟额转到你自己的 LINUX DO Credit 账户，不能转给别人，不用添加商户。每次先确认；`--all` 全部转出。
+- lafish 不让个人令牌转出，要用 cookie 登录。平时用令牌的话，另开一个档案，`hb watch` 照旧用令牌：
+
+  ```sh
+  hb login lafish --method ext --profile web
+  hb withdraw 10 --profile web
+  ```
+
+- Credit 可能收分发费。平台当天额度用完时顺延到第二天。没登录过 credit.linux.do 的账号收不到，🐟会退回。
+- 断网不知道结果时，hb 用同一个请求编号再问一次，不会转两次；还不清楚就用 `hb balance` 看。
 
 推到手机（`hb notify`）：
 
@@ -197,6 +212,8 @@ hb judge pull <编号或网页地址>     # 把代码拿到本地；别人的要
 hb ldc add shop                  # 填 Client ID 和 Secret；核对通过才保存
 hb ldc pay neo 10                # 付 10 LDC 给 @neo，先显示对方资料，你确认后才付
 hb ldc pay neo 10 --id 1         # 自己填数字 ID
+hb ldc add lafish --owner neo    # 再存一个别人的应用，记下它的主人
+hb ldc transfer lafish shop 10   # 从 lafish 的主人付 10 LDC 给 shop 的主人
 hb ldc order                     # 这台电脑付过的单
 hb ldc order <单号>              # 向 Credit 查一笔
 hb ldc order <单号> --resend     # 结果不明的，用原单号再发一次
@@ -204,8 +221,10 @@ hb ldc link shop                 # 把应用填进 lafish 的商户配置
 hb ldc contacts                  # 通讯录
 ```
 
-- **Client ID 和 Secret 就能花钱**，所以只填自己的应用。Secret 存在系统钥匙串里；没有钥匙串时会存进一个没有加密的文件，`hb` 会提醒。
+- **Client ID 和 Secret 就能花钱**，所以只填自己的应用，或者主人同意你用的应用。拿到 Secret 的人能花光主人的余额。Secret 存在系统钥匙串里；没有钥匙串时会存进一个没有加密的文件，`hb` 会提醒。
 - Credit 要用户名和数字 ID 都对得上才付。`hb` 依次从通讯录、lafish 找数字 ID，都没有就问你。lafish 只查得到登录过它的人，并且你要先登录 lafish。付成功的人会记进通讯录。
+- `pay` 只付给人。名字和已存的应用别名相同时 `hb` 会拒绝：要付给那个人就写 `@名字`，要付给应用的主人就用 `transfer`。
+- `transfer` 的两个参数都是应用别名，两个应用要属于不同的人。应用没有单独的余额，钱从前一个应用的主人付到后一个应用的主人。Credit 查不到应用的主人是谁，`hb` 用的是你填的用户名和数字 ID（`--owner`、`--owner-id`），确认前请核对。
 - **不会付两次。** 每笔先在本机记下单号再发出，Credit 对同一个单号只收一次。断网或者回答看不懂时，`hb` 拿原单号去查；还查不清就标成「不明」，同一个人同样的数量在弄清以前不能再付。
 - 付款默认要你在终端里确认。`--yes` 不再询问，所以要先在 `config.toml` 里设上限，设了以后手动付款也受它限制：
 
@@ -230,13 +249,14 @@ hb ldc contacts                  # 通讯录
 | `hb watch` | 盯 lafish 红包广场，自动领取与定时报名（`--interval`、`--no-claim`、`--no-register`、`--notify`） |
 | `hb notify add\|list\|remove\|test` | 把 `hb watch` 的通知推到手机（ntfy、Bark），发测试通知 |
 | `hb received` / `hb sent` | 我在 lafish 领到和报名的红包 / 我发出的红包（`--status`、`--limit`） |
+| `hb balance` / `hb withdraw <数量>` | 看 lafish 的🐟额 / 转到自己的 LINUX DO Credit 账户（`--all`、`--yes`） |
 | `hb play <红包>` | 玩一个 lafish 红包（`--mode auto\|tui\|cli\|text`） |
 | `hb judge init\|check\|deploy\|try\|pull\|mine\|square\|withdraw\|listing\|notice` | 在本地写 lafish 代码判定器 |
 | `hb kddb <红包>` | 直接进矿洞夺宝（等价于识别为矿洞夺宝的 `hb play`） |
 | `hb assets fetch\|check\|clean` | 取、核对、删除 Minecraft 图标 |
 | `hb unsnow me\|check\|plaza\|sent\|received` | Unsnow 的只读查询 |
 | `hb zyese login\|me\|stats\|rank\|hell\|event\|play\|logout` | 打飞机打字游戏（Luminet OpenAPI） |
-| `hb ldc add\|apps\|remove\|pay\|order\|link\|contacts` | 用自己的集市应用付 LDC |
+| `hb ldc add\|apps\|remove\|pay\|transfer\|order\|link\|contacts` | 用集市应用付 LDC，或在两个人的应用之间转 |
 | `hb doctor` | 检查配置、浏览器、网络可达和时钟 |
 
 全局选项：`--json`（输出 JSON，键名始终是英文，不含密钥）、`--profile <名>`。`hb <命令> --help` 有每个命令的详细说明。
