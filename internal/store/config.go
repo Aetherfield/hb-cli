@@ -22,11 +22,17 @@ type Watch struct {
 	Notify string `toml:"notify"` // off | manual | all; empty is off
 }
 
+// Update is whether hb looks, once a day, for a newer release.
+type Update struct {
+	Check bool `toml:"check"`
+}
+
 type Config struct {
 	Lang           string `toml:"lang"`
 	DefaultProfile string `toml:"default_profile"`
 	Limits         Limits `toml:"limits"`
 	Watch          Watch  `toml:"watch"`
+	Update         Update `toml:"update"`
 }
 
 // Home returns the hb data directory: $HB_HOME, else the user config dir + "hb".
@@ -51,7 +57,7 @@ func configPath() (string, error) {
 
 // Default returns the config used when no file exists yet.
 func Default() Config {
-	return Config{DefaultProfile: "default"}
+	return Config{DefaultProfile: "default", Update: Update{Check: true}}
 }
 
 // Load reads the config; a missing file yields Default().
