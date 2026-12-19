@@ -39,7 +39,7 @@ cd hb-cli
 不想装 Go：在仓库的 Releases 页面下载对应系统的压缩包（Windows 和 macOS、Linux 的 amd64 和 arm64 都有，
 Windows 是 `.zip`，其余是 `.tar.gz`），用 `checksums.txt` 核对，把里面的 `hb` 放进 `PATH`。
 
-平台：Windows 是主要的开发环境；macOS 和 Linux 在 CI 里跑 `go vet` 和 `go test`，没有人在 macOS 真机上用过。
+平台：Windows 是主要的开发环境；macOS 和 Linux 在 CI 里跑 `go vet` 和 `go test`。macOS 有人在日常使用，但没有逐项验证过每个功能。
 
 ## 开始用
 
