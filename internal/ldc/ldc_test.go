@@ -89,10 +89,10 @@ func (f *credit) start(t *testing.T) (*Book, *Client) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := b.SaveApp(App{"shop", "app"}, secret); err != nil {
+	if err := b.SaveApp(App{Alias: "shop", ClientID: "app"}, secret); err != nil {
 		t.Fatal(err)
 	}
-	c, err := b.Client(App{"shop", "app"})
+	c, err := b.Client(App{Alias: "shop", ClientID: "app"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -270,10 +270,10 @@ func TestAmounts(t *testing.T) {
 func TestBookKeepsSitesAndAppsApart(t *testing.T) {
 	f := &credit{}
 	b, _ := f.start(t)
-	if err := b.SaveApp(App{"shop", "other"}, "x"); err == nil {
+	if err := b.SaveApp(App{Alias: "shop", ClientID: "other"}, "x"); err == nil {
 		t.Error("an alias must not change its application")
 	}
-	if err := b.SaveApp(App{"shop2", "app"}, "x"); err == nil {
+	if err := b.SaveApp(App{Alias: "shop2", ClientID: "app"}, "x"); err == nil {
 		t.Error("one application, one alias")
 	}
 	if err := b.SaveContact(Contact{UserID: "1", Username: "Neo"}); err != nil {

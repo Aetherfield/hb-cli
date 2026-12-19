@@ -34,10 +34,10 @@ func newLDCCmd() *cobra.Command {
 		Use:   "ldc",
 		Short: "用自己的集市应用付 LDC",
 		Long: "用你在 LINUX DO Credit（credit.linux.do）集市里的应用付 LDC。\n\n" +
-			"钱从应用主人的余额里出，拿着 Client ID 和 Secret 就能花，所以只填你自己的应用。\n" +
+			"钱从应用主人的余额里出，拿着 Client ID 和 Secret 就能花光，所以只填你自己的，或者主人同意交给你的应用。\n" +
 			"Secret 存在系统钥匙串里。余额、流水、转账和 Credit 自带的红包要网页登录，这里做不了。",
 	}
-	cmd.AddCommand(newLDCAddCmd(), newLDCAppsCmd(), newLDCRemoveCmd(), newLDCPayCmd(), newLDCOrderCmd(), newLDCLinkCmd(), newLDCContactsCmd())
+	cmd.AddCommand(newLDCAddCmd(), newLDCAppsCmd(), newLDCRemoveCmd(), newLDCPayCmd(), newLDCTransferCmd(), newLDCOrderCmd(), newLDCLinkCmd(), newLDCContactsCmd())
 	return cmd
 }
 
@@ -112,15 +112,16 @@ func appAliases(c *cobra.Command, args []string, s string) ([]cobra.Completion, 
 }
 
 func newLDCAddCmd() *cobra.Command {
-	var clientID string
+	var clientID, owner, ownerID string
 	var stdin bool
 	cmd := &cobra.Command{
 		Use:   "add <别名>",
 		Short: "保存一个集市应用（Client ID 和 Secret）",
 		Long: "保存一个集市应用。Client ID 和 Secret 在 credit.linux.do 的集市里，你的应用详情页上。\n" +
 			"先向 Credit 核对一次（查一个不存在的单号，不动钱），对了才保存。\n" +
-			"别名已经存过同一个应用时，换成新的 Secret。",
-		Example: "  hb ldc add shop\n  hb ldc add shop --client-id <ID> --secret-stdin < secret.txt",
+			"别名已经存过同一个应用时，换成新的 Secret。\n\n" +
+			"用 --owner 记下应用是谁的，之后 hb ldc transfer 就能转给它。",
+		Example: "  hb ldc add shop\n  hb ldc add friend --owner neo\n  hb ldc add shop --client-id <ID> --secret-stdin < secret.txt",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			alias := args[0]
@@ -130,6 +131,14 @@ func newLDCAddCmd() *cobra.Command {
 			b, err := ldc.Open()
 			if err != nil {
 				return err
+			}
+			var whose *ldc.Contact
+			if owner != "" {
+				p, err := appOwner(cmd, b, owner, ownerID)
+				if err != nil {
+					return err
+				}
+				whose = &p.Contact
 			}
 			if clientID == "" {
 				if clientID, err = inputText("Client ID", "集市应用详情页上的 Client ID", false); errors.Is(err, ErrNotInteractive) {
@@ -160,7 +169,7 @@ func newLDCAddCmd() *cobra.Command {
 			if err := ldc.NewClient(b.Site, clientID, secret).Check(cmd.Context()); err != nil {
 				return fmt.Errorf("没有保存：%w", err)
 			}
-			if err := b.SaveApp(ldc.App{Alias: alias, ClientID: clientID}, secret); err != nil {
+			if err := b.SaveApp(ldc.App{Alias: alias, ClientID: clientID, Owner: whose}, secret); err != nil {
 				return err
 			}
 			if auth.LastBackend() == auth.BackendFile {
@@ -178,7 +187,22 @@ func newLDCAddCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&clientID, "client-id", "", "应用的 Client ID（默认询问）")
 	cmd.Flags().BoolVar(&stdin, "secret-stdin", false, "从标准输入读 Secret，不再询问")
+	ownerFlags(cmd, &owner, &ownerID)
 	return cmd
+}
+
+func ownerFlags(cmd *cobra.Command, owner, id *string) {
+	cmd.Flags().StringVar(owner, "owner", "", "应用主人的 LINUX DO 用户名")
+	cmd.Flags().StringVar(id, "owner-id", "", "应用主人的数字 ID（不写就自动查）")
+}
+
+// appOwner is the person named as an application's owner.
+func appOwner(cmd *cobra.Command, b *ldc.Book, owner, id string) (payee, error) {
+	username, err := parseUsername(owner)
+	if err != nil {
+		return payee{}, err
+	}
+	return findPayee(cmd, b, username, id)
 }
 
 func newLDCAppsCmd() *cobra.Command {
@@ -204,7 +228,11 @@ func newLDCAppsCmd() *cobra.Command {
 				fmt.Fprintln(out, "还没有保存应用：hb ldc add <别名>")
 			}
 			for _, a := range apps {
-				fmt.Fprintf(out, "%s  %s\n", u.Accent(ui.Pad(a.Alias, 16)), u.Dim(a.ClientID))
+				whose := ""
+				if a.Owner != nil {
+					whose = "  @" + ldc.Clean(a.Owner.Username)
+				}
+				fmt.Fprintf(out, "%s  %s%s\n", u.Accent(ui.Pad(a.Alias, 16)), u.Dim(a.ClientID), whose)
 			}
 			return nil
 		},
@@ -243,7 +271,7 @@ type payee struct {
 	from string // contacts, lafish or typed
 }
 
-var payeeFrom = map[string]string{"contacts": "通讯录", "lafish": "lafish 查到", "typed": "你填的"}
+var payeeFrom = map[string]string{"contacts": "通讯录", "lafish": "lafish 查到", "typed": "你填的", "app": "记下的商户主人"}
 
 var usernameRe = regexp.MustCompile(`^[\p{L}\p{N}][\p{L}\p{N}_.-]{0,59}$`)
 
@@ -429,7 +457,8 @@ func newLDCPayCmd() *cobra.Command {
 		Short: "付 LDC 给一个人",
 		Long: "从应用主人的余额付 LDC 给一个人。对方要登录过 Credit。\n\n" +
 			"Credit 要用户名和数字 ID 都对得上才付。hb 依次从通讯录、lafish（要登录，对方登录过 lafish 才查得到）找数字 ID，\n" +
-			"都没有就问你。付成功以后记进通讯录。\n\n" +
+			"都没有就问你。付成功以后记进通讯录。\n" +
+			"名字和存过的应用一样时不会付，免得付错人；真要付给这个人就写 @用户名。\n\n" +
 			"每笔只发一次。结果不明时（比如断网）会拿单号去查，不会换个单号重付；还查不清就用 hb ldc order <单号> 接着处理。",
 		Example: "  hb ldc pay neo 10\n  hb ldc pay neo 0.5 --app shop --remark 奶茶",
 		Args:    cobra.ExactArgs(2),
@@ -442,8 +471,8 @@ func newLDCPayCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if remark = strings.TrimSpace(remark); len([]rune(remark)) > 100 || ldc.Clean(remark) != remark {
-				return errors.New("备注最多 100 个字，不能换行")
+			if remark, err = parseRemark(remark); err != nil {
+				return err
 			}
 			if !yes && (flagJSON || !interactive()) {
 				return errors.New("付款要你确认：在终端里运行，或者加 --yes")
@@ -455,11 +484,10 @@ func newLDCPayCmd() *cobra.Command {
 			if err := checkLimits(b, amount, yes); err != nil {
 				return err
 			}
-			app, err := pickApp(b, alias)
-			if err != nil {
+			if err := notAnApp(b, args[0]); err != nil {
 				return err
 			}
-			client, err := b.Client(app)
+			app, err := pickApp(b, alias)
 			if err != nil {
 				return err
 			}
@@ -467,26 +495,7 @@ func newLDCPayCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if old, err := b.InDoubt(app.ClientID, to.UserID, amount); err != nil {
-				return err
-			} else if old != nil {
-				return settleFirst(cmd.Context(), b, client, *old)
-			}
-			if !flagJSON {
-				showPayee(cmd, to, app, amount, remark)
-			}
-			if !yes {
-				if err := ask(fmt.Sprintf("付 %s LDC 给 @%s？", amount, to.Username), "付款"); err != nil {
-					return err
-				}
-			}
-			r, err := b.Send(cmd.Context(), client, ldc.Record{
-				No: ldc.NewNo(), ClientID: app.ClientID, UserID: to.UserID, Username: to.Username, Amount: amount, Remark: remark,
-			}, false)
-			if err != nil {
-				return err
-			}
-			return report(cmd, b, r, &to)
+			return pay(cmd, b, app, to, amount, remark, yes)
 		},
 	}
 	f := cmd.Flags()
@@ -495,6 +504,142 @@ func newLDCPayCmd() *cobra.Command {
 	f.StringVar(&remark, "remark", "", "备注，最多 100 个字")
 	f.BoolVar(&yes, "yes", false, "不再询问，直接付（要先在 config.toml 设单笔上限）")
 	return cmd
+}
+
+// notAnApp stops a payment to a person who only happens to be named like a
+// saved application, which is probably what was meant. "@name" is the person.
+func notAnApp(b *ldc.Book, typed string) error {
+	if strings.HasPrefix(strings.TrimSpace(typed), "@") {
+		return nil
+	}
+	apps, err := b.Apps()
+	if err != nil {
+		return err
+	}
+	for _, a := range apps {
+		if strings.EqualFold(a.Alias, strings.TrimSpace(typed)) {
+			return fmt.Errorf("「%s」是你存的应用，pay 只付给人。转给这个应用用 hb ldc transfer <从哪个应用> %s <数量>；真要付给叫这个名字的人，写成 @%s", a.Alias, a.Alias, a.Alias)
+		}
+	}
+	return nil
+}
+
+// pay makes one payment: shown, confirmed unless yes, sent once, reported.
+func pay(cmd *cobra.Command, b *ldc.Book, app ldc.App, to payee, amount ldc.Amount, remark string, yes bool) error {
+	client, err := b.Client(app)
+	if err != nil {
+		return err
+	}
+	if old, err := b.InDoubt(app.ClientID, to.UserID, amount); err != nil {
+		return err
+	} else if old != nil {
+		return settleFirst(cmd.Context(), b, client, *old)
+	}
+	if !flagJSON {
+		showPayee(cmd, to, app, amount, remark)
+	}
+	if !yes {
+		if err := ask(fmt.Sprintf("付 %s LDC 给 @%s？", amount, to.Username), "付款"); err != nil {
+			return err
+		}
+	}
+	r, err := b.Send(cmd.Context(), client, ldc.Record{
+		No: ldc.NewNo(), ClientID: app.ClientID, UserID: to.UserID, Username: to.Username, Amount: amount, Remark: remark,
+	}, false)
+	if err != nil {
+		return err
+	}
+	return report(cmd, b, r, &to)
+}
+
+func newLDCTransferCmd() *cobra.Command {
+	var owner, ownerID, remark string
+	var yes bool
+	cmd := &cobra.Command{
+		Use:   "transfer <从哪个应用> <到哪个应用> <数量>",
+		Short: "在两个人的应用之间转 LDC",
+		Long: "从一个应用转 LDC 到另一个应用，两个都要先用 hb ldc add 存好。反过来写就是转回去。\n\n" +
+			"应用没有自己的余额：钱从前一个应用的主人账户里出，进后一个应用的主人账户。\n" +
+			"所以两个应用要属于不同的人，同一个人的转不了（Credit 不让付给自己）。\n\n" +
+			"Credit 查不到应用是谁的，第一次转给它时 hb 会问你，付成功后记住；也可以用 --owner 写明。\n" +
+			"确认之前看清楚收款人，填错了钱就给了别人。Credit 可能收分发费。",
+		Example: "  hb ldc transfer mine friend 10\n  hb ldc transfer mine friend 10 --owner neo",
+		Args:    cobra.ExactArgs(3),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			amount, err := ldc.ParseAmount(args[2])
+			if err != nil {
+				return err
+			}
+			if remark, err = parseRemark(remark); err != nil {
+				return err
+			}
+			if !ldc.ValidAlias(args[0]) || !ldc.ValidAlias(args[1]) {
+				return errors.New("应用写它的别名（hb ldc apps 看有哪些）")
+			}
+			if args[0] == args[1] {
+				return errors.New("两个是同一个应用")
+			}
+			if !yes && (flagJSON || !interactive()) {
+				return errors.New("付款要你确认：在终端里运行，或者加 --yes")
+			}
+			b, err := ldc.Open()
+			if err != nil {
+				return err
+			}
+			if err := checkLimits(b, amount, yes); err != nil {
+				return err
+			}
+			from, err := pickApp(b, args[0])
+			if err != nil {
+				return err
+			}
+			into, err := pickApp(b, args[1])
+			if err != nil {
+				return err
+			}
+			var to payee
+			if owner == "" && ownerID == "" && into.Owner != nil {
+				to = payee{Contact: *into.Owner, from: "app"}
+			} else {
+				if owner == "" {
+					if owner, err = inputText("「"+into.Alias+"」是谁的应用？", "主人的 LINUX DO 用户名，钱会付给这个人", false); errors.Is(err, ErrNotInteractive) {
+						return fmt.Errorf("还不知道「%s」是谁的，用 --owner <用户名> 写明", into.Alias)
+					} else if err != nil {
+						return err
+					}
+				}
+				if to, err = appOwner(cmd, b, owner, ownerID); err != nil {
+					return err
+				}
+			}
+			if from.Owner != nil && from.Owner.UserID == to.UserID {
+				return fmt.Errorf("两个应用都是 @%s 的，花的是同一份余额，不用转（Credit 也不让付给自己）", ldc.Clean(to.Username))
+			}
+			if err := pay(cmd, b, from, to, amount, remark, yes); err != nil {
+				return err
+			}
+			if into.Owner == nil || into.Owner.UserID != to.UserID {
+				if err := b.SetOwner(into.Alias, to.Contact); err != nil {
+					fmt.Fprintln(cmd.ErrOrStderr(), "没能记下应用的主人："+err.Error())
+				}
+			}
+			return nil
+		},
+	}
+	ownerFlags(cmd, &owner, &ownerID)
+	f := cmd.Flags()
+	f.Lookup("owner").Usage = "后一个应用的主人（LINUX DO 用户名），钱付给这个人"
+	f.StringVar(&remark, "remark", "", "备注，最多 100 个字")
+	f.BoolVar(&yes, "yes", false, "不再询问，直接付（要先在 config.toml 设单笔上限）")
+	return cmd
+}
+
+func parseRemark(s string) (string, error) {
+	s = strings.TrimSpace(s)
+	if len([]rune(s)) > 100 || ldc.Clean(s) != s {
+		return "", errors.New("备注最多 100 个字，不能换行")
+	}
+	return s, nil
 }
 
 // settleFirst deals with an earlier payment in doubt, instead of making the
