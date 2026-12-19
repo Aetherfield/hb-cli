@@ -13,7 +13,9 @@ files. Nothing below is bundled in hb's releases except where marked.
 | Cap widget 0.1.58 and @cap.js/wasm 0.0.8 | github.com/tiagozip/cap (Apache-2.0) | Original browser solver and browser instrumentation runner on the temporary loopback page | Yes: `internal/capbridge/web/vendor/cap.min.js`, `cap.wasm`, `CAP-LICENSE`, `APACHE-2.0.txt` |
 | pako 2.1.0 | github.com/nodeca/pako (MIT and Zlib) | Cap's fallback inflater for browsers without DecompressionStream | Yes: `internal/capbridge/web/vendor/pako.min.js`, `PAKO-LICENSE`, `PAKO-ZLIB-LICENSE` |
 | lafish API (claim, plaza, page identity, open API, points issuer protocol) | github.com/LeUKi/hb (AGPL-3.0) and its public docs | Read as a specification; hb is a separate client and copies none of its code | No |
+| lafish judge kit | github.com/LeUKi/hb `kit/` (MIT, separate from the AGPL site) | The example `hb judge init` writes is modelled on the kit's examples and uses its `judge.js` and `tests.json` formats | Yes: `internal/cmd/judge_starter.go`; licence in `docs/licenses/LAFISH-KIT-LICENSE` |
 | LDC (credit.linux.do) API | github.com/linux-do/credit (Apache-2.0), `docs/swagger.json` | Read as a specification | No |
+| 打飞机 (zyese.xyz) OpenAPI | Luminet: the `openapi-v1.yaml` they gave hb, and their OIDC sign-in | Read as a specification for `internal/zyese`, with the client id Luminet registered for hb | No |
 | Unsnow (hb.unsnow.org) | Closed source. Its published read-only CLI API: `https://hb.unsnow.org/openapi.json` (2026-11-15, v1.1.0) | The only API hb calls (`/api/cli/v1/...`, with the account's own personal token); `internal/provider/unsnow`, summarised in `docs/api-notes.md`. The older notes there, from a HAR of the player's own browser session, are background only | No |
 
 Minecraft is a trademark of Mojang / Microsoft. hb has no affiliation with

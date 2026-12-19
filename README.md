@@ -81,6 +81,7 @@ hb redeem 口令                      # 首页口令兑换：先查匹配到哪�
   发红包的人关了首页兑换的红包查不到，这时用 `hb claim <红包> --code <口令>`。
 - 遇到 Cap：hb 只在 `127.0.0.1` 开一个临时端口（5 分钟内有效），打开你的默认浏览器，你点「开始验证」后才运行原版 Cap。
   令牌和 cookie 留在 hb 进程里，不交给页面，也不发给 Cap。细节见 [Cap 本机验证](docs/cap-local.md)。
+
 矿洞夺宝：
 
 ```sh
@@ -193,7 +194,7 @@ hb ldc contacts                  # 通讯录
 | `hb kddb <红包>` | 直接进矿洞夺宝（等价于识别为矿洞夺宝的 `hb play`） |
 | `hb assets fetch\|check\|clean` | 取、核对、删除 Minecraft 图标 |
 | `hb unsnow me\|check\|plaza\|sent\|received` | Unsnow 的只读查询 |
-| `hb zyese login\|me\|stats\|rank\|play\|logout` | 打飞机打字游戏（Luminet OpenAPI） |
+| `hb zyese login\|me\|stats\|rank\|hell\|event\|play\|logout` | 打飞机打字游戏（Luminet OpenAPI） |
 | `hb ldc add\|apps\|remove\|pay\|order\|link\|contacts` | 用自己的集市应用付 LDC |
 | `hb doctor` | 检查配置、浏览器、网络可达和时钟 |
 
@@ -311,7 +312,7 @@ node scripts/dev-site.mjs --seed   # 站点开着时，再造一批红包和一�
 改仓库根目录的 `VERSION`（`<major>.<minor>.<patch>`）并提交，然后打同名标签：
 
 ```sh
-git tag v0.1.0 && git push origin v0.1.0
+git tag v0.2.0 && git push origin v0.2.0
 ```
 
 `release` 工作流会核对标签和 `VERSION` 一致，跑 `go vet`、`go test`，用 goreleaser 编出六个平台的压缩包，附到一个**草稿**

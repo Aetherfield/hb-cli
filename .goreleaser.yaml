@@ -31,6 +31,7 @@ archives:
       - README.md
       - docs/THIRD_PARTY.md
       - docs/cap-local.md
+      - docs/licenses/LAFISH-KIT-LICENSE
       - internal/capbridge/web/vendor/CAP-LICENSE
       - internal/capbridge/web/vendor/APACHE-2.0.txt
       - internal/capbridge/web/vendor/PAKO-LICENSE
