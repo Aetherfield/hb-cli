@@ -15,6 +15,8 @@ func TestUpgradeWith(t *testing.T) {
 		{"windows", scoop + "hb.exe", []string{scoop + "scoop-install.json", scoop + "scoop-manifest.json"}, "scoop update hb"},
 		{"windows", scoop + "hb.exe", []string{scoop + "install.json", scoop + "manifest.json"}, "scoop update hb"},
 		{"windows", "C:/Users/me/go/bin/hb.exe", nil, ""},
+		{"windows", "C:/Users/me/AppData/Roaming/npm/node_modules/@aetherfield/hb/node_modules/@aetherfield/hb-win32-x64/bin/hb.exe", nil, "npm install -g @aetherfield/hb@latest"},
+		{"linux", "/usr/lib/node_modules/@aetherfield/hb-linux-x64/bin/hb", nil, "npm install -g @aetherfield/hb@latest"},
 		{"darwin", "/opt/homebrew/Cellar/hb/0.2.4/bin/hb", nil, "brew upgrade hb"},
 		{"linux", "/home/linuxbrew/.linuxbrew/Cellar/hb/0.2.4/bin/hb", nil, "brew upgrade hb"},
 		{"linux", "/usr/bin/hb", []string{"/usr/share/licenses/hb-bin"}, "用你的 AUR 助手更新 hb-bin，比如 yay -S hb-bin"},

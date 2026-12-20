@@ -220,6 +220,8 @@ func updateLine(u *ui.UI, latest, current, how string) string {
 func upgradeWith(goos, exe string, exists func(string) bool) string {
 	dir := filepath.ToSlash(filepath.Dir(exe))
 	switch {
+	case strings.Contains(dir, "/node_modules/@aetherfield/hb-"):
+		return "npm install -g @aetherfield/hb@latest"
 	case goos == "windows":
 		if strings.Contains(strings.ToLower(dir)+"/", "/winget/packages/aetherfield.hb_") {
 			return "winget upgrade Aetherfield.hb"

@@ -33,9 +33,12 @@ scoop install hb/hb
 
 # macOS、Linux（Homebrew）
 brew install aetherfield/tap/hb
+
+# 已有 Node.js 18 或更新（npm）
+npm install -g @aetherfield/hb
 ```
 
-升级分别是 `scoop update hb` 和 `brew upgrade hb`。新版公开后，包管理器里的版本会晚几分钟。
+升级分别是 `scoop update hb`、`brew upgrade hb` 和 `npm install -g @aetherfield/hb@latest`。新版公开后，包管理器里的版本会晚几分钟。
 
 ### .deb 和 .rpm
 
