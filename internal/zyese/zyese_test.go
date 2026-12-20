@@ -8,6 +8,7 @@ import (
 	"crypto/sha512"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -607,4 +608,70 @@ func TestIDTokenVerifierAcceptsES384WhenDiscoveryOnlyListsRS256(t *testing.T) {
 	if idt.Subject != "user-1" || idt.Nonce != "nonce-123" {
 		t.Fatalf("unexpected claims: %+v", idt)
 	}
+}
+
+// The server's state has no reason for a pause: the screen says only what is
+// known here, and an older state on its way does not undo an Esc.
+func TestWhoPaused(t *testing.T) {
+	newRun := func() *Model {
+		m := &Model{conn: &Conn{out: make(chan []byte, 8)}, width: 100, height: 20}
+		m.handle(Msg{Type: "ready", State: &State{Status: "playing"}})
+		return m
+	}
+	say := func(m *Model, typ, status string) { m.handle(Msg{Type: typ, State: &State{Status: status}}) }
+	esc := func(m *Model) { m.Update(tea.KeyMsg{Type: tea.KeyEsc}) }
+	shows := func(m *Model, want string) {
+		t.Helper()
+		if got := m.View(); want != "" && !strings.Contains(got, want) {
+			t.Fatalf("want %q in %q", want, got)
+		} else if want == "" && m.pauseNote() != "" {
+			t.Fatalf("not paused, but says %q", m.pauseNote())
+		}
+	}
+
+	m := newRun()
+	shows(m, "")
+	esc(m)
+	shows(m, "你按 Esc 暂停了")
+	say(m, "snapshot", "playing") // sent before the server heard it
+	shows(m, "你按 Esc 暂停了")
+	say(m, "snapshot", "paused")
+	shows(m, "你按 Esc 暂停了")
+	esc(m)
+	say(m, "snapshot", "paused") // the same, going on again
+	shows(m, "")
+	say(m, "snapshot", "playing")
+	say(m, "snapshot", "paused") // now it is the server's doing
+	shows(m, "服务器暂停了这局")
+	say(m, "snapshot", "playing")
+	shows(m, "")
+
+	m = newRun()
+	m.lost(errors.New("gone"))
+	say(m, "ready", "paused")
+	shows(m, "连接断过")
+	say(m, "snapshot", "playing")
+	say(m, "snapshot", "paused") // long after the drop
+	shows(m, "服务器暂停了这局")
+
+	// an Esc lost with the connection: the state after it is what counts
+	m = newRun()
+	esc(m)
+	m.lost(errors.New("gone"))
+	say(m, "ready", "playing")
+	shows(m, "")
+	if m.paused {
+		t.Fatal("still paused here while the server goes on")
+	}
+	// an Esc the server does not take: not shown as a pause for long
+	esc(m)
+	m.askedAt = time.Now().Add(-askWait)
+	say(m, "snapshot", "playing")
+	shows(m, "")
+	// the person's own pause stays theirs across a reconnect
+	esc(m)
+	say(m, "snapshot", "paused")
+	m.lost(errors.New("gone"))
+	say(m, "ready", "paused")
+	shows(m, "你按 Esc 暂停了")
 }

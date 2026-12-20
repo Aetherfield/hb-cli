@@ -61,6 +61,10 @@ type Model struct {
 	ready      bool
 	everReady  bool
 	paused     bool
+	asked      string // "pause" or "resume": pressed here, until the server's state says so
+	askedAt    time.Time
+	ownPause   bool // the pause is the person's own
+	dropped    bool // the connection was lost since the run was last going
 	over       bool
 	overReason string
 	result     map[string]any
@@ -165,6 +169,7 @@ func (m *Model) handle(msg Msg) {
 	switch msg.Type {
 	case "ready":
 		m.ready, m.everReady = true, true
+		m.asked = "" // an Esc from before a reconnect may be lost: this state is the truth
 		m.clockWarn = clockWarning(msg.ServerTime, msg.ReceivedAt)
 		if msg.State != nil {
 			m.state = msg.State
@@ -204,8 +209,41 @@ func (m *Model) handle(msg Msg) {
 		}
 	}
 	if m.state != nil && m.state.Status != "" {
-		m.paused = m.state.Status == "paused"
+		m.follow(m.state.Status == "paused")
 	}
+}
+
+// askWait is how long an Esc is believed before the server's state shows it.
+const askWait = 2 * time.Second
+
+// follow takes the server's word on whether the run is paused. A state sent
+// before it heard our Esc still says the old thing, and is passed over; one
+// that goes on saying it means the Esc was not taken.
+func (m *Model) follow(paused bool) {
+	if m.asked != "" {
+		if paused != (m.asked == "pause") && time.Since(m.askedAt) < askWait {
+			return
+		}
+		m.asked = ""
+	}
+	m.paused = paused
+	if !paused {
+		m.ownPause, m.dropped = false, false
+	}
+}
+
+// pauseNote says who paused the run. The server never gives a reason, so
+// this is only what is known here.
+func (m *Model) pauseNote() string {
+	switch {
+	case !m.paused:
+		return ""
+	case m.ownPause:
+		return "你按 Esc 暂停了，再按 Esc 继续"
+	case m.dropped:
+		return "连接断过，这局暂停了，按 Esc 继续"
+	}
+	return "服务器暂停了这局（它没说原因，可能是网络不稳），按 Esc 继续"
 }
 
 // lost: the connection ended. The run can come back within about two
@@ -215,6 +253,7 @@ func (m *Model) lost(err error) tea.Cmd {
 	if m.over {
 		return nil
 	}
+	m.dropped = true
 	code := CloseCode(err)
 	switch {
 	case code == CloseExpired:
@@ -325,14 +364,20 @@ func (m *Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if m.conn == nil || !m.ready {
 			return m, nil
 		}
+		m.notice = ""
 		if m.paused {
-			_ = m.conn.Resume(m.ctx)
-			m.notice = ""
+			if err := m.conn.Resume(m.ctx); err != nil {
+				m.notice = err.Error()
+				return m, nil
+			}
+			m.paused, m.ownPause, m.asked, m.askedAt = false, false, "resume", time.Now()
 		} else {
-			_ = m.conn.Pause(m.ctx)
-			m.notice = "暂停中，Esc 继续"
+			if err := m.conn.Pause(m.ctx); err != nil {
+				m.notice = err.Error()
+				return m, nil
+			}
+			m.paused, m.ownPause, m.asked, m.askedAt = true, true, "pause", time.Now()
 		}
-		m.paused = !m.paused
 		return m, nil
 	}
 	if k.Paste {
@@ -353,8 +398,7 @@ func (m *Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	if m.paused {
-		m.notice = "暂停中，Esc 继续"
-		return m, nil
+		return m, nil // the foot says it is paused, and by whom
 	}
 	for _, r := range keys {
 		in := m.inputs.Add(string(r), m.since())
@@ -440,8 +484,10 @@ func (m *Model) View() string {
 		h = max(6, h-1-lipgloss.Height(lipgloss.NewStyle().Width(w).Render(m.clockWarn))+1)
 	}
 	field := m.field(w, h)
-	if m.notice != "" {
-		foot = warnSt.Render(m.notice) + "  " + foot
+	for _, s := range []string{m.pauseNote(), m.notice} {
+		if s != "" {
+			foot = warnSt.Render(s) + "  " + foot
+		}
 	}
 	return m.header() + "\n" + field + "\n" + foot
 }
