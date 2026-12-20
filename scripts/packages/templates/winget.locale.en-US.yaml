@@ -1,5 +1,5 @@
 # Written by scripts/packages in Aetherfield/hb-cli.
-# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: Aetherfield.hb
 PackageVersion: {{.Version}}
@@ -18,4 +18,4 @@ Tags:
 - linux-do
 ReleaseNotesUrl: https://github.com/Aetherfield/hb-cli/releases/tag/v{{.Version}}
 ManifestType: defaultLocale
-ManifestVersion: 1.12.0
+ManifestVersion: 1.28.0
