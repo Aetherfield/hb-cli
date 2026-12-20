@@ -88,7 +88,7 @@ type kddbStateOut struct {
 	Over        bool              `json:"game_over"`
 	Status      string            `json:"status"`
 	Chances     int               `json:"chances"`
-	Points      int               `json:"points"`
+	Reward      string            `json:"unclaimed_reward"`
 	Digs        int               `json:"digs_so_far"`
 	CoolingSecs float64           `json:"cooling_seconds"`
 	DigInterval float64           `json:"dig_interval_seconds"`
@@ -145,7 +145,7 @@ func (s *server) kddbState(ctx context.Context, _ *mcp.CallToolRequest, in kddbP
 		return nil, kddbStateOut{}, err
 	}
 	out := kddbStateOut{
-		Note: untrustedNote, Over: st.Game.Over, Status: st.Me.Status, Chances: st.Me.Chances, Points: st.Me.Points, Digs: st.Me.Digs,
+		Note: untrustedNote, Over: st.Game.Over, Status: st.Me.Status, Chances: st.Me.Chances, Reward: money(st, st.Me.Points+st.Me.Chest), Digs: st.Me.Digs,
 		CoolingSecs: float64(st.Me.CoolingMs) / 1000, DigInterval: st.Game.Rules.DigInterval, Cards: cards(st),
 		Untrusted: map[string]string{"title": clean(g.Title(), 200)},
 	}
@@ -266,7 +266,7 @@ func (s *server) kddbGrant(ctx context.Context, req *mcp.CallToolRequest, in gra
 	if err != nil {
 		return nil, nil, err
 	}
-	if c := req.Session.InitializeParams(); c == nil || c.Capabilities == nil || c.Capabilities.Elicitation == nil {
+	if !canAsk(req) {
 		s.audit("kddb_dig_grant", id, "refused: the client cannot ask the user")
 		return nil, nil, errors.New("挖矿需要你本人在客户端里授权，但这个客户端不能弹出确认。hb 不提供免确认的挖掘：请自己运行 `hb kddb`")
 	}
@@ -305,18 +305,9 @@ func (s *server) kddbGrant(ctx context.Context, req *mcp.CallToolRequest, in gra
 		key = fmt.Sprintf("grant:%s:%d", id, in.Digs)
 		s.audit("kddb_dig_grant", id, "asking the user")
 		return &mcp.CallToolResult{
-			InputRequests: mcp.InputRequestMap{"confirm": &mcp.ElicitParams{
-				Message: fmt.Sprintf("AI 助手想在矿洞夺宝「%s」（%s）里替你挖，最多 %d 次，%s 内有效。\n你现在还有 %d 次机会、%d 积分。\n"+
-					"挖哪一格由 AI 选；挖到危险的东西（TNT 之类）或出任何差错，授权立刻作废。名单上会标出这是用令牌玩的。\n允许吗？",
-					clean(g.Title(), 100), shortID(id), digs, wait(grantTTL), st.Me.Chances, st.Me.Points),
-				RequestedSchema: map[string]any{
-					"type": "object",
-					"properties": map[string]any{
-						"confirm": map[string]any{"type": "boolean", "title": fmt.Sprintf("允许最多挖 %d 次", digs), "default": false},
-					},
-					"required": []string{"confirm"},
-				},
-			}},
+			InputRequests: mcp.InputRequestMap{"confirm": ask(fmt.Sprintf("AI 助手想在矿洞夺宝「%s」（%s）里替你挖，最多 %d 次，%s 内有效。\n你现在还有 %d 次机会，挖到还没领的奖励 %s。\n"+
+				"挖哪一格由 AI 选；挖到危险的东西（TNT 之类）或出任何差错，授权立刻作废。名单上会标出这是用令牌玩的。",
+				clean(g.Title(), 100), shortID(id), digs, wait(grantTTL), st.Me.Chances, money(st, st.Me.Points+st.Me.Chest)), fmt.Sprintf("允许最多挖 %d 次", digs))},
 			RequestState: s.sign(key, s.now()),
 		}, nil, nil
 	}
@@ -324,8 +315,12 @@ func (s *server) kddbGrant(ctx context.Context, req *mcp.CallToolRequest, in gra
 		s.audit("kddb_dig_grant", id, "refused: the confirmation does not belong to this request")
 		return nil, nil, errors.New("这个确认无效或已过期：没有授权。要挖的话，请用户重新明确要求")
 	}
-	res, _ := answer.(*mcp.ElicitResult)
-	if res == nil || res.Action != "accept" || res.Content["confirm"] != true {
+	yes, unticked := consent(answer)
+	if unticked {
+		s.audit("kddb_dig_grant", id, "submitted without ticking the box")
+		return nil, &grantResult{Result: "not_confirmed", Next: untickedNext}, nil
+	}
+	if !yes {
 		s.audit("kddb_dig_grant", id, "declined by the user")
 		return nil, &grantResult{Result: "declined", Next: "用户没有授权，不能挖。不要再次尝试。"}, nil
 	}
@@ -369,13 +364,13 @@ type digOut struct {
 	Result    string `json:"result"`
 	Kind      string `json:"kind,omitempty"`
 	Name      string `json:"name,omitempty"`
-	Amount    int    `json:"amount,omitempty"`
+	Change    string `json:"reward_change,omitempty"`
 	Text      string `json:"text,omitempty"`
 	Danger    bool   `json:"danger"`
 	GrantOver bool   `json:"grant_over"`
 	DigsLeft  int    `json:"digs_left"`
 	Chances   int    `json:"chances_left"`
-	Points    int    `json:"points"`
+	Reward    string `json:"unclaimed_reward"`
 	ClaimNow  bool   `json:"claim_now,omitempty"`
 	Next      string `json:"next"`
 }
@@ -448,8 +443,14 @@ func (s *server) kddbDig(ctx context.Context, _ *mcp.CallToolRequest, in digIn) 
 		return nil, nil, fmt.Errorf("游戏没有接受这一下：%s（授权已作废，不重试；告诉用户）", clean(ans.Message, 100))
 	}
 	r := ans.Result
-	out := &digOut{Result: "dug", Kind: string(r.Kind), Name: kddb.KindNames[r.Kind], Amount: r.Amount, Text: clean(r.Text, 120),
-		Danger: kddb.IsDanger(r.Kind), Chances: ans.Me.Chances, Points: ans.Me.Points, ClaimNow: ans.ClaimNow}
+	out := &digOut{Result: "dug", Kind: string(r.Kind), Name: kddb.KindNames[r.Kind], Text: clean(r.Text, 120),
+		Danger: kddb.IsDanger(r.Kind), Chances: ans.Me.Chances, Reward: money(st, ans.Me.Points+ans.Me.Chest), ClaimNow: ans.ClaimNow}
+	if r.Amount != 0 {
+		out.Change = money(st, r.Amount)
+		if r.Amount > 0 {
+			out.Change = "+" + out.Change
+		}
+	}
 	s.mu.Lock()
 	switch {
 	case out.Danger:
@@ -498,9 +499,15 @@ func firstNonEmpty(a ...string) string {
 
 // ---- the earnings ----
 
+// money writes an amount as the game's page does. The game counts in the
+// packet's smallest unit: for LDC, 230 is 2.30.
+func money(st kddb.State, units int) string {
+	return kddb.FormatUnits(units, st.Game.Rules.Step)
+}
+
 type kddbClaimOut struct {
 	Result string `json:"result"`
-	Points int    `json:"points,omitempty"`
+	Reward string `json:"reward,omitempty"`
 	Reply  string `json:"judge_reply,omitempty"`
 	Next   string `json:"next"`
 }
@@ -510,7 +517,7 @@ func (s *server) kddbClaim(ctx context.Context, req *mcp.CallToolRequest, in kdd
 	if err != nil {
 		return nil, nil, err
 	}
-	if c := req.Session.InitializeParams(); c == nil || c.Capabilities == nil || c.Capabilities.Elicitation == nil {
+	if !canAsk(req) {
 		s.audit("kddb_claim", id, "refused: the client cannot ask the user")
 		return nil, nil, errors.New("领取奖励需要你本人在客户端里确认，但这个客户端不能弹出确认。请自己运行 `hb kddb`，领取后不能再挖")
 	}
@@ -536,25 +543,20 @@ func (s *server) kddbClaim(ctx context.Context, req *mcp.CallToolRequest, in kdd
 		}
 		s.audit("kddb_claim", id, "asking the user")
 		return &mcp.CallToolResult{
-			InputRequests: mcp.InputRequestMap{"confirm": &mcp.ElicitParams{
-				Message: fmt.Sprintf("AI 助手想替你领取矿洞夺宝「%s」里已经挖到的奖励：%d 积分。\n**领取后不能再挖。**确认领取吗？", clean(g.Title(), 100), total),
-				RequestedSchema: map[string]any{
-					"type": "object",
-					"properties": map[string]any{
-						"confirm": map[string]any{"type": "boolean", "title": "确认领取，之后不能再挖", "default": false},
-					},
-					"required": []string{"confirm"},
-				},
-			}},
-			RequestState: s.sign(key, s.now()),
+			InputRequests: mcp.InputRequestMap{"confirm": ask(fmt.Sprintf("AI 助手想替你领取矿洞夺宝「%s」里已经挖到的奖励：%s。\n领取后不能再挖。", clean(g.Title(), 100), money(st, total)), "确认领取，之后不能再挖")},
+			RequestState:  s.sign(key, s.now()),
 		}, nil, nil
 	}
 	if !s.verify(req.Params.RequestState, key) {
 		s.audit("kddb_claim", id, "refused: the confirmation does not belong to this request")
 		return nil, nil, errors.New("这个确认无效或已过期：没有领取。请用户重新明确要求")
 	}
-	res, _ := answer.(*mcp.ElicitResult)
-	if res == nil || res.Action != "accept" || res.Content["confirm"] != true {
+	yes, unticked := consent(answer)
+	if unticked {
+		s.audit("kddb_claim", id, "submitted without ticking the box")
+		return nil, &kddbClaimOut{Result: "not_confirmed", Next: untickedNext}, nil
+	}
+	if !yes {
 		s.audit("kddb_claim", id, "declined by the user")
 		return nil, &kddbClaimOut{Result: "declined", Next: "用户没有确认，没有领取。不要再次尝试。"}, nil
 	}
@@ -579,11 +581,11 @@ func (s *server) kddbClaim(ctx context.Context, req *mcp.CallToolRequest, in kdd
 	if err != nil {
 		s.o.Guard.Done(false)
 		s.audit("kddb_claim", id, "claimed, judge not reached: "+clean(err.Error(), 120))
-		return nil, &kddbClaimOut{Result: "claimed_not_settled", Points: ans.Points,
+		return nil, &kddbClaimOut{Result: "claimed_not_settled", Reward: money(st, ans.Points),
 			Reply: clean(err.Error(), 300),
 			Next:  "奖励已经领出来了，但交给红包站结算没成功（凭证 hb 已替用户存好，信息在 judge_reply 里）。如实告诉用户，让他自己处理，不要重试。"}, nil
 	}
 	s.o.Guard.Done(true)
-	s.audit("kddb_claim", id, fmt.Sprintf("claimed %d points", ans.Points))
-	return nil, &kddbClaimOut{Result: "claimed", Points: ans.Points, Reply: clean(reply, 300), Next: "把结果告诉用户。领取后不能再挖。"}, nil
+	s.audit("kddb_claim", id, "claimed "+money(st, ans.Points))
+	return nil, &kddbClaimOut{Result: "claimed", Reward: money(st, ans.Points), Reply: clean(reply, 300), Next: "把结果告诉用户。领取后不能再挖。"}, nil
 }

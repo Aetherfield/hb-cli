@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strings"
 	"sync"
@@ -10,6 +11,8 @@ import (
 
 	"hb/internal/auth"
 	"hb/internal/game/kddb"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 type fakeGame struct {
@@ -313,6 +316,10 @@ func TestTheGrantNeedsThePersonAndCannotBeForged(t *testing.T) {
 	if out, _ := d.call("kddb_dig_grant", map[string]any{"packet": packetID, "digs": 2}); out["result"] != "declined" {
 		t.Fatalf("%v", out)
 	}
+	d.answer = "accept-unticked"
+	if out, _ := d.call("kddb_dig_grant", map[string]any{"packet": packetID, "digs": 2}); out["result"] != "not_confirmed" || out["grant_id"] != nil {
+		t.Fatalf("%v", out)
+	}
 	if _, e := d.dig("anything", 1, 1); e == "" || len(g.digs) != 0 {
 		t.Fatal("no grant, no dig")
 	}
@@ -428,5 +435,31 @@ func TestTheBoardShowsTheCard(t *testing.T) {
 	}
 	if _, hasLeft := hiddenOut["left"]; hasLeft {
 		t.Fatalf("hidden-counts card should omit left: %v", hiddenOut)
+	}
+}
+
+// Claude Code folds a question after five lines, and its form starts at No:
+// what is asked has to fit, and the box has to say how to agree.
+func TestTheQuestionFitsAndSaysHowToAgree(t *testing.T) {
+	g := newFakeGame()
+	m := startManualWith(t, g)
+	for tool, args := range map[string]map[string]any{
+		"kddb_dig_grant": {"packet": packetID, "digs": 2},
+		"kddb_claim":     {"packet": packetID},
+		"lafish_claim":   {"preview_id": m.previewID()},
+	} {
+		q, err := m.raw(tool, args, nil, "")
+		if err != nil || !q.NeedsInput() {
+			t.Fatalf("%s: %+v %v", tool, q, err)
+		}
+		e := q.InputRequests["confirm"].(*mcp.ElicitParams)
+		raw, _ := json.Marshal(e.RequestedSchema)
+		if n := strings.Count(e.Message, "\n") + 1; n > 4 || !strings.Contains(string(raw), "改成 Yes 才算同意") {
+			t.Errorf("%s: %d lines, %s", tool, n, raw)
+		}
+		// 120 points of a 0.01 packet
+		if tool != "lafish_claim" && !strings.Contains(e.Message, "1.20") {
+			t.Errorf("%s: amounts are written as the game writes them: %s", tool, e.Message)
+		}
 	}
 }

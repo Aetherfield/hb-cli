@@ -302,6 +302,49 @@ type claimOut struct {
 // confirmTTL is how long the person's answer stays good after the question.
 const confirmTTL = 2 * time.Minute
 
+// canAsk: the client can show the person a form. One that only opens web pages
+// (elicitation mode "url") cannot; naming no mode at all means forms.
+func canAsk(req *mcp.CallToolRequest) bool {
+	c := req.Session.InitializeParams()
+	return c != nil && formsIn(c.Capabilities)
+}
+
+func formsIn(c *mcp.ClientCapabilities) bool {
+	if c == nil || c.Elicitation == nil {
+		return false
+	}
+	return c.Elicitation.Form != nil || c.Elicitation.URL == nil
+}
+
+// ask is the question put to the person: a box they have to tick, and then
+// submit. Claude Code starts with the box at No and its Accept button submits
+// it as it is, so the box's own name says what to do. Not the message: Claude
+// Code shows five lines of it and folds the rest, so keep messages to four.
+func ask(message, box string) *mcp.ElicitParams {
+	return &mcp.ElicitParams{
+		Message: message,
+		RequestedSchema: map[string]any{
+			"type":       "object",
+			"properties": map[string]any{"confirm": map[string]any{"type": "boolean", "title": box + "（改成 Yes 才算同意）", "default": false}},
+			"required":   []string{"confirm"},
+		},
+	}
+}
+
+// consent reads the answer. unticked: they submitted the form with the box
+// still at No. That is not a yes, but they may have meant one, so it is told
+// apart from a refusal.
+func consent(answer any) (yes, unticked bool) {
+	res, _ := answer.(*mcp.ElicitResult)
+	if res == nil || res.Action != "accept" {
+		return false, false
+	}
+	yes = res.Content["confirm"] == true
+	return yes, !yes
+}
+
+const untickedNext = "用户提交了确认框，但没有把那一项改成 Yes，所以不算同意，什么都没做。把这一点告诉用户，问他是不是想同意；他明确说要，才重新来一次。不要自己再试。"
+
 // sign binds a confirmation to one preview and one moment. The question and the
 // answer are two requests (SEP-2322): this keeps a made-up "yes" for another
 // packet, or an old one, from counting.
@@ -358,7 +401,7 @@ func (s *server) claim(ctx context.Context, req *mcp.CallToolRequest, in claimIn
 		return nil, nil, err
 	}
 	// a client that cannot ask the person cannot claim: say so, plainly
-	if c := req.Session.InitializeParams(); c == nil || c.Capabilities == nil || c.Capabilities.Elicitation == nil {
+	if !canAsk(req) {
 		s.dropPreview(pid)
 		s.audit("lafish_claim", p.activity, "refused: the client cannot ask the user")
 		return nil, nil, errors.New("领取需要你本人在客户端里确认，但这个客户端不能弹出确认。hb 不提供免确认的领取：请自己运行 `hb play` 或在网页上领")
@@ -385,17 +428,8 @@ func (s *server) claim(ctx context.Context, req *mcp.CallToolRequest, in claimIn
 		}
 		s.audit("lafish_claim", a.ID, "asking the user")
 		return &mcp.CallToolResult{
-			InputRequests: mcp.InputRequestMap{"confirm": &mcp.ElicitParams{
-				Message: fmt.Sprintf("AI 助手想用你的 lafish 账号领这个红包：\n「%s」（%s）\n确认领取吗？", clean(a.Title, 120), shortID(a.ID)),
-				RequestedSchema: map[string]any{
-					"type": "object",
-					"properties": map[string]any{
-						"confirm": map[string]any{"type": "boolean", "title": "确认领取这个红包", "default": false},
-					},
-					"required": []string{"confirm"},
-				},
-			}},
-			RequestState: s.sign(pid, s.now()),
+			InputRequests: mcp.InputRequestMap{"confirm": ask(fmt.Sprintf("AI 助手想用你的 lafish 账号领这个红包：\n「%s」（%s）", clean(a.Title, 120), shortID(a.ID)), "确认领取这个红包")},
+			RequestState:  s.sign(pid, s.now()),
 		}, nil, nil
 	}
 
@@ -406,8 +440,12 @@ func (s *server) claim(ctx context.Context, req *mcp.CallToolRequest, in claimIn
 		s.audit("lafish_claim", p.activity, "refused: the confirmation does not belong to this request")
 		return nil, nil, errors.New("这个确认无效或已过期：没有领取。要领的话，请用户重新明确要求，再从预览开始")
 	}
-	res, _ := answer.(*mcp.ElicitResult)
-	if res == nil || res.Action != "accept" || res.Content["confirm"] != true {
+	yes, unticked := consent(answer)
+	if unticked {
+		s.audit("lafish_claim", p.activity, "submitted without ticking the box")
+		return nil, &claimOut{Result: "not_confirmed", Next: untickedNext}, nil
+	}
+	if !yes {
 		s.audit("lafish_claim", p.activity, "declined by the user")
 		return nil, &claimOut{Result: "declined", Next: "用户没有确认，没有领取。不要再次尝试。"}, nil
 	}
