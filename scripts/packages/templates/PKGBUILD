@@ -1,0 +1,33 @@
+# Maintainer: Aetherfield <https://github.com/Aetherfield/hb-cli/issues>
+# Written by scripts/packages in Aetherfield/hb-cli.
+pkgname=hb-bin
+pkgver={{.Version}}
+pkgrel=1
+pkgdesc='LINUX DO red packets in the terminal: lafish, Unsnow, LDC and a few games'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Aetherfield/hb-cli'
+license=('MIT')
+optdepends=('xdg-utils: open links in the browser')
+provides=("hb=$pkgver")
+conflicts=('hb')
+options=('!strip' '!debug')
+source_x86_64=("$url/releases/download/v$pkgver/hb_${pkgver}_linux_amd64.tar.gz")
+source_aarch64=("$url/releases/download/v$pkgver/hb_${pkgver}_linux_arm64.tar.gz")
+sha256sums_x86_64=('{{.Sum "linux_amd64.tar.gz"}}')
+sha256sums_aarch64=('{{.Sum "linux_arm64.tar.gz"}}')
+
+package() {
+  install -Dm755 hb "$pkgdir/usr/bin/hb"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  # the third-party notices and licences
+  cp -r --no-preserve=ownership docs internal "$pkgdir/usr/share/licenses/$pkgname/"
+
+  export HB_HOME="$srcdir/hb-home"
+  install -d "$pkgdir/usr/share/bash-completion/completions" \
+    "$pkgdir/usr/share/zsh/site-functions" \
+    "$pkgdir/usr/share/fish/vendor_completions.d"
+  ./hb completion bash > "$pkgdir/usr/share/bash-completion/completions/hb"
+  ./hb completion zsh > "$pkgdir/usr/share/zsh/site-functions/_hb"
+  ./hb completion fish > "$pkgdir/usr/share/fish/vendor_completions.d/hb.fish"
+}

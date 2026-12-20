@@ -1,0 +1,19 @@
+pkgbase = hb-bin
+	pkgdesc = LINUX DO red packets in the terminal: lafish, Unsnow, LDC and a few games
+	pkgver = {{.Version}}
+	pkgrel = 1
+	url = https://github.com/Aetherfield/hb-cli
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	optdepends = xdg-utils: open links in the browser
+	provides = hb={{.Version}}
+	conflicts = hb
+	options = !strip
+	options = !debug
+	source_x86_64 = {{.URL "linux_amd64.tar.gz"}}
+	sha256sums_x86_64 = {{.Sum "linux_amd64.tar.gz"}}
+	source_aarch64 = {{.URL "linux_arm64.tar.gz"}}
+	sha256sums_aarch64 = {{.Sum "linux_arm64.tar.gz"}}
+
+pkgname = hb-bin
