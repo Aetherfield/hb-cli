@@ -156,7 +156,7 @@ hb redeem 口令                      # 首页口令兑换：先查匹配到哪�
 
 转出🐟额（`hb withdraw`）：
 
-- 和网页上的「转出」是同一件事：从 lafish 的🐟额转到你自己的 LINUX DO Credit 账户，不能转给别人，不用添加商户。每次先确认；`--all` 全部转出。
+- 和网页上的「转出」是同一件事：把你在 lafish 的🐟额转到你自己的 LINUX DO Credit 账户，不能转给别人，不用添加商户。每次先确认；`--all` 全部转出。
 - lafish 不让个人令牌转出，要用 cookie 登录。平时用令牌的话，另开一个档案，`hb watch` 照旧用令牌：
 
   ```sh
@@ -164,7 +164,7 @@ hb redeem 口令                      # 首页口令兑换：先查匹配到哪�
   hb withdraw 10 --profile web
   ```
 
-- Credit 可能收分发费。平台当天额度用完时顺延到第二天。没登录过 credit.linux.do 的账号收不到，🐟会退回。
+- Credit 可能收手续费，到账会少一点。平台当天额度用完时顺延到第二天。没登录过 credit.linux.do 的账号收不到，🐟会退回。
 - 断网不知道结果时，hb 用同一个请求编号再问一次，不会转两次；还不清楚就用 `hb balance` 看。
 
 推到手机（`hb notify`）：

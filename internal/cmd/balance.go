@@ -121,9 +121,9 @@ func newWithdrawCmd() *cobra.Command {
 	var all, yes bool
 	cmd := &cobra.Command{
 		Use:   "withdraw <数量>",
-		Short: "把 lafish 的🐟额转到自己的 LDC 钱包",
-		Long: "把 lafish 上的🐟额转到你自己的 LINUX DO Credit 账户，和网页上的「转出」是同一件事，不用添加商户。\n" +
-			"只能转给自己。Credit 可能收分发费，到账会少一点；平台当天额度用完时，顺延到第二天。\n" +
+		Short: "把自己在 lafish 的🐟额转到自己的 LDC 钱包",
+		Long: "把你在 lafish 上的🐟额转到你自己的 LINUX DO Credit 账户，和网页上的「转出」是同一件事，不用添加商户。\n" +
+			"只能转给自己。Credit 可能收手续费，到账会少一点；平台当天额度用完时，顺延到第二天。\n" +
 			"要先登录过一次 credit.linux.do，不然收不到（🐟会退回）。\n\n" +
 			"lafish 不让个人令牌转出，要用 cookie 登录。平时用令牌的话，另开一个档案就行，不影响 hb watch：\n" +
 			"  hb login lafish --method ext --profile web\n" +
@@ -188,9 +188,10 @@ func withdraw(ctx context.Context, lf *lafish.Lafish, s auth.Session, amount ldc
 	}
 	u := ui.For(out)
 	if !yes {
-		fmt.Fprintf(out, "\n从 lafish 的🐟额转出 %s（可用 %s）\n到 LINUX DO Credit 的 %s\n%s\n\n",
-			u.Accent(fish(int64(amount))), available, u.Accent("@"+sanitizeText(me.Username, 40)), u.Dim("Credit 可能收分发费；转出后不能撤回"))
-		if err := ask("转出吗？", "转出"); err != nil {
+		fmt.Fprintf(out, "\n把你在 lafish 上的 %s 转到你自己的 LINUX DO Credit 账户（%s）\n你现在可用 %s，转完剩 %s\n%s\n\n",
+			u.Accent(fish(int64(amount))), u.Accent("@"+sanitizeText(me.Username, 40)), fish(int64(available)), fish(int64(available-amount)),
+			u.Dim("Credit 可能收手续费，到账会少一点。提交后不能取消；没发成的话，🐟会退给你"))
+		if err := ask("转到自己的 Credit 账户吗？", "转"); err != nil {
 			return err
 		}
 	}
@@ -220,7 +221,7 @@ func withdraw(ctx context.Context, lf *lafish.Lafish, s auth.Session, amount ldc
 		return errors.New(withdrawalText(w))
 	}
 	if !flagJSON {
-		fmt.Fprintf(out, "%s 转出 %s 到 @%s：%s\n", u.Mark(true), fish(w.DebitMinor), sanitizeText(w.RecipientUsername, 40), withdrawalText(w))
+		fmt.Fprintf(out, "%s 转 %s 到自己的 Credit 账户（@%s）：%s\n", u.Mark(true), fish(w.DebitMinor), sanitizeText(w.RecipientUsername, 40), withdrawalText(w))
 		if w.Status == "sending" {
 			fmt.Fprintln(out, u.Dim("  已经提交好了，别再转一次；hb balance 看结果"))
 		}
