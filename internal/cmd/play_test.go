@@ -73,6 +73,21 @@ func TestGameSiteRefusesOtherPages(t *testing.T) {
 	}
 }
 
+// A test site's packets go to its own test game; production's never do.
+func TestGameSiteOnATestSite(t *testing.T) {
+	t.Setenv("HB_LAFISH_ORIGIN", "https://hb.example.test")
+	if o, err := gameSite(act("https://kddb.example.test/v3/"), ""); err != nil || o != "https://kddb.example.test" {
+		t.Fatalf("o=%q err=%v", o, err)
+	}
+	if _, err := gameSite(act("http://kddb.example.test/v3/"), ""); err == nil {
+		t.Fatal("not over plain http")
+	}
+	t.Setenv("HB_LAFISH_ORIGIN", "https://hb.lafi.sh")
+	if _, err := gameSite(act("https://kddb.example.test/v3/"), ""); err == nil {
+		t.Fatal("production takes only the official game")
+	}
+}
+
 func fakeLafish(t *testing.T, claimStatus int, claimBody string, claims *[]map[string]any) lafishSession {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/claim") {

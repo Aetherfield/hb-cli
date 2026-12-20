@@ -226,6 +226,12 @@ func gameSite(act lafish.Activity, siteFlag string) (string, error) {
 	if err != nil || u.Host == "" {
 		return "", fmt.Errorf("附带网页地址读不懂: %q", page)
 	}
+	if site, err := lafish.CurrentSite(); err != nil {
+		return "", err
+	} else if !site.Production() {
+		// a test site's packets have a test game, wherever that is
+		return lafish.ParseOrigin(u.Scheme + "://" + u.Host)
+	}
 	if !strings.EqualFold(u.Hostname(), knownKddbHost) {
 		return "", fmt.Errorf("这个红包的附带网页是 %s，不是官方的矿洞夺宝（%s）。"+
 			"如果是别人自己部署的矿洞夺宝，用 --site %s://%s 指定", u.Host, knownKddbHost, u.Scheme, u.Host)
