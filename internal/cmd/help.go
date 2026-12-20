@@ -107,7 +107,7 @@ var shorts = map[string]string{
 	"hb sent":            "我在 lafish 发出的红包",
 	"hb received":        "我在 lafish 领到和报名的红包",
 	"hb balance":         "我在 lafish 的🐟额",
-	"hb withdraw":        "把 lafish 的🐟额转到自己的 LDC 钱包",
+	"hb withdraw":        "把自己在 lafish 的🐟额转到自己的 LDC 钱包",
 	"hb judge":           "在本地写 lafish 代码判定器",
 	"hb ldc":             "用自己的集市应用付 LDC",
 	"hb ldc add":         "保存一个集市应用（Client ID 和 Secret）",
