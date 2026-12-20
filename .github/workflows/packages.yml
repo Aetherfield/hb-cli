@@ -166,6 +166,7 @@ jobs:
             export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmrc"
             echo '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
           fi
+          set -o pipefail
           v=${TAG#v}
           # the programs first: @aetherfield/hb needs them
           for p in hb-darwin-arm64 hb-darwin-x64 hb-linux-arm64 hb-linux-x64 hb-win32-arm64 hb-win32-x64 hb; do
@@ -173,7 +174,11 @@ jobs:
               echo "@aetherfield/$p already has $v"
               continue
             fi
-            npm publish "./tarballs/aetherfield-$p-$v.tgz" --access public --provenance
+            if ! npm publish "./tarballs/aetherfield-$p-$v.tgz" --access public --provenance 2>&1 | tee publish.log; then
+              # just published, and npm view does not show it yet
+              grep -q 'previously published versions' publish.log || exit 1
+              echo "@aetherfield/$p already has $v"
+            fi
           done
 
   apt:
@@ -257,7 +262,11 @@ jobs:
               continue
             fi
             debsign -k"$fingerprint" "$f"
-            dput "ppa:$PPA" "$f"
+            for try in 1 2 3; do
+              dput -f "ppa:$PPA" "$f" && continue 2
+              sleep 20 # its FTP server fails now and then
+            done
+            exit 1
           done
       - name: forget the key
         if: always()
