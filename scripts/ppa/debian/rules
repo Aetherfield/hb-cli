@@ -1,0 +1,40 @@
+#!/usr/bin/make -f
+export PATH := /usr/lib/go-1.26/bin:$(PATH)
+export CGO_ENABLED := 0
+export GOFLAGS := -mod=vendor -trimpath
+export GOPROXY := off
+export GOTOOLCHAIN := local
+export GOCACHE := $(CURDIR)/debian/tmp-build/cache
+export GOPATH := $(CURDIR)/debian/tmp-build/go
+export HB_HOME := $(CURDIR)/debian/tmp-build/home
+
+B := debian/tmp-build
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	mkdir -p $(B)
+	go build -ldflags "-s -w -X hb/internal/cmd.Version=$$(cat HB_VERSION)" -o $(B)/hb ./cmd/hb
+	$(B)/hb completion bash > $(B)/hb.bash
+	$(B)/hb completion zsh > $(B)/hb.zsh
+	$(B)/hb completion fish > $(B)/hb.fish
+
+# the tests run in CI before a release; here, only that the program starts
+override_dh_auto_test:
+	$(B)/hb --version | grep -F "$$(cat HB_VERSION)"
+
+override_dh_auto_install:
+	install -Dm755 $(B)/hb debian/hb/usr/bin/hb
+	install -Dm644 $(B)/hb.bash debian/hb/usr/share/bash-completion/completions/hb
+	install -Dm644 $(B)/hb.zsh debian/hb/usr/share/zsh/vendor-completions/_hb
+	install -Dm644 $(B)/hb.fish debian/hb/usr/share/fish/vendor_completions.d/hb.fish
+
+# the program has no symbols to take out
+override_dh_strip:
+override_dh_dwz:
+
+override_dh_auto_clean:
+	rm -rf $(B)

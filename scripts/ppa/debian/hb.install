@@ -1,0 +1,10 @@
+LICENSE usr/share/doc/hb
+README.md usr/share/doc/hb
+docs/THIRD_PARTY.md usr/share/doc/hb/docs
+docs/cap-local.md usr/share/doc/hb/docs
+docs/licenses/LAFISH-KIT-LICENSE usr/share/doc/hb/docs/licenses
+docs/licenses/GO-MODULES.txt usr/share/doc/hb/docs/licenses
+internal/capbridge/web/vendor/CAP-LICENSE usr/share/doc/hb/internal/capbridge/web/vendor
+internal/capbridge/web/vendor/APACHE-2.0.txt usr/share/doc/hb/internal/capbridge/web/vendor
+internal/capbridge/web/vendor/PAKO-LICENSE usr/share/doc/hb/internal/capbridge/web/vendor
+internal/capbridge/web/vendor/PAKO-ZLIB-LICENSE usr/share/doc/hb/internal/capbridge/web/vendor

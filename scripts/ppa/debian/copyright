@@ -1,0 +1,6 @@
+hb is released under the MIT licence, in LICENSE at the root of its source:
+https://github.com/Aetherfield/hb-cli
+
+This package installs that file and the licences of the third-party material
+in /usr/share/doc/hb. docs/THIRD_PARTY.md there lists the material, and
+docs/licenses/GO-MODULES.txt has the licences of Go and of every linked module.
