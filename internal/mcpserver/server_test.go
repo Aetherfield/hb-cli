@@ -284,8 +284,37 @@ func TestNoClientThatCanAskThePersonNoClaim(t *testing.T) {
 	}
 }
 
+func TestOnlyAClientThatShowsFormsCanAsk(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		caps *mcp.ClientCapabilities
+		want bool
+	}{
+		{"nothing", &mcp.ClientCapabilities{}, false},
+		{"no mode named", &mcp.ClientCapabilities{Elicitation: &mcp.ElicitationCapabilities{}}, true},
+		{"form", &mcp.ClientCapabilities{Elicitation: &mcp.ElicitationCapabilities{Form: &mcp.FormElicitationCapabilities{}}}, true},
+		{"url only", &mcp.ClientCapabilities{Elicitation: &mcp.ElicitationCapabilities{URL: &mcp.URLElicitationCapabilities{}}}, false},
+	} {
+		if got := formsIn(c.caps); got != c.want {
+			t.Errorf("%s: %v", c.name, got)
+		}
+	}
+}
+
+// Claude Code's form starts at No, and Accept sends that: not a yes, but the
+// person is told why nothing happened.
+func TestSubmittingWithoutTickingIsNotAYes(t *testing.T) {
+	h := start(t, true, nil)
+	h.answer = "accept-unticked"
+	out, _ := h.call("lafish_claim", map[string]any{"preview_id": h.previewID()})
+	next, _ := out["next"].(string)
+	if h.lf.claims != 0 || h.asked != 1 || out["result"] != "not_confirmed" || !strings.Contains(next, "Yes") {
+		t.Fatalf("claims=%d asked=%d %v", h.lf.claims, h.asked, out)
+	}
+}
+
 func TestThePersonSaysNoAndNothingIsClaimed(t *testing.T) {
-	for _, answer := range []string{"decline", "cancel", "accept-unticked"} {
+	for _, answer := range []string{"decline", "cancel"} {
 		h := start(t, true, nil)
 		h.answer = answer
 		id := h.previewID()
