@@ -164,7 +164,8 @@ hb redeem 口令                      # 首页口令兑换：先查匹配到哪�
   hb withdraw 10 --profile web
   ```
 
-- Credit 可能收手续费，到账会少一点。平台当天额度用完时顺延到第二天。没登录过 credit.linux.do 的账号收不到，🐟会退回。
+- Credit 会从到账里扣分发费，费率看 lafish 在 Credit 的等级，会变，`hb` 查不到；实际费率写在 Credit 那条记录的备注里（2026-12-20 转出 1 🐟 时是 8%）。
+- 平台当天额度用完时顺延到第二天。没登录过 credit.linux.do 的账号收不到，🐟会退回。
 - 断网不知道结果时，hb 用同一个请求编号再问一次，不会转两次；还不清楚就用 `hb balance` 看。
 
 推到手机（`hb notify`）：
