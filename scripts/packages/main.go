@@ -1,10 +1,11 @@
-// Command packages writes the Scoop, Homebrew and AUR files for a published
+// Command packages writes the Scoop, Homebrew, AUR and winget files for a published
 // release, from its version and its checksums.txt.
 //
 //	go run ./scripts/packages 0.2.3 checksums.txt out
 //
-// out gets scoop/bucket/hb.json, homebrew/Formula/hb.rb, aur/PKGBUILD and
-// aur/.SRCINFO. The files hold no date, so the same release writes the same bytes.
+// out gets scoop/bucket/hb.json, homebrew/Formula/hb.rb, aur/PKGBUILD,
+// aur/.SRCINFO and winget/, the files for a pull request to
+// microsoft/winget-pkgs, which is made by hand. The files hold no date, so the same release writes the same bytes.
 package main
 
 import (
@@ -28,6 +29,10 @@ var files = map[string]string{
 	"hb.rb":    "homebrew/Formula/hb.rb",
 	"PKGBUILD": "aur/PKGBUILD",
 	"SRCINFO":  "aur/.SRCINFO",
+
+	"winget.yaml":              "winget/Aetherfield.hb.yaml",
+	"winget.installer.yaml":    "winget/Aetherfield.hb.installer.yaml",
+	"winget.locale.en-US.yaml": "winget/Aetherfield.hb.locale.en-US.yaml",
 }
 
 var (

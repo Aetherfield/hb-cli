@@ -28,6 +28,7 @@ func TestEveryFileNamesItsArchivesWithTheirSums(t *testing.T) {
 	// the sums (a to f, as above) in the order each file lists its archives
 	for to, want := range map[string]string{
 		"scoop/bucket/hb.json": "ef", "homebrew/Formula/hb.rb": "badc", "aur/PKGBUILD": "cd", "aur/.SRCINFO": "cd",
+		"winget/Aetherfield.hb.yaml": "", "winget/Aetherfield.hb.installer.yaml": "ef", "winget/Aetherfield.hb.locale.en-US.yaml": "",
 	} {
 		b, err := os.ReadFile(filepath.Join(dir, to))
 		if err != nil {
