@@ -42,14 +42,34 @@ npm install -g @aetherfield/hb
 
 ### .deb 和 .rpm
 
-从 v0.2.4 起，Releases 页面还有 amd64 和 arm64 的 `.deb`、`.rpm`，装好就带 bash、zsh、fish 的补全。下载对应的文件后：
+amd64 和 arm64 都有，装好就带 bash、zsh、fish 的补全。
+
+Debian 和 Ubuntu 加上 apt 源以后，新版随 `sudo apt update && sudo apt upgrade` 一起更新：
+
+```sh
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://aetherfield.github.io/hb-cli/apt/hb.asc | sudo tee /etc/apt/keyrings/hb.asc >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/hb.asc] https://aetherfield.github.io/hb-cli/apt stable main" | sudo tee /etc/apt/sources.list.d/hb.list
+sudo apt update && sudo apt install hb
+```
+
+签名密钥的指纹是 `CA79 8046 8FE6 CBBE 6248 8741 74D8 42A2 28D8 7836`。
+
+Ubuntu 22.04、24.04、26.04 和 26.10 也可以改用 [Launchpad PPA](https://launchpad.net/~aether25411/+archive/ubuntu/hb)，由 Launchpad 从源码编译。两个源选一个就行：
+
+```sh
+sudo add-apt-repository ppa:aether25411/hb
+sudo apt install hb
+```
+
+不想加源，或者用 Fedora，就从 Releases 页面下载对应的文件（v0.2.4 起）：
 
 ```sh
 sudo apt install ./hb_<版本>_linux_amd64.deb   # Debian、Ubuntu
 sudo dnf install ./hb_<版本>_linux_amd64.rpm   # Fedora
 ```
 
-没有 apt 或 dnf 软件源，所以不会随系统一起更新：新版要重新下载安装。想自动更新，可以用 Homebrew。`.rpm` 没有 GPG 签名，可以用 `checksums.txt` 核对。
+这样装的不会随系统一起更新，新版要重新下载安装。没有 dnf 软件源，Fedora 上想自动更新，可以用 Homebrew。`.rpm` 没有 GPG 签名，可以用 `checksums.txt` 核对。
 
 ### 从源码安装
 
