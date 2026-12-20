@@ -123,10 +123,9 @@ async function signIn(role) {
   const api = async (method, path, body) => {
     const answer = await send(`/api${path}`, {
       method,
-      ...(body && {
-        body: JSON.stringify(body),
-        headers: { "Content-Type": "application/json", Origin: ORIGIN, "X-CSRF-Token": csrfToken },
-      }),
+      // the site wants these on every write, one without a body too
+      ...(method !== "GET" && { headers: { "Content-Type": "application/json", Origin: ORIGIN, "X-CSRF-Token": csrfToken } }),
+      ...(body && { body: JSON.stringify(body) }),
     });
     const text = await answer.text();
     if (!answer.ok) throw new Error(`${method} ${path}: HTTP ${answer.status} ${text.slice(0, 300)}`);
