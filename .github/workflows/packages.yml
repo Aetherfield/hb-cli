@@ -9,6 +9,10 @@ name: packages
 #   SCOOP_DEPLOY_KEY     Aetherfield/scoop-hb
 #   HOMEBREW_DEPLOY_KEY  Aetherfield/homebrew-tap
 #   AUR_SSH_KEY          the AUR account that maintains hb-bin
+#
+# npm has no key: each package names this workflow as its trusted publisher.
+# The job runs once the repository variable NPM_PUBLISH is "true". A package's
+# first version needs a token, in the secret NPM_TOKEN; delete it afterwards.
 on:
   release:
     types: [published]
@@ -60,6 +64,15 @@ jobs:
           name: packages
           path: out
           include-hidden-files: true # .SRCINFO
+      - name: npm packages
+        run: |
+          go run ./scripts/npm "$TAG" archives npm
+          mkdir tarballs
+          for d in npm/*/; do npm pack "./$d" --pack-destination tarballs; done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm
+          path: tarballs
 
   push:
     needs: write
@@ -113,3 +126,39 @@ jobs:
       - name: forget the key
         if: always()
         run: rm -f "$RUNNER_TEMP/key"
+
+  npm:
+    needs: write
+    if: ${{ vars.NPM_PUBLISH == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # trusted publishing and provenance
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm
+          path: tarballs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: publish
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmrc"
+            echo '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          fi
+          v=${TAG#v}
+          # the programs first: @aetherfield/hb needs them
+          for p in hb-darwin-arm64 hb-darwin-x64 hb-linux-arm64 hb-linux-x64 hb-win32-arm64 hb-win32-x64 hb; do
+            if [ "$(npm view "@aetherfield/$p@$v" version 2>/dev/null)" = "$v" ]; then
+              echo "@aetherfield/$p already has $v"
+              continue
+            fi
+            npm publish "./tarballs/aetherfield-$p-$v.tgz" --access public --provenance
+          done
