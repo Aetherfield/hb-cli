@@ -56,6 +56,6 @@ jobs:
           if ($said -notlike "hb version $env:VERSION+*") { throw "expected $env:VERSION" }
       - name: uninstall
         run: |
-          winget uninstall --manifest out\winget --disable-interactivity
+          winget uninstall --manifest out\winget --accept-source-agreements --disable-interactivity
           $env:PATH = [Environment]::GetEnvironmentVariable('PATH', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('PATH', 'User')
           if (Get-Command hb -ErrorAction SilentlyContinue) { throw 'hb is still there' }
