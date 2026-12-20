@@ -237,7 +237,7 @@ func upgradeWith(goos, exe string, exists func(string) bool) string {
 	case goos == "linux" && dir == "/usr/bin" && exists("/usr/share/licenses/hb-bin"):
 		return "用你的 AUR 助手更新 hb-bin，比如 yay -S hb-bin"
 	case goos == "linux" && dir == "/usr/bin" && exists("/var/lib/dpkg/info/hb.list"):
-		return "在上面的页面下载新的 .deb，再 sudo apt install ./<文件名>"
+		return "sudo apt update && sudo apt install hb；没加 hb 的 apt 源的，在上面的页面下载新的 .deb 安装"
 	case goos == "linux" && dir == "/usr/bin" && exists("/usr/share/licenses/hb"):
 		return "在上面的页面下载新的 .rpm，再 sudo dnf install ./<文件名>"
 	}

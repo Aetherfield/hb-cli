@@ -13,6 +13,14 @@ name: packages
 # npm has no key: each package names this workflow as its trusted publisher.
 # The job runs once the repository variable NPM_PUBLISH is "true". A package's
 # first version needs a token, in the secret NPM_TOKEN; delete it afterwards.
+#
+# The apt repository is this repository's Pages site, under /apt. It is signed
+# with the key in APT_GPG_KEY, and its job runs once the repository variable
+# APT_PUBLISH is "true". The github-pages environment must allow the tags v*:
+# a release event runs on its tag.
+#
+# The Launchpad PPA gets source packages once the variable LAUNCHPAD_PPA names
+# it, as owner/name. LAUNCHPAD_GPG_KEY is a key of an account that may upload.
 on:
   release:
     types: [published]
@@ -73,6 +81,11 @@ jobs:
         with:
           name: npm
           path: tarballs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: debs
+          path: archives/*.deb
+          if-no-files-found: ignore # none before v0.2.4
 
   push:
     needs: write
@@ -162,3 +175,90 @@ jobs:
             fi
             npm publish "./tarballs/aetherfield-$p-$v.tgz" --access public --provenance
           done
+
+  apt:
+    needs: write
+    if: ${{ vars.APT_PUBLISH == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write # deploy to Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/download-artifact@v8
+        with:
+          name: debs
+          path: debs
+      - name: write and sign the repository
+        env:
+          KEY: ${{ secrets.APT_GPG_KEY }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apt-utils
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          gpg --batch --quiet --import <<< "$KEY"
+          fingerprint=$(gpg --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
+          bash scripts/apt/repo.sh debs site/apt "$fingerprint"
+          gpg --verify site/apt/dists/stable/InRelease
+      - name: forget the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/gnupg"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  ppa:
+    needs: write
+    if: ${{ vars.LAUNCHPAD_PPA != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      PPA: ${{ vars.LAUNCHPAD_PPA }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0 # the tag, and the commit count for the version
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: write the source packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq dpkg-dev devscripts dput xz-utils
+          bash scripts/ppa/source.sh "$TAG" source
+      - name: sign and upload
+        env:
+          KEY: ${{ secrets.LAUNCHPAD_GPG_KEY }}
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          gpg --batch --quiet --import <<< "$KEY"
+          fingerprint=$(gpg --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
+          archive="https://api.launchpad.net/1.0/~${PPA%/*}/+archive/ubuntu/${PPA#*/}"
+          for f in source/hb_*_source.changes; do
+            v=$(sed -n 's/^Version: //p' "$f" | head -1)
+            n=$(curl -fsS --retry 3 -G "$archive" --data-urlencode ws.op=getPublishedSources \
+              --data-urlencode source_name=hb --data-urlencode exact_match=true \
+              --data-urlencode "version=$v" | jq '.entries | length')
+            if [ "$n" != 0 ]; then
+              echo "the PPA already has $v"
+              continue
+            fi
+            debsign -k"$fingerprint" "$f"
+            dput "ppa:$PPA" "$f"
+          done
+      - name: forget the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/gnupg"

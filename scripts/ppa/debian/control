@@ -1,0 +1,15 @@
+Source: hb
+Section: utils
+Priority: optional
+Maintainer: Aetherfield <Aetherfield@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), golang-1.26-go
+Standards-Version: 4.6.0
+Homepage: https://github.com/Aetherfield/hb-cli
+Rules-Requires-Root: no
+
+Package: hb
+Architecture: amd64 arm64
+Depends: ${misc:Depends}
+Suggests: xdg-utils
+Description: LINUX DO red packets in the terminal
+ A command line client for lafish, Unsnow, LDC and a few games.
