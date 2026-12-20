@@ -1,0 +1,57 @@
+name: winget
+
+# Installs the latest release with the winget manifests that scripts/packages
+# writes, before they go to microsoft/winget-pkgs.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/packages/main.go
+      - scripts/packages/templates/winget*
+      - .github/workflows/winget.yml
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HB_HOME: ${{ github.workspace }}\hb-home
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: write the manifests
+        run: |
+          $tag = gh release view -R $env:GITHUB_REPOSITORY --json tagName -q .tagName
+          gh release download $tag -R $env:GITHUB_REPOSITORY -p checksums.txt
+          go run ./scripts/packages $tag checksums.txt out
+          "VERSION=$($tag.Substring(1))" >> $env:GITHUB_ENV
+      - name: validate
+        run: |
+          winget --version
+          winget validate --manifest out\winget --disable-interactivity
+      - name: install
+        run: |
+          winget settings --enable LocalManifestFiles
+          winget install --manifest out\winget --accept-package-agreements --accept-source-agreements --disable-interactivity
+      - name: run
+        run: |
+          # a new terminal would have this PATH
+          $env:PATH = [Environment]::GetEnvironmentVariable('PATH', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('PATH', 'User')
+          (Get-Command hb).Source
+          $said = hb --version
+          $said
+          if ($said -notlike "hb version $env:VERSION+*") { throw "expected $env:VERSION" }
+      - name: uninstall
+        run: |
+          winget uninstall --manifest out\winget --disable-interactivity
+          $env:PATH = [Environment]::GetEnvironmentVariable('PATH', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('PATH', 'User')
+          if (Get-Command hb -ErrorAction SilentlyContinue) { throw 'hb is still there' }
