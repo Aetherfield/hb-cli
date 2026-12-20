@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"strings"
 	"time"
+	"unicode"
 
 	tea "github.com/charmbracelet/bubbletea"
 
@@ -280,11 +282,15 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.err = msg.err
 			return m, nil
 		}
+		wasOver := m.loaded && m.st.Game.Over
 		m.err, m.loaded, m.st = nil, true, msg.st
 		if s := msg.st.Game.Rules.Step; s != "" {
 			m.step = s
 		}
 		m.setMe(msg.st.Me)
+		if wasOver && !m.st.Game.Over {
+			m.resumed()
+		}
 		if msg.st.Drained > 0 {
 			m.notice = fmt.Sprintf("你不在的时候苦力怕炸掉了 %s", m.money(msg.st.Drained))
 		}
@@ -293,7 +299,15 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if l.Type == "_reconnect" {
 			return m, tea.Batch(m.load(), m.waitLive())
 		}
-		if !m.st.Apply(l) {
+		wasOver := m.st.Game.Over
+		inSync := m.st.Apply(l)
+		if wasOver && !m.st.Game.Over {
+			m.resumed()
+		}
+		if l.Type == "raise" {
+			m.sayRaise(l)
+		}
+		if !inSync {
 			return m, tea.Batch(m.load(), m.waitLive())
 		}
 		return m, m.waitLive()
@@ -404,6 +418,33 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.key(msg)
 	}
 	return m, nil
+}
+
+// resumed: the pool had run out and someone added to it. Being told to claim
+// because it ran out no longer holds; being out of picks still does.
+func (m *Model) resumed() {
+	m.claimNow = m.claimNow && !m.st.Me.canDig()
+}
+
+// sayRaise tells who added how much. It leaves alone a question on screen, and
+// the notice of someone who has claimed: that may be the voucher to keep.
+func (m *Model) sayRaise(l Live) {
+	if m.mode != modeDig || m.st.Me.Status == "claimed" {
+		return
+	}
+	who := strings.Map(func(r rune) rune {
+		if !unicode.IsPrint(r) {
+			return -1
+		}
+		return r
+	}, l.Name)
+	if who == "" {
+		who = "有人"
+	}
+	m.notice = who + " 加注了 " + m.money(l.Amount)
+	if l.Resumed && m.st.Me.canDig() {
+		m.notice += "，可以接着挖了"
+	}
 }
 
 // applyRaw merges one pushed step that came back inside an answer; it asks for

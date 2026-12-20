@@ -82,12 +82,34 @@ func (s *State) Apply(m Live) (inSync bool) {
 		}
 	case "drain":
 		s.common(m)
+	case "raise", "pool":
+		return s.raise(m)
 	case "claim":
 		if m.Stats != nil {
 			g.Stats = *m.Stats
 		}
 	}
 	return inSync
+}
+
+// raise takes a bigger pool: someone added to the packet. The pool only grows.
+// What is left, and whether the game is over, hold as of dig m.Seq, so an older
+// message does not change them; a game that had run out can go on again.
+func (s *State) raise(m Live) (inSync bool) {
+	g := &s.Game
+	if m.Pool != nil && *m.Pool > g.Pool {
+		g.Raised += *m.Pool - g.Pool
+		g.Pool = *m.Pool
+	}
+	if m.Seq >= g.Seq {
+		if m.Left != nil {
+			g.Left = *m.Left
+		}
+		if m.Over != nil {
+			g.Over = *m.Over
+		}
+	}
+	return m.Seq <= g.Seq // later than what we hold: digs in between were missed
 }
 
 func (s *State) common(m Live) {
