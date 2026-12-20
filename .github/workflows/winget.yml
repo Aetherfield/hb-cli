@@ -34,6 +34,10 @@ jobs:
           gh release download $tag -R $env:GITHUB_REPOSITORY -p checksums.txt
           go run ./scripts/packages $tag checksums.txt out
           "VERSION=$($tag.Substring(1))" >> $env:GITHUB_ENV
+      - name: the newest winget # the one on the runner may not know the schema
+        run: |
+          Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser
+          Repair-WinGetPackageManager -Latest -Force
       - name: validate
         run: |
           winget --version
