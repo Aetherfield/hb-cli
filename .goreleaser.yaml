@@ -10,6 +10,7 @@ project_name: hb
 before:
   hooks:
     - go run ./scripts/licenses docs/licenses/GO-MODULES.txt
+    - sh scripts/completions.sh completions
 
 builds:
   - id: hb
@@ -42,6 +43,89 @@ archives:
       - internal/capbridge/web/vendor/APACHE-2.0.txt
       - internal/capbridge/web/vendor/PAKO-LICENSE
       - internal/capbridge/web/vendor/PAKO-ZLIB-LICENSE
+
+# For apt and dnf, installed from the file: there is no repository to update from.
+nfpms:
+  - id: hb
+    package_name: hb
+    file_name_template: "hb_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [deb, rpm]
+    vendor: Aetherfield
+    maintainer: Aetherfield <Aetherfield@users.noreply.github.com>
+    homepage: https://github.com/Aetherfield/hb-cli
+    description: |-
+      LINUX DO red packets in the terminal
+      lafish, Unsnow, LDC and a few games.
+    license: MIT
+    section: utils
+    priority: optional
+    bindir: /usr/bin
+    suggests: [xdg-utils]
+    contents:
+      - src: completions/hb.bash
+        dst: /usr/share/bash-completion/completions/hb
+        file_info:
+          mode: 0644
+      - src: completions/hb.zsh
+        dst: /usr/share/zsh/vendor-completions/_hb
+        packager: deb
+        file_info:
+          mode: 0644
+      - src: completions/hb.zsh
+        dst: /usr/share/zsh/site-functions/_hb
+        packager: rpm
+        file_info:
+          mode: 0644
+      - src: completions/hb.fish
+        dst: /usr/share/fish/vendor_completions.d/hb.fish
+        file_info:
+          mode: 0644
+      - src: LICENSE
+        dst: /usr/share/doc/hb/copyright
+        packager: deb
+        file_info:
+          mode: 0644
+      - src: LICENSE
+        dst: /usr/share/licenses/hb/LICENSE
+        packager: rpm
+        file_info:
+          mode: 0644
+      - src: README.md
+        dst: /usr/share/doc/hb/README.md
+        file_info:
+          mode: 0644
+      - src: docs/THIRD_PARTY.md
+        dst: /usr/share/doc/hb/docs/THIRD_PARTY.md
+        file_info:
+          mode: 0644
+      - src: docs/cap-local.md
+        dst: /usr/share/doc/hb/docs/cap-local.md
+        file_info:
+          mode: 0644
+      - src: docs/licenses/LAFISH-KIT-LICENSE
+        dst: /usr/share/doc/hb/docs/licenses/LAFISH-KIT-LICENSE
+        file_info:
+          mode: 0644
+      - src: docs/licenses/GO-MODULES.txt
+        dst: /usr/share/doc/hb/docs/licenses/GO-MODULES.txt
+        file_info:
+          mode: 0644
+      - src: internal/capbridge/web/vendor/CAP-LICENSE
+        dst: /usr/share/doc/hb/internal/capbridge/web/vendor/CAP-LICENSE
+        file_info:
+          mode: 0644
+      - src: internal/capbridge/web/vendor/APACHE-2.0.txt
+        dst: /usr/share/doc/hb/internal/capbridge/web/vendor/APACHE-2.0.txt
+        file_info:
+          mode: 0644
+      - src: internal/capbridge/web/vendor/PAKO-LICENSE
+        dst: /usr/share/doc/hb/internal/capbridge/web/vendor/PAKO-LICENSE
+        file_info:
+          mode: 0644
+      - src: internal/capbridge/web/vendor/PAKO-ZLIB-LICENSE
+        dst: /usr/share/doc/hb/internal/capbridge/web/vendor/PAKO-ZLIB-LICENSE
+        file_info:
+          mode: 0644
 
 checksum:
   name_template: checksums.txt

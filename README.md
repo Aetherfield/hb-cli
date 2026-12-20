@@ -37,6 +37,17 @@ brew install aetherfield/tap/hb
 
 升级分别是 `scoop update hb` 和 `brew upgrade hb`。新版公开后，包管理器里的版本会晚几分钟。
 
+### .deb 和 .rpm
+
+从 v0.2.4 起，Releases 页面还有 amd64 和 arm64 的 `.deb`、`.rpm`，装好就带 bash、zsh、fish 的补全。下载对应的文件后：
+
+```sh
+sudo apt install ./hb_<版本>_linux_amd64.deb   # Debian、Ubuntu
+sudo dnf install ./hb_<版本>_linux_amd64.rpm   # Fedora
+```
+
+没有 apt 或 dnf 软件源，所以不会随系统一起更新：新版要重新下载安装。想自动更新，可以用 Homebrew。`.rpm` 没有 GPG 签名，可以用 `checksums.txt` 核对。
+
 ### 从源码安装
 
 需要 [Go](https://go.dev/dl/) 1.26 或更新，并且 Go 的 bin 目录（`GOBIN`，或 `GOPATH/bin`）在 `PATH` 里。

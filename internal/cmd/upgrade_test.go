@@ -18,6 +18,10 @@ func TestUpgradeWith(t *testing.T) {
 		{"darwin", "/opt/homebrew/Cellar/hb/0.2.4/bin/hb", nil, "brew upgrade hb"},
 		{"linux", "/home/linuxbrew/.linuxbrew/Cellar/hb/0.2.4/bin/hb", nil, "brew upgrade hb"},
 		{"linux", "/usr/bin/hb", []string{"/usr/share/licenses/hb-bin"}, "用你的 AUR 助手更新 hb-bin，比如 yay -S hb-bin"},
+		{"windows", "C:/Users/me/AppData/Local/Microsoft/WinGet/Packages/Aetherfield.hb_Microsoft.Winget.Source_8wekyb3d8bbwe/hb.exe", nil, "winget upgrade Aetherfield.hb"},
+		{"linux", "/usr/bin/hb", []string{"/var/lib/dpkg/info/hb.list"}, "在上面的页面下载新的 .deb，再 sudo apt install ./<文件名>"},
+		{"linux", "/usr/bin/hb", []string{"/usr/share/licenses/hb"}, "在上面的页面下载新的 .rpm，再 sudo dnf install ./<文件名>"},
+		{"linux", "/usr/local/bin/hb", []string{"/var/lib/dpkg/info/hb.list"}, ""},
 		{"linux", "/usr/bin/hb", nil, ""},
 		{"linux", "/usr/local/bin/hb", []string{"/usr/share/licenses/hb-bin"}, ""},
 	} {
