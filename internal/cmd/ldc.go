@@ -568,7 +568,7 @@ func newLDCTransferCmd() *cobra.Command {
 			"应用没有自己的余额：钱从前一个应用的主人账户里出，进后一个应用的主人账户。\n" +
 			"所以两个应用要属于不同的人，同一个人的转不了（Credit 不让付给自己）。\n\n" +
 			"Credit 查不到应用是谁的，第一次转给它时 hb 会问你，付成功后记住；也可以用 --owner 写明。\n" +
-			"确认之前看清楚收款人，填错了钱就给了别人。Credit 可能收分发费。",
+			"确认之前看清楚收款人，填错了钱就给了别人。Credit 会从对方到账里扣分发费，费率看前一个应用主人的等级。",
 		Example: "  hb ldc transfer mine friend 10\n  hb ldc transfer mine friend 10 --owner neo",
 		Args:    cobra.ExactArgs(3),
 		RunE: func(cmd *cobra.Command, args []string) error {
