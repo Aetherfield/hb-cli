@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -198,7 +199,7 @@ func TellUpdate() {
 			return
 		}
 		u := ui.For(os.Stderr)
-		fmt.Fprintln(os.Stderr, "\n"+updateLine(u, latest, baseVersion(Version)))
+		fmt.Fprintln(os.Stderr, "\n"+updateLine(u, latest, baseVersion(Version), howToUpgrade()))
 		s := loadUpdateState()
 		s.ToldAt = time.Now()
 		_ = s.save()
@@ -206,6 +207,41 @@ func TellUpdate() {
 	}
 }
 
-func updateLine(u *ui.UI, latest, current string) string {
-	return u.Accent("hb v"+latest+" 出了") + u.Dim("（现在是 v"+current+"）：https://github.com/Aetherfield/hb-cli/releases/tag/v"+latest)
+func updateLine(u *ui.UI, latest, current, how string) string {
+	line := u.Accent("hb v"+latest+" 出了") + u.Dim("（现在是 v"+current+"）：https://github.com/Aetherfield/hb-cli/releases/tag/v"+latest)
+	if how != "" {
+		line += "\n" + u.Dim("升级："+how)
+	}
+	return line
+}
+
+// upgradeWith is how to upgrade an hb that a package manager installed, or ""
+// for one put there by hand. exe is the program's own path, links resolved.
+func upgradeWith(goos, exe string, exists func(string) bool) string {
+	dir := filepath.ToSlash(filepath.Dir(exe))
+	switch {
+	case goos == "windows":
+		// Scoop keeps these two beside every program; older ones named them without "scoop-"
+		for _, p := range []string{"/scoop-", "/"} {
+			if exists(dir+p+"install.json") && exists(dir+p+"manifest.json") {
+				return "scoop update hb"
+			}
+		}
+	case strings.Contains(dir, "/Cellar/hb/"):
+		return "brew upgrade hb"
+	case goos == "linux" && dir == "/usr/bin" && exists("/usr/share/licenses/hb-bin"):
+		return "用你的 AUR 助手更新 hb-bin，比如 yay -S hb-bin"
+	}
+	return ""
+}
+
+func howToUpgrade() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	if real, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = real
+	}
+	return upgradeWith(runtime.GOOS, exe, func(p string) bool { _, err := os.Stat(p); return err == nil })
 }

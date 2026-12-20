@@ -1,0 +1,31 @@
+{
+    "version": "{{.Version}}",
+    "description": "LINUX DO red packets in the terminal: lafish, Unsnow, LDC and a few games",
+    "homepage": "https://github.com/Aetherfield/hb-cli",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "{{.URL "windows_amd64.zip"}}",
+            "hash": "{{.Sum "windows_amd64.zip"}}"
+        },
+        "arm64": {
+            "url": "{{.URL "windows_arm64.zip"}}",
+            "hash": "{{.Sum "windows_arm64.zip"}}"
+        }
+    },
+    "bin": "hb.exe",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Aetherfield/hb-cli/releases/download/v$version/hb_$version_windows_amd64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/Aetherfield/hb-cli/releases/download/v$version/hb_$version_windows_arm64.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/checksums.txt"
+        }
+    }
+}

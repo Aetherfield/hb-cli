@@ -24,6 +24,21 @@ LINUX DO 红包的命令行工具。一个命令行里看 lafish（hb.lafi.sh）
 
 ## 安装
 
+用包管理器：
+
+```sh
+# Windows（Scoop）
+scoop bucket add hb https://github.com/Aetherfield/scoop-hb
+scoop install hb/hb
+
+# macOS、Linux（Homebrew）
+brew install aetherfield/tap/hb
+```
+
+升级分别是 `scoop update hb` 和 `brew upgrade hb`。新版公开后，包管理器里的版本会晚几分钟。
+
+### 从源码安装
+
 需要 [Go](https://go.dev/dl/) 1.26 或更新，并且 Go 的 bin 目录（`GOBIN`，或 `GOPATH/bin`）在 `PATH` 里。
 
 ```sh
@@ -37,12 +52,14 @@ cd hb-cli
 比如 `0.1.0+20261115.2.g984f163`；大版本号写在仓库根目录的 `VERSION` 文件里，日期是 UTC。
 直接 `go build` 的版本显示为 `dev+g<sha>`（工作区有改动时加 `.dirty`）。
 
-不想装 Go：在仓库的 Releases 页面下载对应系统的压缩包（Windows 和 macOS、Linux 的 amd64 和 arm64 都有，
+### 下载压缩包
+
+在仓库的 Releases 页面下载对应系统的压缩包（Windows 和 macOS、Linux 的 amd64 和 arm64 都有，
 Windows 是 `.zip`，其余是 `.tar.gz`），用 `checksums.txt` 核对，把里面的 `hb` 放进 `PATH`。
 从 v0.2.0 起，还可以用 [GitHub CLI](https://cli.github.com) 核对压缩包确实由本仓库的发版工作流编出：
 `gh attestation verify <压缩包> -R Aetherfield/hb-cli`。程序没有代码签名，Windows 和 macOS 第一次运行时可能会提醒。
 
-从 v0.2.1 起，在终端里用发布的版本时，hb 每天向 GitHub 查一次有没有新版（没查到就隔一小时再试），有就在命令结束后提示一行，不会自己下载或更新。
+从 v0.2.1 起，在终端里用发布的版本时，hb 每天向 GitHub 查一次有没有新版（没查到就隔一小时再试），有就在命令结束后提示一行（用包管理器装的还会提示升级命令），不会自己下载或更新。
 请求里没有账号信息。脚本、`--json`、`hb mcp` 和直接 `go build` 的版本不查。不想要就设环境变量 `HB_NO_UPDATE_CHECK=1`，或在 `config.toml` 里写：
 
 ```toml

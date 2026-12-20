@@ -1,0 +1,115 @@
+name: packages
+
+# When a release is published, writes its Scoop, Homebrew and AUR files and
+# pushes each to its repository. Not at the tag: until the draft is published
+# its archives cannot be downloaded. Run by hand, it does the same for a tag.
+#
+# Secrets, each a private SSH key that can write to one repository only. A
+# target without its key is skipped with a warning:
+#   SCOOP_DEPLOY_KEY     Aetherfield/scoop-hb
+#   HOMEBREW_DEPLOY_KEY  Aetherfield/homebrew-tap
+#   AUR_SSH_KEY          the AUR account that maintains hb-bin
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: a published release, such as v0.2.3
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: packages
+
+jobs:
+  write:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: only the latest release
+        run: |
+          latest=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          [ "$TAG" = "$latest" ] || { echo "$TAG is not the latest release ($latest)" >&2; exit 1; }
+      - name: the archives are the ones the release workflow built
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D archives
+          cd archives
+          sha256sum -c checksums.txt
+          for f in hb_*; do
+            gh attestation verify "$f" -R "$GITHUB_REPOSITORY" --source-ref "refs/tags/$TAG" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+          done
+      - run: go run ./scripts/packages "$TAG" archives/checksums.txt out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: out
+          include-hidden-files: true # .SRCINFO
+
+  push:
+    needs: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { dir: scoop, remote: "git@github.com:Aetherfield/scoop-hb.git", branch: main, secret: SCOOP_DEPLOY_KEY }
+          - { dir: homebrew, remote: "git@github.com:Aetherfield/homebrew-tap.git", branch: main, secret: HOMEBREW_DEPLOY_KEY }
+          - { dir: aur, remote: "ssh://aur@aur.archlinux.org/hb-bin.git", branch: master, secret: AUR_SSH_KEY }
+    name: push (${{ matrix.dir }})
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: out
+      - name: push
+        env:
+          KEY: ${{ secrets[matrix.secret] }}
+          DIR: ${{ matrix.dir }}
+          REMOTE: ${{ matrix.remote }}
+          BRANCH: ${{ matrix.branch }}
+          SECRET: ${{ matrix.secret }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::warning::$SECRET is not set: $DIR was not updated"
+            exit 0
+          fi
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/key"
+          cat > "$RUNNER_TEMP/known_hosts" <<'EOF'
+          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN
+          EOF
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
+          git clone --depth 1 --branch "$BRANCH" "$REMOTE" repo
+          cp -rT "out/$DIR" repo
+          cd repo
+          git add -A
+          if git diff --cached --quiet; then
+            echo "$DIR already has $TAG"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "hb ${TAG#v}"
+          git push origin "HEAD:$BRANCH"
+      - name: forget the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key"
