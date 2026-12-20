@@ -111,6 +111,7 @@ var shorts = map[string]string{
 	"hb judge":           "在本地写 lafish 代码判定器",
 	"hb ldc":             "用自己的集市应用付 LDC",
 	"hb ldc add":         "保存一个集市应用（Client ID 和 Secret）",
+	"hb ldc import":      "从文件一次保存好几个应用",
 	"hb ldc apps":        "列出保存的应用",
 	"hb ldc remove":      "删掉一个应用和它的 Secret",
 	"hb ldc pay":         "付 LDC 给一个人",

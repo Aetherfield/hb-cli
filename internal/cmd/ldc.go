@@ -37,7 +37,7 @@ func newLDCCmd() *cobra.Command {
 			"钱从应用主人的余额里出，拿着 Client ID 和 Secret 就能花光，所以只填你自己的，或者主人同意交给你的应用。\n" +
 			"Secret 存在系统钥匙串里。余额、流水、转账和 Credit 自带的红包要网页登录，这里做不了。",
 	}
-	cmd.AddCommand(newLDCAddCmd(), newLDCAppsCmd(), newLDCRemoveCmd(), newLDCPayCmd(), newLDCTransferCmd(), newLDCOrderCmd(), newLDCLinkCmd(), newLDCContactsCmd())
+	cmd.AddCommand(newLDCAddCmd(), newLDCImportCmd(), newLDCAppsCmd(), newLDCRemoveCmd(), newLDCPayCmd(), newLDCTransferCmd(), newLDCOrderCmd(), newLDCLinkCmd(), newLDCContactsCmd())
 	return cmd
 }
 
@@ -166,17 +166,13 @@ func newLDCAddCmd() *cobra.Command {
 			if secret = strings.TrimSpace(secret); secret == "" {
 				return errors.New("Secret 是空的")
 			}
-			if err := ldc.NewClient(b.Site, clientID, secret).Check(cmd.Context()); err != nil {
+			if err := checkApp(cmd.Context(), b, clientID, secret); err != nil {
 				return fmt.Errorf("没有保存：%w", err)
 			}
 			if err := b.SaveApp(ldc.App{Alias: alias, ClientID: clientID, Owner: whose}, secret); err != nil {
 				return err
 			}
-			if auth.LastBackend() == auth.BackendFile {
-				path, _ := auth.FallbackPath()
-				w := cmd.ErrOrStderr()
-				fmt.Fprintln(w, ui.For(w).Warn("没有可用的系统钥匙串，Secret 存进了 "+path+"，没有加密；拿到它就能花你的 LDC。"))
-			}
+			warnPlainSecret(cmd)
 			out := cmd.OutOrStdout()
 			if flagJSON {
 				return printJSON(out, map[string]any{"alias": alias, "client_id": clientID})
@@ -189,6 +185,16 @@ func newLDCAddCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&stdin, "secret-stdin", false, "从标准输入读 Secret，不再询问")
 	ownerFlags(cmd, &owner, &ownerID)
 	return cmd
+}
+
+// warnPlainSecret says so when the last secret saved is not in a keychain.
+func warnPlainSecret(cmd *cobra.Command) {
+	if auth.LastBackend() != auth.BackendFile {
+		return
+	}
+	path, _ := auth.FallbackPath()
+	w := cmd.ErrOrStderr()
+	fmt.Fprintln(w, ui.For(w).Warn("没有可用的系统钥匙串，Secret 存进了 "+path+"，没有加密；拿到它就能花你的 LDC。"))
 }
 
 func ownerFlags(cmd *cobra.Command, owner, id *string) {

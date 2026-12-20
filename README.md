@@ -269,6 +269,7 @@ hb ldc pay neo 10                # 付 10 LDC 给 @neo，先显示对方资料�
 hb ldc pay neo 10 --id 1         # 自己填数字 ID
 hb ldc add lafish --owner neo    # 再存一个别人的应用，记下它的主人
 hb ldc transfer lafish shop 10   # 从 lafish 的主人付 10 LDC 给 shop 的主人
+hb ldc import apps.txt           # 从文件一次存好几个应用
 hb ldc order                     # 这台电脑付过的单
 hb ldc order <单号>              # 向 Credit 查一笔
 hb ldc order <单号> --resend     # 结果不明的，用原单号再发一次
@@ -277,6 +278,7 @@ hb ldc contacts                  # 通讯录
 ```
 
 - **Client ID 和 Secret 就能花钱**，所以只填自己的应用，或者主人同意你用的应用。拿到 Secret 的人能花光主人的余额。Secret 存在系统钥匙串里；没有钥匙串时会存进一个没有加密的文件，`hb` 会提醒。
+- `import` 的文件一行一个应用：`别名, Client ID, Secret[, 主人用户名[, 主人数字 ID]]`，用逗号、空格或 Tab 隔开，`#` 开头的行不管。有一行写得不对就一个都不保存；都写对了再逐个向 Credit 核对，没通过的不影响其他的。**这个文件里的 Secret 没有加密**，导入完就删掉，别放进 git 或网盘。
 - Credit 要用户名和数字 ID 都对得上才付。`hb` 依次从通讯录、lafish 找数字 ID，都没有就问你。lafish 只查得到登录过它的人，并且你要先登录 lafish。付成功的人会记进通讯录。
 - `pay` 只付给人。名字和已存的应用别名相同时 `hb` 会拒绝：要付给那个人就写 `@名字`，要付给应用的主人就用 `transfer`。
 - `transfer` 的两个参数都是应用别名，两个应用要属于不同的人。应用没有单独的余额，钱从前一个应用的主人付到后一个应用的主人。Credit 查不到应用的主人是谁，`hb` 用的是你填的用户名和数字 ID（`--owner`、`--owner-id`），确认前请核对。
@@ -311,7 +313,7 @@ hb ldc contacts                  # 通讯录
 | `hb assets fetch\|check\|clean` | 取、核对、删除 Minecraft 图标 |
 | `hb unsnow me\|check\|plaza\|sent\|received` | Unsnow 的只读查询 |
 | `hb zyese login\|me\|stats\|rank\|hell\|event\|play\|logout` | 打飞机打字游戏（Luminet OpenAPI） |
-| `hb ldc add\|apps\|remove\|pay\|transfer\|order\|link\|contacts` | 用集市应用付 LDC，或在两个人的应用之间转 |
+| `hb ldc add\|import\|apps\|remove\|pay\|transfer\|order\|link\|contacts` | 用集市应用付 LDC，或在两个人的应用之间转 |
 | `hb doctor` | 检查配置、浏览器、网络可达和时钟 |
 
 全局选项：`--json`（输出 JSON，键名始终是英文，不含密钥）、`--profile <名>`。`hb <命令> --help` 有每个命令的详细说明。
