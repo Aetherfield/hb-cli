@@ -231,6 +231,9 @@ func (s *Shell) cmdStatus() error {
 	}
 	g, me := s.st.Game, s.st.Me
 	parts := []string{kv("奖池", s.money(g.Left)+"/"+s.money(g.Pool)), kv("待领", good.Bold(true).Render(s.money(me.Points)))}
+	if g.Raised > 0 {
+		parts = append(parts, kv("其中加注", s.money(g.Raised)))
+	}
 	if me.Chest > 0 {
 		parts = append(parts, good.Render("箱 +"+s.money(me.Chest)))
 	}

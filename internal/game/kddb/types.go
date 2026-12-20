@@ -94,7 +94,8 @@ type Rules struct {
 type PublicGame struct {
 	Seq        int          `json:"seq"`
 	Rules      Rules        `json:"rules"`
-	Pool       int          `json:"pool"`
+	Pool       int          `json:"pool"`             // including what was added later
+	Raised     int          `json:"raised,omitempty"` // how much of Pool was added after the packet opened (judge v15+)
 	Left       int          `json:"left"`
 	DeadlineAt *int64       `json:"deadlineAt"`
 	WrapUpAt   *int64       `json:"wrapUpAt"`
@@ -236,6 +237,21 @@ type Summary struct {
 	Over  bool       `json:"over"`
 }
 
+// canDig says whether you have a pickaxe or an enchanted one left.
+func (me Me) canDig() bool {
+	if me.Chances > 0 {
+		return true
+	}
+	if me.Items != nil {
+		for _, n := range me.Items.Pick {
+			if n > 0 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // Live is one push message. Only the fields hb uses are typed.
 type Live struct {
 	Type    string      `json:"type"`
@@ -251,6 +267,9 @@ type Live struct {
 	Stats   *Stats      `json:"stats"`
 	Name    string      `json:"name"`
 	Points  int         `json:"points"`
+	Amount  int         `json:"amount"`  // raise: how much was added
+	Pool    *int        `json:"pool"`    // raise, pool: the pool with everything added so far
+	Resumed bool        `json:"resumed"` // raise: the game had run out and goes on
 	Feed    *FeedItem   `json:"feed"`
 	Torches []Torch     `json:"torches"`
 	Burned  []struct {
