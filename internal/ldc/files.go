@@ -136,13 +136,13 @@ func (b *Book) Apps() ([]App, error) {
 // The keychain entry of a secret: auth keeps it as it keeps a site's token.
 func secretKey(clientID string) string { return "ldc:" + clientID }
 
-// SaveApp keeps an application. An alias names one Client ID until removed.
-func (b *Book) SaveApp(a App, secret string) error {
+// Conflict says why a cannot be saved beside the applications there are. An
+// alias names one Client ID until removed.
+func (b *Book) Conflict(a App) error {
 	apps, err := b.Apps()
 	if err != nil {
 		return err
 	}
-	kept := apps[:0]
 	for _, old := range apps {
 		if old.Alias == a.Alias && old.ClientID != a.ClientID {
 			return fmt.Errorf("「%s」已经是另一个应用了；先 hb ldc remove %s，或者换个别名", a.Alias, a.Alias)
@@ -150,6 +150,21 @@ func (b *Book) SaveApp(a App, secret string) error {
 		if old.Alias != a.Alias && old.ClientID == a.ClientID {
 			return fmt.Errorf("这个 Client ID 已经存成「%s」了", old.Alias)
 		}
+	}
+	return nil
+}
+
+// SaveApp keeps an application, or gives one already kept a new secret.
+func (b *Book) SaveApp(a App, secret string) error {
+	if err := b.Conflict(a); err != nil {
+		return err
+	}
+	apps, err := b.Apps()
+	if err != nil {
+		return err
+	}
+	kept := apps[:0]
+	for _, old := range apps {
 		if old.Alias == a.Alias && a.Owner == nil {
 			a.Owner = old.Owner // a new secret, the same application
 		}
