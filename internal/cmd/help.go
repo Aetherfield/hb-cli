@@ -104,6 +104,11 @@ var shorts = map[string]string{
 	"hb notify test":     "每个通知渠道各发一条测试",
 	"hb login":           "登录某个站点并保存会话",
 	"hb square":          "看一眼 lafish 红包广场",
+	"hb send":            "在 lafish 发红包，一个或者从文件批量发",
+	"hb send fields":     "发红包的全部参数和能填什么",
+	"hb send status":     "看发到哪了；不写批次号就列出最近的",
+	"hb send resume":     "接着发没发完的一批",
+	"hb send export":     "把一批开放了的红包和链接导出成文件",
 	"hb sent":            "我在 lafish 发出的红包",
 	"hb received":        "我在 lafish 领到和报名的红包",
 	"hb balance":         "我在 lafish 的🐟额",
@@ -151,7 +156,7 @@ var groups = []struct{ id, title string }{
 
 var groupOf = map[string]string{
 	"login": "account", "logout": "account", "whoami": "account",
-	"square": "lafish", "sent": "lafish", "received": "lafish", "balance": "lafish", "withdraw": "lafish", "judge": "lafish", "watch": "lafish", "notify": "lafish", "play": "lafish", "claim": "lafish", "redeem": "lafish", "kddb": "lafish", "assets": "lafish",
+	"square": "lafish", "send": "lafish", "sent": "lafish", "received": "lafish", "balance": "lafish", "withdraw": "lafish", "judge": "lafish", "watch": "lafish", "notify": "lafish", "play": "lafish", "claim": "lafish", "redeem": "lafish", "kddb": "lafish", "assets": "lafish",
 	"ldc":    "ldc",
 	"unsnow": "unsnow", "zyese": "zyese", "mcp": "ai",
 }
@@ -227,11 +232,13 @@ func localize(f *pflag.Flag) {
 }
 
 // flagUsageFor is a flag's line for one command, where the same name means
-// something else elsewhere (--mode).
+// something else elsewhere (--mode, --interval).
 var flagUsageFor = map[string]map[string]string{
 	"hb judge pull":     {"version": "第几版（默认最新）"},
 	"hb judge try":      {"version": "第几版（默认最新能用的）", "input": "提交的内容（必填）"},
 	"hb judge withdraw": {"version": "核对要撤回的是第几版（默认就是能撤回的那一版）"},
+	"hb send":           {"mode": sendModeUsage, "interval": sendPauseUsage},
+	"hb send resume":    {"mode": sendModeUsage, "interval": sendPauseUsage},
 	"hb zyese play":     {"mode": "模式：en 英文 | zh 中文 | ja 日文 | hell-en 地狱·英文 | hell-zh 地狱·中文", "trace": "把服务器发来的每条消息记到这个文件（排查用；不含令牌）"},
 	"hb zyese rank":     {"mode": "模式：en 英文 | zh 中文 | ja 日文 | hell-en | hell-zh（活动榜 event 只有 en、zh）"},
 }

@@ -113,7 +113,7 @@ func addCompletions(root *cobra.Command) {
 		find(name).ValidArgsFunction = siteNames
 	}
 	// a link, a packet id or a passcode is the person's to type
-	for _, path := range [][]string{{"watch"}, {"withdraw"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}, {"judge", "pull"}, {"judge", "try"}, {"judge", "withdraw"}, {"judge", "listing"}, {"judge", "notice"}, {"ldc", "add"}, {"ldc", "pay"}, {"ldc", "order"}} {
+	for _, path := range [][]string{{"watch"}, {"withdraw"}, {"send"}, {"send", "fields"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}, {"judge", "pull"}, {"judge", "try"}, {"judge", "withdraw"}, {"judge", "listing"}, {"judge", "notice"}, {"ldc", "add"}, {"ldc", "pay"}, {"ldc", "order"}} {
 		find(path...).ValidArgsFunction = cobra.NoFileCompletions
 	}
 	reg := func(c *cobra.Command, flag string, fn func(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective)) {
@@ -152,6 +152,27 @@ func addCompletions(root *cobra.Command) {
 		}
 	}
 	reg(find("watch"), "notify", choices("off", "不弹", "manual", "只弹要你自己动手的", "all", "领到和报上名的也弹"))
+	for _, name := range []string{"status", "resume", "export"} {
+		find("send", name).ValidArgsFunction = func(_ *cobra.Command, args []string, _ string) ([]cobra.Completion, cobra.ShellCompDirective) {
+			var pairs []string
+			if name == "export" && len(args) == 1 {
+				return nil, cobra.ShellCompDirectiveDefault // the file
+			}
+			if all, err := batches(); err == nil && len(args) == 0 {
+				for _, b := range all[:min(len(all), 20)] {
+					pairs = append(pairs, b.ID, b.summary())
+				}
+			}
+			return described(pairs...), cobra.ShellCompDirectiveNoFileComp
+		}
+	}
+	for _, c := range []*cobra.Command{find("send"), find("send", "resume")} {
+		reg(c, "source", choices("🐟", "我的🐟额", "LDC", "我的商户直发"))
+		reg(c, "mode", choices("拼手气", "随机金额", "均分", "每份一样多", "自定义", "写好每份多少", "限时开奖", "先报名再开奖"))
+		for _, flag := range []string{"title", "amount", "count", "deadline", "password", "set", "from", "interval"} {
+			reg(c, flag, cobra.NoFileCompletions)
+		}
+	}
 	reg(find("sent"), "status", choices("all", "全部", "draft", "草稿", "active", "进行中", "ended", "结束了"))
 	reg(find("received"), "status", choices("all", "全部", "active", "进行中", "ended", "结束了"))
 	reg(find("login"), "method", choices(

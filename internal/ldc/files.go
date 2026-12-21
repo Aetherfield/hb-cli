@@ -1,7 +1,6 @@
 package ldc
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -12,6 +11,7 @@ import (
 	"time"
 
 	"hb/internal/auth"
+	"hb/internal/store"
 )
 
 // App is an application hb can pay from. The secret is in the OS keychain.
@@ -76,47 +76,6 @@ func Open() (*Book, error) {
 	return &Book{site, dir}, nil
 }
 
-func readJSON(path string, v any) error {
-	b, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	if err := json.Unmarshal(b, v); err != nil {
-		return fmt.Errorf("%s 坏了：%w", path, err)
-	}
-	return nil
-}
-
-// writeJSON replaces a file whole, and has it on the disk before it returns.
-func writeJSON(path string, v any) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return err
-	}
-	b, err := json.MarshalIndent(v, "", "  ")
-	if err != nil {
-		return err
-	}
-	f, err := os.CreateTemp(filepath.Dir(path), ".tmp-*") // owner-only
-	if err != nil {
-		return err
-	}
-	defer os.Remove(f.Name())
-	_, err = f.Write(append(b, '\n'))
-	if err == nil {
-		err = f.Sync()
-	}
-	if cerr := f.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil {
-		return err
-	}
-	return os.Rename(f.Name(), path)
-}
-
 // Applications
 
 var aliasRe = regexp.MustCompile(`^[\p{L}\p{N}][\p{L}\p{N}_-]{0,31}$`)
@@ -129,7 +88,7 @@ func (b *Book) appsPath() string { return filepath.Join(b.dir, "apps.json") }
 // Apps lists the applications, by alias.
 func (b *Book) Apps() ([]App, error) {
 	var apps []App
-	err := readJSON(b.appsPath(), &apps)
+	err := store.ReadJSON(b.appsPath(), &apps)
 	return apps, err
 }
 
@@ -177,7 +136,7 @@ func (b *Book) SaveApp(a App, secret string) error {
 	}
 	kept = append(kept, a)
 	sort.Slice(kept, func(i, j int) bool { return kept[i].Alias < kept[j].Alias })
-	return writeJSON(b.appsPath(), kept)
+	return store.WriteJSON(b.appsPath(), kept)
 }
 
 // SetOwner notes whose an application is.
@@ -189,7 +148,7 @@ func (b *Book) SetOwner(alias string, owner Contact) error {
 	for i := range apps {
 		if apps[i].Alias == alias {
 			apps[i].Owner = &owner
-			return writeJSON(b.appsPath(), apps)
+			return store.WriteJSON(b.appsPath(), apps)
 		}
 	}
 	return fmt.Errorf("没有叫「%s」的应用", alias)
@@ -206,7 +165,7 @@ func (b *Book) RemoveApp(alias string) error {
 			if err := auth.DeleteSite("ldc", secretKey(a.ClientID), b.Site.Key()); err != nil {
 				return err
 			}
-			return writeJSON(b.appsPath(), append(apps[:i:i], apps[i+1:]...))
+			return store.WriteJSON(b.appsPath(), append(apps[:i:i], apps[i+1:]...))
 		}
 	}
 	return fmt.Errorf("没有叫「%s」的应用", alias)
@@ -231,7 +190,7 @@ func (b *Book) contactsPath() string { return filepath.Join(b.dir, "contacts.jso
 // Contacts lists everyone, by username.
 func (b *Book) Contacts() ([]Contact, error) {
 	var cs []Contact
-	err := readJSON(b.contactsPath(), &cs)
+	err := store.ReadJSON(b.contactsPath(), &cs)
 	return cs, err
 }
 
@@ -264,7 +223,7 @@ func (b *Book) SaveContact(c Contact) error {
 	sort.Slice(kept, func(i, j int) bool {
 		return strings.ToLower(kept[i].Username) < strings.ToLower(kept[j].Username)
 	})
-	return writeJSON(b.contactsPath(), kept)
+	return store.WriteJSON(b.contactsPath(), kept)
 }
 
 // RemoveContact forgets someone.
@@ -275,7 +234,7 @@ func (b *Book) RemoveContact(username string) error {
 	}
 	for i, c := range cs {
 		if strings.EqualFold(c.Username, username) {
-			return writeJSON(b.contactsPath(), append(cs[:i:i], cs[i+1:]...))
+			return store.WriteJSON(b.contactsPath(), append(cs[:i:i], cs[i+1:]...))
 		}
 	}
 	return fmt.Errorf("通讯录里没有 @%s", username)
@@ -291,7 +250,7 @@ func (b *Book) SaveRecord(r Record) error {
 	if !noRe.MatchString(r.No) {
 		return fmt.Errorf("单号 %q 不对", r.No)
 	}
-	return writeJSON(b.recordPath(r.No), r)
+	return store.WriteJSON(b.recordPath(r.No), r)
 }
 
 // Record reads one payment; nil when this computer did not make it.
@@ -300,7 +259,7 @@ func (b *Book) Record(no string) (*Record, error) {
 		return nil, fmt.Errorf("单号 %q 不对", no)
 	}
 	var r Record
-	if err := readJSON(b.recordPath(no), &r); err != nil || r.No == "" {
+	if err := store.ReadJSON(b.recordPath(no), &r); err != nil || r.No == "" {
 		return nil, err
 	}
 	return &r, nil
@@ -322,7 +281,7 @@ func (b *Book) Records() ([]Record, error) {
 			continue
 		}
 		var r Record
-		if err := readJSON(filepath.Join(dir, f.Name()), &r); err != nil {
+		if err := store.ReadJSON(filepath.Join(dir, f.Name()), &r); err != nil {
 			return nil, err // a payment that cannot be read may be one still in doubt
 		}
 		out = append(out, r)
