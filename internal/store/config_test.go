@@ -1,6 +1,9 @@
 package store
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestConfigRoundTrip(t *testing.T) {
 	t.Setenv("HB_HOME", t.TempDir())
@@ -22,7 +25,7 @@ func TestConfigRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got != c {
+	if !reflect.DeepEqual(got, c) {
 		t.Fatalf("got %+v want %+v", got, c)
 	}
 }

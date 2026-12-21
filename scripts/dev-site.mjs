@@ -16,7 +16,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = "https://github.com/LeUKi/hb.git";
-const COMMIT = "dd2018a"; // the one hb's contracts were last read at
+const COMMIT = "9ff75dd0"; // the one hb's contracts were last read at
 const ORIGIN = "http://127.0.0.1:4195";
 const CAP_ORIGIN = "http://127.0.0.1:4187";
 const CONTROL = "http://127.0.0.1:4196";
@@ -135,7 +135,7 @@ async function signIn(role) {
   return { user, api, csrfToken, cookies };
 }
 
-/** 🐟额 for the recipient, and 转出 open: the author is the 站长 here. */
+/** 🐟额 for the recipient, and 转出 and what 红包 can be sent with open: the author is the 站长 here. */
 async function fishFor(author, recipient) {
   const { settings, platformApp } = await author.api("GET", "/admin/balance/settings");
   const clientId = "hb_full_app_merchant_00000001"; // a name its stand-in for Credit takes
@@ -148,9 +148,10 @@ async function fishFor(author, recipient) {
       clientId,
       secret: "full-app-merchant-secret",
     });
-  if (!settings.withdrawEnabled) {
+  const open = { withdrawEnabled: true, hongbaoEnabled: true, raiseEnabled: true, claimConvertEnabled: true, pageEnabled: true };
+  if (Object.keys(open).some((k) => !settings[k])) {
     const { version, updatedAt: _, ...rest } = settings;
-    await author.api("PATCH", "/admin/balance/settings", { ...rest, withdrawEnabled: true, expectedVersion: version });
+    await author.api("PATCH", "/admin/balance/settings", { ...rest, ...open, expectedVersion: version });
   }
   await author.api("POST", `/admin/balance/users/${recipient.user.id}/adjustments`, {
     requestId: randomUUID(),

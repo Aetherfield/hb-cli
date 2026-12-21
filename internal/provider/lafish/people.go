@@ -42,6 +42,10 @@ type Merchant struct {
 	CredentialVerification struct {
 		Status string `json:"status"` // unverified, checking, passed, rejected, unavailable
 	} `json:"credentialVerification"`
+	PublicationEligibility struct {
+		Allowed bool   `json:"allowed"` // it can open 红包 now
+		Reason  string `json:"reason"`
+	} `json:"publicationEligibility"`
 }
 
 // CurrentMerchant is the application the account uses now; nil when none.

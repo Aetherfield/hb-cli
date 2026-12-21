@@ -127,6 +127,11 @@ Done: grab and claim-challenge (see above). Still unknown: a plaza packet's `ope
   (from `GET /api/session`).
 - Claim `POST /api/activities/:id/claim`, passcode lookup `POST /api/redemptions/discover` then `/redemptions`,
   plaza `GET /api/discovery/activities`, history `GET /api/me/claims`, balance `GET /api/me/balance`.
+- Sending (cookie only; a personal token is refused), read from `9ff75dd0` and run against the local test site:
+  `POST /api/activities {requestId, activity}` makes a draft; the same `requestId` with the same content gives the same draft,
+  with other content 409, once deleted 410. `POST /api/me/activities/:id/open {version}` opens it and answers an open one as it is.
+  `GET /api/me/activities/:id` returns the owner's `config`, 口令 included. The bodies are strict: an option not set is left out,
+  but `participantLimit` is `null`. `POST …/schedule` is not safe to repeat (it changes `version`).
 - Human check: `403 HUMAN_CHECK_REQUIRED` with a Cap or Turnstile challenge; the server verifies Turnstile `hostname`
   (`apps/api/src/activities/human-check.ts`), so a token solved on localhost fails.
 - Open API (`Bearer hbk_...`, PLUS members): `/api/open/balance`, `/api/open/balance/transfers[/batch]`.

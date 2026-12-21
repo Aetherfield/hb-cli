@@ -12,6 +12,7 @@ LINUX DO 红包的命令行工具。一个命令行里看 lafish（hb.lafi.sh）
 **做**：
 
 - **lafish**：登录、看红包信息、领一个红包（`hb claim`）、兑换你手上的口令（`hb claim --code`、`hb redeem`）、提交一次判定、`hb watch` 盯红包广场（直接领取的红包自动领、定时红包自动报名），以及在终端里玩矿洞夺宝（全屏界面，或一行一个命令的安静模式）。
+- **发 lafish 红包**：一个，或者从表格一次发很多个，先存草稿、你确认了再开放（`hb send`）。
 - **LDC**：用你自己在 LINUX DO Credit 集市里的应用付 LDC 给别人、查单，或者把应用填进 lafish 的商户配置（`hb ldc`）。
 - **Unsnow**：用站点官方的只读接口查口令和红包链接、看广场、看自己发出和领到的记录。
 
@@ -117,6 +118,8 @@ hb notify add ntfy     # 这些通知也推到手机（ntfy 或 bark）
 hb received            # 我领到和报名的红包，带金额和发放状态
 hb sent                # 我发出的红包
 hb balance             # 我的🐟额
+hb send --title 晚上好 --amount 10 --count 20   # 发一个红包（要 cookie 登录）
+hb send --file 红包.csv  # 从表格批量发
 hb withdraw 10         # 把 10 🐟 转到自己的 LINUX DO Credit 账户（要 cookie 登录）
 hb play <红包链接|id>   # 认出矿洞夺宝就进终端游戏；否则看文字信息
 hb claim <红包链接|id>              # 领一个点一下就领的红包（先显示信息，你确认后提交一次）
@@ -133,7 +136,7 @@ hb redeem 口令                      # 首页口令兑换：先查匹配到哪�
 用令牌登录前，先在网页「我的 → 个人令牌」创建一个（任何登录用户都能建，只显示一次）。用令牌要知道几件事（lafish 定的，
 见 [LeUKi/hb 的设计文档](https://github.com/LeUKi/hb/blob/main/docs/personal-token-design.md) 第 8 节）：
 
-- 令牌只管查看、领取、口令兑换、附带网页认人和写自己的判定器；**人机验证照样要做**：Cap 在 hb 打开的本机页面里由你完成，Turnstile 要到网页上领。转账和管理令牌只能在网页上。
+- 令牌只管查看、领取、口令兑换、附带网页认人和写自己的判定器；**人机验证照样要做**：Cap 在 hb 打开的本机页面里由你完成，Turnstile 要到网页上领。发红包、转账和管理令牌要用 cookie 登录或者到网页上。
 - 每分钟有次数限制，按账号算（建多少个令牌都一样）：读取 60 次、广场 20 次、领取和口令兑换合计 20 次、认人 20 次、写判定器 20 次。超了会回 429，
   hb 会告诉你要等多久，不会自动重试。
 - 站长可以暂时关掉个人令牌，发红包的人也可以在某个红包上不允许用令牌领；这两种情况 hb 都会说明原因，这时到网页上操作。
@@ -167,6 +170,63 @@ hb redeem 口令                      # 首页口令兑换：先查匹配到哪�
 - Credit 会从到账里扣分发费，费率看 lafish 在 Credit 的等级，会变，`hb` 查不到；实际费率写在 Credit 那条记录的备注里（2026-12-20 转出 1 🐟 时是 8%）。
 - 平台当天额度用完时顺延到第二天。没登录过 credit.linux.do 的账号收不到，🐟会退回。
 - 断网不知道结果时，hb 用同一个请求编号再问一次，不会转两次；还不清楚就用 `hb balance` 看。
+
+发红包（`hb send`）：
+
+```sh
+hb send --title 晚上好 --amount 10 --count 20          # 拼手气，10 🐟 分 20 份，直接领
+hb send --title 晚上好 --amount 10 --count 20 --source LDC --mode 均分 --password 恭喜发财大吉大利
+hb send --file 红包.csv --template 晚安.toml --check    # 只检查，什么都不发
+hb send --file 红包.csv --template 晚安.toml            # 先建草稿，确认后一个一个开放
+hb send --from <我发过的红包> --title 再来一个           # 照着以前的设置再发
+hb send --from <我发过的红包> --save-template 晚安.toml  # 把以前的设置存成模板
+hb send fields                                         # 全部参数和能填什么
+hb send status                                         # 发到哪了
+hb send resume <批次号>                                # 接着发没发完的
+hb send export <批次号> 红包.md                        # 导出全部链接，可以贴到论坛
+```
+
+- lafish 不让个人令牌发红包，要用 cookie 登录；平时用令牌的话，和转出一样另开一个档案，加 `--profile web`。
+- 钱可以从三个地方出：`🐟`（默认）、`LDC`（你在 lafish 配好的商户直发）、`积分:名称`（先在网页上填好密钥的三方积分）。LDC 和积分的余额 `hb` 查不到，不够时会发到一半停下。
+- 表格第一行是参数名，一行一个红包，一次最多 100 个。支持 `.csv`、用 Tab 或 `|` 分列的 `.txt`、`.json`；Excel 存的 GBK 编码也能读。
+
+  ```csv
+  标题,总额,份数,口令
+  第一个,10,20,
+  第二个,5,10,恭喜发财大吉大利
+  ```
+
+- 每个红包都一样的参数写进模板：
+
+  ```toml
+  来源 = "🐟"
+  截止 = "3d"
+  广场 = true
+  等级 = [2, 3, 4]
+  领取前说明 = """
+  可以写
+  很多行"""
+  ```
+
+  同一个参数以表格为准，其次是命令里的，再次是模板，最后是 `--from`。空格子等于没写；写 `-` 是不要模板里的那一项。有的参数没有单独的选项，用 `--set 名字=值`。
+- **没写口令就是直接领，谁拿到链接都能领。** 默认不上广场。
+- 有一行写得不对就一个都不发，并且一次把所有问题说完。全部写对了才建草稿，列出每个红包和合计，你确认后才开放。开放以后，没有人领过才能提前结束。
+- **不会重复发。** 断网、出错或者按了 Ctrl-C，用 `hb send resume` 接着发：建草稿用原来的请求编号，不知道开放了没有的先查再开。还有草稿没建时，它会重新读原来的文件，要带上当时的 `--template` 等选项；内容变了就不发。
+- `hb send export` 导出一批里已经开放的红包：`.csv` 是表格，`.md` 是一行一个带标题的链接，`.txt` 只有链接。口令默认不导出，加 `--passwords` 才写进去，这样的文件贴出去，口令就公开了。
+- 批次记录存在配置目录的 `send` 里，有标题、金额和红包链接，没有口令。表格里的口令是明文，发完自己收好。
+- `--yes` 不再询问，所以要先在 `config.toml` 里设上限，设了以后手动发也受它限制：
+
+  ```toml
+  [send."🐟"]
+  batch = 20   # 一次最多
+  daily = 50   # 一天最多（按这台电脑的记录、每个账号分开算）
+
+  [send.ldc]
+  batch = 100
+  daily = 200
+  ```
+
+- 代码判定红包、定时开放和一次用好几个账号发还没有做，请到网页上发。
 
 推到手机（`hb notify`）：
 
@@ -295,7 +355,7 @@ hb ldc contacts                  # 通讯录
 - 手续费由 Credit 按应用主人的支付等级从对方到账里扣，`hb` 查不到具体是多少。
 - `hb ldc link` 会把 Secret 交给 lafish，要用 cookie 登录。一个 Client ID 在 lafish 只归第一个填它的账号，之后换不了。
 - 终端支持 Sixel 时（比如 Windows Terminal 1.22 以上），付款前会显示对方的头像；不支持就只有文字。
-- 余额、流水、转账和 Credit 自带的红包要网页登录和支付密码，这里没有做。`hb mcp` 也没有付款工具。
+- 余额、流水、转账和 Credit 自带的红包要网页登录和支付密码，这里没有做。`hb mcp` 也没有付款和发红包的工具。
 
 ## 命令
 
@@ -308,6 +368,7 @@ hb ldc contacts                  # 通讯录
 | `hb notify add\|list\|remove\|test` | 把 `hb watch` 的通知推到手机（ntfy、Bark），发测试通知 |
 | `hb received` / `hb sent` | 我在 lafish 领到和报名的红包 / 我发出的红包（`--status`、`--limit`） |
 | `hb balance` / `hb withdraw <数量>` | 看 lafish 的🐟额 / 转到自己的 LINUX DO Credit 账户（`--all`、`--yes`） |
+| `hb send` / `hb send fields\|status\|resume\|export` | 在 lafish 发红包，一个或从表格批量发（`--file`、`--template`、`--from`、`--check`、`--draft`） / 看参数、看进度、接着发、导出链接 |
 | `hb play <红包>` | 玩一个 lafish 红包（`--mode auto\|tui\|cli\|text`） |
 | `hb judge init\|check\|deploy\|try\|pull\|mine\|square\|withdraw\|listing\|notice` | 在本地写 lafish 代码判定器 |
 | `hb kddb <红包>` | 直接进矿洞夺宝（等价于识别为矿洞夺宝的 `hb play`） |

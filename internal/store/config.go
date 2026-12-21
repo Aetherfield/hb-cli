@@ -27,12 +27,20 @@ type Update struct {
 	Check bool `toml:"check"`
 }
 
+// SendLimit caps what hb send opens in one currency; zero is no cap.
+type SendLimit struct {
+	Batch float64 `toml:"batch"` // in one command
+	Daily float64 `toml:"daily"` // in a day, by one account
+}
+
 type Config struct {
 	Lang           string `toml:"lang"`
 	DefaultProfile string `toml:"default_profile"`
 	Limits         Limits `toml:"limits"`
 	Watch          Watch  `toml:"watch"`
-	Update         Update `toml:"update"`
+	// Send is by currency: "fish", "ldc", or a 三方积分's name.
+	Send   map[string]SendLimit `toml:"send,omitempty"`
+	Update Update               `toml:"update"`
 }
 
 // Home returns the hb data directory: $HB_HOME, else the user config dir + "hb".

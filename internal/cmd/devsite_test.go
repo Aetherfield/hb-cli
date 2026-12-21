@@ -140,6 +140,7 @@ func TestDevSite(t *testing.T) {
 		ok(t, "已发放", "withdraw", "2", "--yes", "--profile", "web")
 		ok(t, "2.00 🐟  已发放", "balance", "--profile", "web")
 	})
+	t.Run("send", func(t *testing.T) { sendOnDevSite(t, ok, refused) })
 	t.Run("claim with a wrong code", func(t *testing.T) {
 		ok(t, "口令不对", "claim", seed.Packets["password"], "--code", "肯定不是这个", "--yes")
 	})
@@ -240,7 +241,7 @@ func judgeOnDevSite(t *testing.T, ok, refused func(*testing.T, string, ...string
 	refused(t, "basedOn", "judge", "deploy", "copy")
 
 	old := claimSession
-	cookie := devSiteCookie(t)
+	cookie := devSiteCookie(t, "recipient")
 	claimSession = func(context.Context) (lafishSession, error) {
 		return lafishSession{&lafish.Lafish{HTTP: httpx.New()}, cookie}, nil
 	}
@@ -253,13 +254,13 @@ func judgeOnDevSite(t *testing.T, ok, refused func(*testing.T, string, ...string
 	refused(t, "撤回的版本不能再部署", "judge", "deploy", "back", "--yes")
 }
 
-// devSiteCookie signs the seeded account in as a browser would, through the
+// devSiteCookie signs one of the local accounts in as a browser would, through the
 // local site's stand-in for LINUX DO.
-func devSiteCookie(t *testing.T) auth.Session {
+func devSiteCookie(t *testing.T, role string) auth.Session {
 	t.Helper()
 	jar, _ := cookiejar.New(nil)
 	c := &http.Client{Jar: jar, Timeout: 30 * time.Second}
-	resp, err := c.Get(lafish.Origin() + "/__local/full-app/login?role=recipient&returnTo=%2F")
+	resp, err := c.Get(lafish.Origin() + "/__local/full-app/login?role=" + role + "&returnTo=%2F")
 	if err != nil {
 		t.Fatal(err)
 	}
