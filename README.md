@@ -183,7 +183,7 @@ hb send --from <我发过的红包> --save-template 晚安.toml  # 把以前的�
 hb send fields                                         # 全部参数和能填什么
 hb send status                                         # 发到哪了
 hb send resume <批次号>                                # 接着发没发完的
-hb send export <批次号> 红包.md                        # 导出全部链接，可以贴到论坛
+hb send export <批次号> --as 实况图 --copy              # 复制成能贴到论坛的样子
 ```
 
 - lafish 不让个人令牌发红包，要用 cookie 登录；平时用令牌的话，和转出一样另开一个档案，加 `--profile web`。
@@ -212,7 +212,20 @@ hb send export <批次号> 红包.md                        # 导出全部链接
 - **没写口令就是直接领，谁拿到链接都能领。** 默认不上广场。
 - 有一行写得不对就一个都不发，并且一次把所有问题说完。全部写对了才建草稿，列出每个红包和合计，你确认后才开放。开放以后，没有人领过才能提前结束。
 - **不会重复发。** 断网、出错或者按了 Ctrl-C，用 `hb send resume` 接着发：建草稿用原来的请求编号，不知道开放了没有的先查再开。还有草稿没建时，它会重新读原来的文件，要带上当时的 `--template` 等选项；内容变了就不发。
-- `hb send export` 导出一批里已经开放的红包：`.csv` 是表格，`.md` 是一行一个带标题的链接，`.txt` 只有链接。口令默认不导出，加 `--passwords` 才写进去，这样的文件贴出去，口令就公开了。
+- `hb send export` 把一批红包（或者写几个红包链接）导出成网页「分享」里的那几种，内容一样：
+
+  | `--as` | 是什么 |
+  |---|---|
+  | `小程序` | 社区小程序，嵌入帖子，在帖子里直接领 |
+  | `链接` / `链接口令` | 红包链接，或红包链接与口令，发到社区用 |
+  | `实况图` | 嵌入帖子，实时更新 |
+  | `网页`（默认）/ `网页口令` | 完整网址，或网址下面写着口令 |
+  | `表格` | CSV，加 `--passwords` 多一列口令 |
+
+  - 默认写到屏幕上；`--copy` 放进剪贴板，`--out <文件>` 写进文件。`--only 1-20` 只要其中一段。
+  - 实况图用 `--size 300|360|420` 改大小；`--link post` 改成链到社区里的红包站主贴，也可以写别的 https 地址。好几张默认排成网格（`[grid]`），`--layout carousel` 是画廊，`none` 不排。画廊里放实况图还没有在论坛上试过。
+  - 批次里的草稿默认不导出，`--drafts` 带上：别人能看到草稿，开放以后才能领。
+  - 带口令的几种要用发红包的账号、cookie 登录。贴出去，口令就公开了。
 - 批次记录存在配置目录的 `send` 里，有标题、金额和红包链接，没有口令。表格里的口令是明文，发完自己收好。
 - `--yes` 不再询问，所以要先在 `config.toml` 里设上限，设了以后手动发也受它限制：
 
@@ -368,7 +381,7 @@ hb ldc contacts                  # 通讯录
 | `hb notify add\|list\|remove\|test` | 把 `hb watch` 的通知推到手机（ntfy、Bark），发测试通知 |
 | `hb received` / `hb sent` | 我在 lafish 领到和报名的红包 / 我发出的红包（`--status`、`--limit`） |
 | `hb balance` / `hb withdraw <数量>` | 看 lafish 的🐟额 / 转到自己的 LINUX DO Credit 账户（`--all`、`--yes`） |
-| `hb send` / `hb send fields\|status\|resume\|export` | 在 lafish 发红包，一个或从表格批量发（`--file`、`--template`、`--from`、`--check`、`--draft`） / 看参数、看进度、接着发、导出链接 |
+| `hb send` / `hb send fields\|status\|resume\|export` | 在 lafish 发红包，一个或从表格批量发（`--file`、`--template`、`--from`、`--check`、`--draft`） / 看参数、看进度、接着发、导出去分享 |
 | `hb play <红包>` | 玩一个 lafish 红包（`--mode auto\|tui\|cli\|text`） |
 | `hb judge init\|check\|deploy\|try\|pull\|mine\|square\|withdraw\|listing\|notice` | 在本地写 lafish 代码判定器 |
 | `hb kddb <红包>` | 直接进矿洞夺宝（等价于识别为矿洞夺宝的 `hb play`） |

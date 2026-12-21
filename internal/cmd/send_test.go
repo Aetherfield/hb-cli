@@ -24,6 +24,7 @@ type sendSite struct {
 	bodies  map[string]map[string]any
 	open    map[string]int // packet ID -> times it was really opened
 	version map[string]int
+	reads   int // of a packet, as anyone
 	fish    int64
 	merch   string
 	user    string
@@ -100,6 +101,18 @@ func (f *sendSite) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			f.version[id]++
 		}
 		answer = packet(id)
+	case f.bodies[strings.TrimPrefix(path, "/activities/")] != nil:
+		id := strings.TrimPrefix(path, "/activities/")
+		f.reads++
+		b := f.bodies[id]
+		take := "direct"
+		if l, _ := b["passwords"].([]any); len(l) > 0 {
+			take = "password"
+		}
+		funding, money := b["funding"], b["money"].(map[string]any)
+		pub, _ := json.Marshal(map[string]any{"id": id, "title": b["title"], "participationMode": take, "funding": funding,
+			"author": map[string]any{"username": "me", "displayName": "我"}, "reward": map[string]any{"mode": money["mode"], "totalAmount": money["totalAmount"], "count": money["count"]}})
+		answer = `{"activity":` + string(pub) + `}`
 	case f.bodies[id] != nil:
 		answer = packet(id)
 	default:
@@ -432,7 +445,8 @@ func TestSendSwitchedOff(t *testing.T) {
 func TestSendExport(t *testing.T) {
 	f, _ := newSendSite(t)
 	sendLimits(t, fishLimits)
-	if out, err := runCmd(t, "send", "--file", table(t, "标题,总额,份数,口令\n[甲],1,1,\n乙,2.5,2,恭喜发财大吉 万事如意顺利\n"), "--yes"); err != nil {
+	out, err := runCmd(t, "send", "--file", table(t, "标题,总额,份数,口令\n[甲],1,1,\n乙,2.5,2,恭喜发财大吉 万事如意顺利\n"), "--yes")
+	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	all, err := batches()
@@ -444,32 +458,80 @@ func TestSendExport(t *testing.T) {
 	if err := b.save(); err != nil {
 		t.Fatal(err)
 	}
+	copied := ""
+	old := copyText
+	copyText = func(s string) error { copied = s; return nil }
+	defer func() { copyText = old }()
 	one, two := packetLink(b.Rows[0].ID), packetLink(b.Rows[1].ID)
-	dir := t.TempDir()
+	export := func(more ...string) string {
+		t.Helper()
+		copied = ""
+		out, err := runCmd(t, append([]string{"send", "export", b.ID, "--copy"}, more...)...)
+		if err != nil {
+			t.Fatalf("%v: %v\n%s", more, err, out)
+		}
+		return copied
+	}
 	for _, c := range []struct {
-		file, want string
-		more       []string
+		want string
+		args []string
 	}{
-		{"a.txt", one + "\n" + two + "\n", nil},
-		{"a.md", "- [\\[甲\\]](" + one + ")\n- [乙](" + two + ")\n", nil},
-		{"a.csv", "\ufeff标题,总额,来源,份数,链接\n[甲],1.00,🐟,1," + one + "\n乙,2.50,🐟,2," + two + "\n", nil},
-		{"b.md", "- [\\[甲\\]](" + one + ")\n- [乙](" + two + ") 口令：恭喜发财大吉 万事如意顺利\n", []string{"--passwords"}},
-		{"b.csv", "\ufeff标题,总额,来源,份数,链接,口令\n[甲],1.00,🐟,1," + one + ",\n乙,2.50,🐟,2," + two + ",恭喜发财大吉 万事如意顺利\n", []string{"--passwords"}},
+		{one + "\n" + two + "\n", nil},
+		{two + "\n", []string{"--only", "2-9"}},
+		{one + "\n", []string{"--only", "1"}},
+		{one + "\n" + two + "\n" + one + "\n", []string{"--drafts"}},
+		{one + "\n" + two + "\n" + two + "\n", []string{two}}, // links too
+		{"【[甲]】\n" + one + "\n\n【乙】\n" + two + "\n口令：恭喜发财大吉\n", []string{"--as", "网页口令"}},
+		{"\ufeff标题,总额,来源,份数,链接\n[甲],1.00,🐟,1," + one + "\n乙,2.50,🐟,2," + two + "\n", []string{"--as", "表格"}},
+		{"\ufeff标题,总额,来源,份数,链接,口令\n[甲],1.00,🐟,1," + one + ",\n乙,2.50,🐟,2," + two + ",恭喜发财大吉 万事如意顺利\n", []string{"--as", "csv", "--passwords"}},
 	} {
-		path := filepath.Join(dir, c.file)
-		out, err := runCmd(t, append([]string{"send", "export", b.ID, path}, c.more...)...)
-		if err != nil || !strings.Contains(out, "导出了 2 个") || !strings.Contains(out, "1 个还没开放") {
-			t.Errorf("%s: %v\n%s", c.file, err, out)
-		}
-		if raw, _ := os.ReadFile(path); string(raw) != c.want {
-			t.Errorf("%s:\n%q\n%q", c.file, raw, c.want)
+		if got := export(c.args...); got != c.want {
+			t.Errorf("%v:\n%q\n%q", c.args, got, c.want)
 		}
 	}
-	if _, err := runCmd(t, "send", "export", b.ID, filepath.Join(dir, "a.md")); err == nil || !strings.Contains(err.Error(), "已经有了") {
-		t.Error(err)
+	for _, c := range []struct {
+		args       []string
+		start, end string
+		has        string
+		n          int // how many
+	}{
+		{[]string{"--as", "实况图"}, "[grid]\n<a href=\"http", "</a>\n[/grid]\n", "width=\"300\" height=\"400\"", 2},
+		{[]string{"--as", "image", "--layout", "carousel", "--size", "420", "--link", "post"}, "[grid mode=carousel]\n<a href=\"https://linux.do/t/3033290\">", "[/grid]\n", "width=\"420\" height=\"560\"", 2},
+		{[]string{"--as", "image", "--only", "1"}, "<a href", "</a>\n", "<picture>", 1},
+		{[]string{"--as", "image", "--layout", "none", "--link", "https://linux.do/t/topic/1"}, "<a href=\"https://linux.do/t/topic/1\">", "</a>\n", "<picture>", 2},
+		{[]string{"--as", "小程序"}, "<iframe", "</iframe>\n", "embed_mode=true&hb=0000", 2},
+		{[]string{"--as", "链接"}, "【[甲]】\n```", "打开红包。\n", "[红包页](", 2},
+		{[]string{"--as", "链接口令", "--link", "post"}, "【[甲]】\n```", "即可领取。\n", "[红包站](https://linux.do/t/3033290)", 2},
+	} {
+		got := export(c.args...)
+		if !strings.HasPrefix(got, c.start) || !strings.HasSuffix(got, c.end) || strings.Count(got, c.has) != c.n {
+			t.Errorf("%v:\n%s", c.args, got)
+		}
+		if strings.Contains(got, "口令：") != (c.args[1] == "链接口令") {
+			t.Errorf("%v: 口令\n%s", c.args, got)
+		}
 	}
-	if _, err := runCmd(t, "send", "export", b.ID, filepath.Join(dir, "a.exe")); err == nil {
-		t.Error("took .exe")
+
+	path := filepath.Join(t.TempDir(), "a.txt")
+	if _, err := runCmd(t, "send", "export", b.ID, "--out", path); err != nil {
+		t.Fatal(err)
+	}
+	if raw, _ := os.ReadFile(path); string(raw) != one+"\n"+two+"\n" {
+		t.Errorf("%q", raw)
+	}
+	for want, args := range map[string][]string{
+		"已经有了":     {"--out", path},
+		"没有":       {"--as", "gif"},
+		"--size 只": {"--as", "image", "--size", "500"},
+		"--size 不": {"--size", "360"},
+		"--link 只": {"--as", "链接", "--link", "https://a.example"},
+		"选一个":      {"--copy", "--out", "b.txt"},
+		"只有 2 个":   {"--only", "3-4"},
+		"1-20":     {"--only", "x"},
+	} {
+		if _, err := runCmd(t, append([]string{"send", "export", b.ID}, args...)...); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%v: %v", args, err)
+		}
 	}
 	if len(f.made) != 2 {
 		t.Error(f.made)
@@ -484,6 +546,30 @@ func TestSendHundred(t *testing.T) {
 	out, err := runCmd(t, "send", "--file", table(t, rows), "--yes")
 	if err != nil || len(f.open) != 100 || !strings.Contains(out, "开放 100") {
 		t.Fatalf("%v, %d open", err, len(f.open))
+	}
+	all, err := batches()
+	if err != nil {
+		t.Fatal(err)
+	}
+	links := func(as string) (got []string) {
+		path := filepath.Join(t.TempDir(), "a")
+		if out, err := runCmd(t, "send", "export", all[0].ID, "--as", as, "--out", path); err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		raw, _ := os.ReadFile(path)
+		return strings.Split(string(raw), "\n")
+	}
+	for as, reads := range map[string]int{"实况图": 1, "表格": 100} {
+		f.reads = 0
+		lines, at := links(as), 0
+		for _, l := range lines { // every one, in the order sent
+			if at < 100 && strings.Contains(l, strings.TrimPrefix(packetLink(all[0].Rows[at].ID), lafish.Origin()+"/🧧/")) {
+				at++
+			}
+		}
+		if at != 100 || f.reads != reads {
+			t.Errorf("%s: %d in order, %d reads", as, at, f.reads)
+		}
 	}
 	if _, err := runCmd(t, "send", "--file", table(t, rows+"多一个,1,1\n"), "--check"); err == nil {
 		t.Error("took 101")

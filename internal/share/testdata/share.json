@@ -1,0 +1,793 @@
+[
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "direct",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "random",
+    "algorithm": "double_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": ""
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"700\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "password",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "random",
+    "algorithm": "double_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": ""
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"700\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "password",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": true,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "random",
+    "algorithm": "double_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": "",
+   "funding": "balance"
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。\n本红包已关闭首页领取，只输入口令无法领取。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。\n本红包已关闭首页领取，只输入口令无法领取。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n本红包已关闭首页领取，请先打开上面的链接再输入口令。",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"700\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "password",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": true,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "timed_draw",
+    "algorithm": "bounded_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": "",
+   "scope": {
+    "levels": [
+     2,
+     3,
+     4
+    ],
+    "users": [
+     {
+      "username": "a"
+     }
+    ]
+   }
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可报名。\n本红包已关闭首页领取，只输入口令无法报名。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可报名。\n本红包已关闭首页领取，只输入口令无法报名。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n本红包已关闭首页领取，请先打开上面的链接再输入口令。",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"760\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "\"><b>&'A' 红红红红红红红红红红红红",
+   "rewardType": "ldc",
+   "participationMode": "direct",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "  \"<i>&'  两  个 ",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "random",
+    "algorithm": "double_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": ""
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【\"><b>&'A' 红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【\"><b>&'A' 红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【\"><b>&'A' 红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【\"><b>&'A' 红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【\"><b>&'A' 红红红红红红红红红红红红】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"&quot;&lt;i&gt;&amp;&apos; 两 个的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"&quot;&lt;i&gt;&amp;&apos; 两 个的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"&quot;&lt;i&gt;&amp;&apos; 两 个的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"&quot;&lt;i&gt;&amp;&apos; 两 个的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"&quot;&gt;&lt;b&gt;&amp;'A' 红红红红红红红红红红红红\" width=\"100%\" height=\"700\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "direct",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "fixed",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": ""
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"neo的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"neo的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"neo的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"neo的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"700\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "红红红红红红红红红红红红红红红",
+   "rewardType": "ldc",
+   "participationMode": "direct",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "random",
+    "algorithm": "double_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": "红红红红红红红红红红红红红红红红红红红红红红红红红红红红红"
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【红红红红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【红红红红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【红红红红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【红红红红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【红红红红红红红红红红红红红红红】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"红红红红红红红红红红红红红红红\" width=\"100%\" height=\"700\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "红红红红红红红红红红红红红红红红",
+   "rewardType": "ldc",
+   "participationMode": "direct",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "random",
+    "algorithm": "double_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": "红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红"
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【红红红红红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【红红红红红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【红红红红红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【红红红红红红红红红红红红红红红红】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【红红红红红红红红红红红红红红红红】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"红红红红红红红红红红红红红红红红\" width=\"100%\" height=\"700\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "rewardType": "ldc",
+   "participationMode": "password",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "random",
+    "algorithm": "double_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": "一\n\n  \n二\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" width=\"100%\" height=\"790\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "direct",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "custom",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": "",
+   "humanCheck": true,
+   "humanCheckMethod": "cap"
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"680\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "direct",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "random",
+    "algorithm": "double_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": "",
+   "scope": {
+    "levels": [
+     1,
+     3
+    ]
+   },
+   "points": {
+    "id": "6f0b1c1e-6a8e-4b8f-9d1e-2c3b4a5d6e7f",
+    "name": "星星",
+    "unit": "星星",
+    "step": 100,
+    "host": "a.example"
+   },
+   "funding": "points"
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"700\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "password",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": true,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "random",
+    "algorithm": "double_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": "红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红红",
+   "scope": {
+    "levels": [
+     4
+    ],
+    "users": [
+     {
+      "username": "a"
+     },
+     {
+      "username": "b"
+     }
+    ]
+   },
+   "humanCheck": true,
+   "funding": "balance"
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。\n本红包已关闭首页领取，只输入口令无法领取。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。\n本红包已关闭首页领取，只输入口令无法领取。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n本红包已关闭首页领取，请先打开上面的链接再输入口令。",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"850\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "direct",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "random",
+    "algorithm": "double_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": "说明",
+   "scope": {
+    "users": [
+     {
+      "username": "a"
+     }
+    ]
+   }
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"710\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "password",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "random",
+    "algorithm": "double_mean_v1",
+    "totalAmount": "3.00",
+    "count": 3
+   },
+   "beforeInfo": "",
+   "scope": {
+    "levels": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"720\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "code",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "code",
+    "totalAmount": "5.00"
+   },
+   "beforeInfo": "",
+   "funding": "balance",
+   "judge": {
+    "protocol": 1,
+    "prompt": "输入 flag",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "seedCommitment": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "judged": 0
+   }
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。\n本红包由代码判定，打开后在红包页输入。提示：输入 flag",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。\n本红包由代码判定，打开后在红包页输入。提示：输入 flag",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"680\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ },
+ {
+  "packet": {
+   "id": "550e8400-e29b-41d4-a716-446655440000",
+   "title": "周末红包",
+   "rewardType": "ldc",
+   "participationMode": "code",
+   "status": "active",
+   "author": {
+    "id": "u",
+    "username": "neo",
+    "displayName": "空喵",
+    "avatarUrl": null
+   },
+   "forceDedicated": false,
+   "topicUrl": null,
+   "openedAt": "2026-12-21T00:00:00.000Z",
+   "deadlineAt": "2026-12-22T00:00:00.000Z",
+   "quantity": {
+    "mode": "exact",
+    "total": 3,
+    "claimed": 0,
+    "remaining": 3
+   },
+   "reward": {
+    "mode": "code",
+    "totalAmount": "5.00"
+   },
+   "beforeInfo": "",
+   "funding": "balance",
+   "judge": {
+    "protocol": 1,
+    "prompt": "",
+    "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "seedCommitment": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "judged": 0,
+    "network": [
+     "a.example"
+    ]
+   }
+  },
+  "url": "https://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕",
+  "link": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可打开红包。\n本红包由代码判定，打开后在红包页输入。",
+  "linkPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可打开红包。\n本红包由代码判定，打开后在红包页输入。",
+  "password": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包页](https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95)的输入框即可领取。",
+  "passwordPost": "【周末红包】\n```\n/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉\n```\n复制上面这段，粘贴到[红包站](https://linux.do/t/3033290)的输入框即可领取。",
+  "urlPassword": "【周末红包】\nhttps://hb.lafi.sh/🧧/🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\n口令：恭喜发财大吉",
+  "images": [
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"360\" height=\"480\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+   "<a href=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"420\" height=\"560\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>"
+  ],
+  "imagePost": "<a href=\"https://linux.do/t/3033290\">\n<picture><source type=\"image/svg+xml\" srcset=\"https://hb.lafi.sh/%F0%9F%A7%A7/%F0%9F%90%A5%F0%9F%8E%B5%F0%9F%A7%8B%F0%9F%8E%AF%F0%9F%95%8B%E2%9B%B5%F0%9F%8F%BA%F0%9F%9A%92%F0%9F%A7%9D%F0%9F%A9%B4%F0%9F%90%A2%F0%9F%80%84%F0%9F%80%84%E2%98%95/%F0%9F%96%BC%EF%B8%8F.svg 1x\"><img width=\"300\" height=\"400\" \nalt=\"空喵的红包：🐥🎵🧋🎯🕋⛵🏺🚒🧝🩴🐢🀄🀄☕\"></picture>\n</a>",
+  "mini": "<iframe src=\"https://linux.do/apps/01a19ba5-b9d2-766f-9fb9-b7eddc10e0c7?embed_mode=true&hb=550e8400-e29b-41d4-a716-446655440000\" title=\"周末红包\" width=\"100%\" height=\"680\" frameborder=\"0\" loading=\"lazy\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; clipboard-write\" allowfullscreen style=\"display:block;width:100%;border:0;\"></iframe>"
+ }
+]
