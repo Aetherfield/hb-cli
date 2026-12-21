@@ -84,14 +84,27 @@ func sendOnDevSite(t *testing.T, ok, refused func(*testing.T, string, ...string)
 		}
 	}
 
-	to := filepath.Join(t.TempDir(), "红包.md")
 	all, err := batches()
 	if err != nil {
 		t.Fatal(err)
 	}
-	ok(t, "导出了 6 个", "send", "export", all[len(all)-1].ID, to, "--passwords", "--profile", "author")
-	if raw, _ := os.ReadFile(to); strings.Count(string(raw), "\n") != 6 || !strings.Contains(string(raw), "口令：发红包乙"+tag+" 发红包丙"+tag) {
-		t.Errorf("%s", raw)
+	b6 := all[len(all)-1].ID
+	for as, want := range map[string][]string{
+		"小程序":  {"<iframe", "height=\""},
+		"链接":   {"【均分】", "[红包页]("},
+		"链接口令": {"口令：发红包乙" + tag, "本红包已关闭首页领取"},
+		"实况图":  {"[grid]", "的红包："},
+		"网页口令": {"口令：发红包乙" + tag},
+		"表格":   {"开奖,1700.00,LDC,1,", "自定义,3.51,LDC,3,"},
+	} {
+		to := filepath.Join(t.TempDir(), "a")
+		ok(t, "导出了 6 个", "send", "export", b6, "--as", as, "--out", to, "--profile", "author")
+		raw, _ := os.ReadFile(to)
+		for _, w := range want {
+			if !strings.Contains(string(raw), w) {
+				t.Errorf("%s: no %q in\n%s", as, w, raw)
+			}
+		}
 	}
 
 	fish, err := loadSession("fish", "lafish")

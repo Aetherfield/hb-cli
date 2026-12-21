@@ -108,7 +108,7 @@ var shorts = map[string]string{
 	"hb send fields":     "发红包的全部参数和能填什么",
 	"hb send status":     "看发到哪了；不写批次号就列出最近的",
 	"hb send resume":     "接着发没发完的一批",
-	"hb send export":     "把一批开放了的红包和链接导出成文件",
+	"hb send export":     "把红包导出成链接、小程序、实况图或表格",
 	"hb sent":            "我在 lafish 发出的红包",
 	"hb received":        "我在 lafish 领到和报名的红包",
 	"hb balance":         "我在 lafish 的🐟额",

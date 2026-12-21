@@ -52,7 +52,7 @@ func newSendCmd() *cobra.Command {
 			"每个红包都一样的参数写进模板（TOML），比如 来源 = \"🐟\"。全部参数用 hb send fields 看。\n" +
 			"同一个参数以表格里的为准，其次是命令里的，再次是模板，最后是 --from 抄来的。空格子等于没写；写 - 是不要模板里的那一项。\n\n" +
 			"没写口令就是直接领，谁都能领。默认不上广场。\n\n" +
-			"断网、出错或者按了 Ctrl-C，用 hb send resume 接着发，不会重复。发完用 hb send export 导出全部链接。\n\n" +
+			"断网、出错或者按了 Ctrl-C，用 hb send resume 接着发，不会重复。发完用 hb send export 导出链接、小程序或者实况图。\n\n" +
 			"lafish 不让个人令牌发红包，要用 cookie 登录。平时用令牌的话，另开一个档案就行：\n" +
 			"  hb login lafish --method ext --profile web\n" +
 			"  hb send … --profile web",
@@ -670,6 +670,9 @@ func (b *sendBatch) run(cmd *cobra.Command, ls lafishSession, bodies map[int]map
 				}
 			}
 		}
+	}
+	if err == nil && !flagJSON && b.count(sendOpen) > 0 {
+		fmt.Fprintf(cmd.ErrOrStderr(), "分享：hb send export %s --as 实况图 --copy（格式看 --help）\n", b.ID)
 	}
 	left := b.count(sendPlanned, sendMaking, sendDraft, sendOpening)
 	if left > 0 && (err != nil || b.DraftOnly) {

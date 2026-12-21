@@ -155,10 +155,7 @@ func addCompletions(root *cobra.Command) {
 	for _, name := range []string{"status", "resume", "export"} {
 		find("send", name).ValidArgsFunction = func(_ *cobra.Command, args []string, _ string) ([]cobra.Completion, cobra.ShellCompDirective) {
 			var pairs []string
-			if name == "export" && len(args) == 1 {
-				return nil, cobra.ShellCompDirectiveDefault // the file
-			}
-			if all, err := batches(); err == nil && len(args) == 0 {
+			if all, err := batches(); err == nil && (len(args) == 0 || name == "export") {
 				for _, b := range all[:min(len(all), 20)] {
 					pairs = append(pairs, b.ID, b.summary())
 				}
@@ -166,6 +163,15 @@ func addCompletions(root *cobra.Command) {
 			return described(pairs...), cobra.ShellCompDirectiveNoFileComp
 		}
 	}
+	var forms []string
+	for _, f := range shareForms {
+		forms = append(forms, f.id, f.name)
+	}
+	reg(find("send", "export"), "as", choices(forms...))
+	reg(find("send", "export"), "size", choices("300", "300 × 400", "360", "360 × 480", "420", "420 × 560"))
+	reg(find("send", "export"), "link", choices("page", "红包页", "post", "社区里的红包站主贴"))
+	reg(find("send", "export"), "layout", choices("grid", "网格", "carousel", "画廊", "none", "不排"))
+	reg(find("send", "export"), "only", cobra.NoFileCompletions)
 	for _, c := range []*cobra.Command{find("send"), find("send", "resume")} {
 		reg(c, "source", choices("🐟", "我的🐟额", "LDC", "我的商户直发"))
 		reg(c, "mode", choices("拼手气", "随机金额", "均分", "每份一样多", "自定义", "写好每份多少", "限时开奖", "先报名再开奖"))
