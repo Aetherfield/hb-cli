@@ -1,0 +1,380 @@
+package cmd
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"strings"
+	"time"
+
+	"github.com/spf13/cobra"
+
+	"hb/internal/auth"
+	"hb/internal/provider"
+	"hb/internal/provider/drip"
+	"hb/internal/ui"
+)
+
+// hb drip: drip.abnt.it. Looking needs no login; the balance and a claim do.
+// One command is one claim, asked for by a person; nothing here loops.
+
+func newDripCmd() *cobra.Command {
+	c := &cobra.Command{
+		Use:   "drip",
+		Short: "Drip 红包（drip.abnt.it）",
+		Long: "看和领 Drip（drip.abnt.it）的红包。广场、红包信息、按帖子或口令查找都不用登录；\n" +
+			"看雨额和领取要先运行 `hb login drip`。\n" +
+			"领取一次只领一个，你确认后提交一次，失败不会自动重试。发红包、转入和转出请到网页上。",
+	}
+	list := func(use, short, empty string, args cobra.PositionalArgs, get func(context.Context, *drip.Drip, []string) ([]drip.Card, error)) *cobra.Command {
+		return &cobra.Command{
+			Use: use, Short: short, Args: args,
+			RunE: func(cmd *cobra.Command, args []string) error {
+				d, err := dripSite()
+				if err != nil {
+					return err
+				}
+				items, err := get(cmd.Context(), d, args)
+				if err != nil {
+					return err
+				}
+				return writeDripCards(cmd.OutOrStdout(), items, empty)
+			},
+		}
+	}
+	square := list("square", "看 Drip 的公开红包广场", "广场上现在没有红包", cobra.NoArgs,
+		func(ctx context.Context, d *drip.Drip, _ []string) ([]drip.Card, error) { return d.Square(ctx) })
+	topic := list("topic <帖子链接|编号>", "看一个 LINUX DO 帖子里的 Drip 红包", "这个帖子里没有 Drip 红包", cobra.ExactArgs(1),
+		func(ctx context.Context, d *drip.Drip, args []string) ([]drip.Card, error) {
+			id, err := drip.ParseTopic(args[0])
+			if err != nil {
+				return nil, err
+			}
+			return d.Topic(ctx, id)
+		})
+	find := list("find <口令>", "查一个口令能开哪些红包（不会领取）", "没有用这个口令的红包", cobra.ExactArgs(1),
+		func(ctx context.Context, d *drip.Drip, args []string) ([]drip.Card, error) {
+			pw, err := dripPassword(args[0])
+			if err != nil {
+				return nil, err
+			}
+			return d.Find(ctx, pw)
+		})
+	show := &cobra.Command{
+		Use: "show <红包链接|编号>", Short: "看一个红包：还剩多少，谁领到了", Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			code, err := drip.ParseRef(args[0])
+			if err != nil {
+				return err
+			}
+			d, s, err := openDrip()
+			if err != nil && !errors.Is(err, auth.ErrNoSession) {
+				return err
+			}
+			p, err := d.GetPacket(cmd.Context(), s, code)
+			if err != nil {
+				return err
+			}
+			if flagJSON {
+				return writeJSON(cmd.OutOrStdout(), p)
+			}
+			writeDripPacket(cmd.OutOrStdout(), p, true)
+			return nil
+		},
+	}
+	var code string
+	var yes bool
+	claim := &cobra.Command{
+		Use: "claim <红包链接|编号>", Short: "领一个 Drip 红包", Args: cobra.ExactArgs(1),
+		Long: "领一个 Drip 红包。先显示红包的信息，你确认后提交一次；口令红包用 --code 给出口令。\n" +
+			"失败不会自动重试。没收到答复时会提醒你先看结果，不要直接再领。",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			ref, err := drip.ParseRef(args[0])
+			if err != nil {
+				return err
+			}
+			return runDripClaim(cmd, ref, code, yes)
+		},
+	}
+	claim.Flags().StringVar(&code, "code", "", "这个红包的口令（口令红包）")
+	claim.Flags().BoolVarP(&yes, "yes", "y", false, "不再询问，直接提交（不是终端时必须给）")
+	balance := &cobra.Command{
+		Use: "balance", Short: "我的雨额", Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			d, s, err := openDrip()
+			if err != nil {
+				return err
+			}
+			m, err := d.GetMe(cmd.Context(), s)
+			if err != nil {
+				return err
+			}
+			out := cmd.OutOrStdout()
+			if flagJSON {
+				return writeJSON(out, m)
+			}
+			u := ui.For(out)
+			fmt.Fprintf(out, "%s %s\n", u.Accent(m.User.Username), u.Good(m.Balance+" 雨额"))
+			if m.Held != nil {
+				fmt.Fprintln(out, u.Warn("其中 "+*m.Held+" 因为别人的争议冻结了，详情见 "+drip.Base+"/wallet"))
+			}
+			if m.Owed != nil {
+				fmt.Fprintln(out, u.Warn("有争议没还清，还差 "+*m.Owed+"，还清前不能发红包和转出"))
+			}
+			return nil
+		},
+	}
+	records := &cobra.Command{
+		Use: "records", Short: "我的雨额流水（最近 50 条）", Args: cobra.NoArgs,
+		Long: "我的雨额流水，最近 50 条。LDC 红包由发红包的人直接付给你，不经过雨额，所以不在这里。",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			d, s, err := openDrip()
+			if err != nil {
+				return err
+			}
+			items, err := d.Ledger(cmd.Context(), s)
+			if err != nil {
+				return err
+			}
+			out := cmd.OutOrStdout()
+			if flagJSON {
+				return writeJSON(out, map[string]any{"count": len(items), "items": items})
+			}
+			if len(items) == 0 {
+				fmt.Fprintln(out, "还没有流水")
+			}
+			u := ui.For(out)
+			for _, e := range items {
+				amount := u.Good("+" + e.Delta)
+				if strings.HasPrefix(e.Delta, "-") {
+					amount = e.Delta
+				}
+				about := ""
+				if e.Title != nil {
+					about = sanitizeText(*e.Title, 60)
+				} else if e.Note != nil {
+					about = sanitizeText(*e.Note, 100)
+				}
+				fmt.Fprintf(out, "%s %s %s  %s %s\n", u.Dim(when(e.At.UnixMilli())), dripKind(e.Kind), amount, u.Dim("余 "+e.After), about)
+			}
+			return nil
+		},
+	}
+	c.AddCommand(square, show, topic, find, claim, balance, records)
+	return c
+}
+
+func dripSite() (*drip.Drip, error) {
+	p, err := provider.Get("drip")
+	if err != nil {
+		return nil, err
+	}
+	d, ok := p.(*drip.Drip)
+	if !ok {
+		return nil, errors.New("drip provider unavailable")
+	}
+	return d, nil
+}
+
+// openDrip is the site with the saved login. Without one the site still comes
+// back, next to auth.ErrNoSession: anyone may look.
+func openDrip() (*drip.Drip, auth.Session, error) {
+	d, err := dripSite()
+	if err != nil {
+		return nil, auth.Session{}, err
+	}
+	prof, err := profileName()
+	if err != nil {
+		return d, auth.Session{}, err
+	}
+	s, err := loadSession(prof, "drip")
+	if errors.Is(err, auth.ErrNoSession) {
+		err = fmt.Errorf("还没有登录 Drip，运行 `hb login drip`（%w）", err)
+	}
+	return d, s, err
+}
+
+func dripPassword(s string) (string, error) {
+	s = strings.TrimSpace(s)
+	if n := len([]rune(s)); n < 1 || n > 64 {
+		return "", errors.New("口令不能是空的，也不能超过 64 个字")
+	}
+	return s, nil
+}
+
+func runDripClaim(cmd *cobra.Command, code, password string, yes bool) error {
+	if cmd.Flags().Changed("code") {
+		var err error
+		if password, err = dripPassword(password); err != nil {
+			return err
+		}
+	}
+	d, s, err := openDrip()
+	if err != nil {
+		return err
+	}
+	ctx := cmd.Context()
+	// A cookie that has run out is told now, not by a claim.
+	if _, err := d.GetMe(ctx, s); err != nil {
+		return err
+	}
+	p, err := d.GetPacket(ctx, s, code)
+	if err != nil {
+		return err
+	}
+	out := cmd.OutOrStdout()
+	if !flagJSON {
+		writeDripPacket(out, p, false)
+	}
+	if err := dripClaimable(p, password != "", time.Now()); err != nil {
+		return err
+	}
+	if err := confirm(fmt.Sprintf("领取「%s」？", sanitizeText(p.Title, 60)), yes); err != nil {
+		return err
+	}
+	r, err := d.Claim(ctx, s, code, password)
+	if errors.Is(err, drip.ErrUnclear) {
+		return fmt.Errorf("%w。先运行 `hb drip show %s` 看有没有领到，不要直接再领", err, code)
+	}
+	if err != nil {
+		return err
+	}
+	if flagJSON {
+		return writeJSON(out, r)
+	}
+	u := ui.For(out)
+	fmt.Fprintf(out, "%s %s\n", u.Mark(true), u.Good("领到了 "+r.Amount+" "+dripUnit(p.Currency)))
+	if p.Currency == "ldc" {
+		fmt.Fprintln(out, dripPay(r.Pay))
+	} else if r.Balance != "" {
+		fmt.Fprintln(out, u.Dim("现在有 "+r.Balance+" 雨额"))
+	}
+	return nil
+}
+
+// dripClaimable refuses, before anything is sent, a claim that cannot work.
+// The opening time is left to the site: this computer's clock may be off.
+func dripClaimable(p drip.Packet, withCode bool, now time.Time) error {
+	switch {
+	case p.Mine != nil:
+		return fmt.Errorf("你已经领过这个红包了：%s %s", *p.Mine, dripUnit(p.Currency))
+	case p.IsSender && p.Currency == "ldc":
+		return errors.New("自己发的 LDC 红包自己领不了")
+	case p.Over:
+		return errors.New("红包已经结束，没有提交")
+	case p.Left == 0:
+		return errors.New("已经抢完了，没有提交")
+	case p.Paused:
+		return errors.New("发红包的人那边付不出 LDC 了，红包先暂停，没有提交")
+	case p.OpenAt.After(now.Add(time.Minute)):
+		return fmt.Errorf("还没到开抢时间（%s），没有提交", when(p.OpenAt.UnixMilli()))
+	case p.HasPassword && !withCode:
+		return errors.New("这个红包要口令：加上 --code <口令>")
+	case !p.HasPassword && withCode:
+		return errors.New("这个红包不用口令：去掉 --code")
+	}
+	return nil
+}
+
+func dripUnit(currency string) string {
+	if currency == "ldc" {
+		return "LDC"
+	}
+	return "雨额"
+}
+
+func dripSplit(kind string) string {
+	if kind == "equal" {
+		return "均分"
+	}
+	return "拼手气"
+}
+
+func dripPay(status string) string {
+	switch status {
+	case "done":
+		return "已付到你的 Credit，扣完手续费到账"
+	case "failed":
+		return "发红包的人暂时付不出来，这份给你留着，站点会自动补发"
+	}
+	return "在等 Credit 确认"
+}
+
+var dripKinds = map[string]string{
+	"send": "发红包", "grab": "抢到", "refund": "退回", "mint": "测试发放", "adjust": "站长调整",
+	"transfer_in": "收到转账", "transfer_out": "转账", "deposit": "转入", "withdraw": "转出", "dispute": "争议",
+}
+
+func dripKind(k string) string {
+	if n, ok := dripKinds[k]; ok {
+		return n
+	}
+	return sanitizeText(k, 20)
+}
+
+func writeDripCards(out io.Writer, items []drip.Card, empty string) error {
+	if flagJSON {
+		type item struct {
+			drip.Card
+			Link string `json:"link"`
+		}
+		all := make([]item, len(items))
+		for i, c := range items {
+			all[i] = item{c, drip.Link(c.Code)}
+		}
+		return writeJSON(out, map[string]any{"count": len(all), "items": all})
+	}
+	if len(items) == 0 {
+		fmt.Fprintln(out, empty)
+		return nil
+	}
+	u := ui.For(out)
+	for _, c := range items {
+		state := u.Good(fmt.Sprintf("剩 %d/%d 份", c.Left, c.Count))
+		if c.Left == 0 {
+			state = u.Dim(fmt.Sprintf("抢完了（%d 份）", c.Count))
+		} else if c.OpenAt.After(time.Now()) {
+			state = u.Warn(when(c.OpenAt.UnixMilli())+" 开抢") + u.Dim(fmt.Sprintf(" · %d 份", c.Count))
+		}
+		fmt.Fprintf(out, "%s %s  %s\n    %s\n", u.Title(sanitizeText(c.Title, 60)),
+			u.Dim("@"+sanitizeText(c.Sender, 60)+" · "+c.Total+" "+dripUnit(c.Currency)+" · "+dripSplit(c.Kind)), state, u.Link(drip.Link(c.Code)))
+	}
+	return nil
+}
+
+func writeDripPacket(out io.Writer, p drip.Packet, takers bool) {
+	u := ui.For(out)
+	fmt.Fprintf(out, "%s %s\n", u.Title(sanitizeText(p.Title, 60)), u.Dim("@"+sanitizeText(p.Sender.Username, 60)))
+	fmt.Fprintf(out, "%s %s · %s · 剩 %d/%d 份\n", p.Total, dripUnit(p.Currency), dripSplit(p.Kind), p.Left, p.Count)
+	switch {
+	case p.Over:
+		fmt.Fprintln(out, u.Dim("已经结束"))
+	case p.Paused:
+		fmt.Fprintln(out, u.Warn("先暂停了：发红包的人那边付不出 LDC"))
+	case p.OpenAt.After(time.Now()):
+		fmt.Fprintln(out, u.Warn(when(p.OpenAt.UnixMilli())+" 开抢"))
+	default:
+		fmt.Fprintln(out, u.Dim(when(p.ExpiresAt.UnixMilli())+" 过期"))
+	}
+	if p.HasPassword {
+		hint := ""
+		if p.Hint != nil && *p.Hint != "" {
+			hint = "，提示：" + sanitizeText(*p.Hint, 120)
+		}
+		fmt.Fprintln(out, "要口令"+hint)
+	}
+	if p.Mine != nil {
+		fmt.Fprintf(out, "%s %s\n", u.Mark(true), u.Good("你领到了 "+*p.Mine+" "+dripUnit(p.Currency)))
+		if p.Pay != nil {
+			fmt.Fprintln(out, dripPay(*p.Pay))
+		}
+	}
+	fmt.Fprintln(out, u.Link(drip.Link(p.Code)))
+	if takers && len(p.Takers) > 0 {
+		fmt.Fprintln(out, "\n"+u.Section(fmt.Sprintf("谁领到了（最近 %d 个）", len(p.Takers))))
+		for _, t := range p.Takers {
+			fmt.Fprintf(out, "  %s %s %s\n", u.Dim(when(t.At.UnixMilli())), u.Accent(sanitizeText(t.Username, 60)), t.Amount)
+		}
+	}
+}

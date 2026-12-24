@@ -113,7 +113,7 @@ func addCompletions(root *cobra.Command) {
 		find(name).ValidArgsFunction = siteNames
 	}
 	// a link, a packet id or a passcode is the person's to type
-	for _, path := range [][]string{{"watch"}, {"withdraw"}, {"send"}, {"send", "fields"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}, {"judge", "pull"}, {"judge", "try"}, {"judge", "withdraw"}, {"judge", "listing"}, {"judge", "notice"}, {"ldc", "add"}, {"ldc", "pay"}, {"ldc", "order"}} {
+	for _, path := range [][]string{{"watch"}, {"withdraw"}, {"send"}, {"send", "fields"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}, {"drip", "show"}, {"drip", "topic"}, {"drip", "find"}, {"drip", "claim"}, {"judge", "pull"}, {"judge", "try"}, {"judge", "withdraw"}, {"judge", "listing"}, {"judge", "notice"}, {"ldc", "add"}, {"ldc", "pay"}, {"ldc", "order"}} {
 		find(path...).ValidArgsFunction = cobra.NoFileCompletions
 	}
 	reg := func(c *cobra.Command, flag string, fn func(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective)) {

@@ -16,6 +16,7 @@ import (
 	"hb/internal/capbridge"
 	"hb/internal/ecoji"
 	"hb/internal/httpx"
+	"hb/internal/provider/drip"
 	"hb/internal/provider/lafish"
 	"hb/internal/zyese"
 )
@@ -76,6 +77,9 @@ func newRedeemCmd() *cobra.Command {
 var claimSession = openLafish
 
 func runClaim(cmd *cobra.Command, ref, code string, yes bool) error {
+	if id, ok := drip.ParseLink(ref); ok { // a Drip link says itself where it belongs
+		return runDripClaim(cmd, id, code, yes)
+	}
 	id, err := resolvePacketRef(ref)
 	if err != nil {
 		return err

@@ -1,6 +1,6 @@
 # hb
 
-LINUX DO 红包的命令行工具。一个命令行里看 lafish（hb.lafi.sh）和 Unsnow（hb.unsnow.org）的红包，
+LINUX DO 红包的命令行工具。一个命令行里看 lafish（hb.lafi.sh）、Unsnow（hb.unsnow.org）和 Drip（drip.abnt.it）的红包，
 还能在终端里玩 lafish 上的「矿洞夺宝」。
 
 我们支持 Linux.DO 社区与开放、友善、重视技术质量的开发者社区。
@@ -15,6 +15,7 @@ LINUX DO 红包的命令行工具。一个命令行里看 lafish（hb.lafi.sh）
 - **发 lafish 红包**：一个，或者从表格一次发很多个，先存草稿、你确认了再开放（`hb send`）。
 - **LDC**：用你自己在 LINUX DO Credit 集市里的应用付 LDC 给别人、查单，或者把应用填进 lafish 的商户配置（`hb ldc`）。
 - **Unsnow**：用站点官方的只读接口查口令和红包链接、看广场、看自己发出和领到的记录。
+- **Drip**：看广场和红包信息，按帖子或口令查找，领一个红包，看自己的雨额和流水（`hb drip`）。
 
 **不做**，这是有意的：
 
@@ -296,6 +297,25 @@ hb unsnow received              # 我已到账的红包
 
 触发口令验证（403）时 `hb` 会给出验证链接并停下；遇到 429 会说明要等几秒；任何错误都不会重试。
 
+### Drip
+
+看广场、红包信息和查找都不用登录；看雨额和领取要先登录：
+
+```sh
+hb drip square                  # 公开红包广场
+hb drip show <链接|编号>        # 还剩多少、谁领到了
+hb drip topic <帖子链接|编号>   # 一个 LINUX DO 帖子里的红包
+hb drip find <口令>             # 这个口令能开哪些红包（不会领取）
+
+hb login drip                   # 在独立浏览器里登录一次，或粘贴 cookie
+hb drip claim <链接|编号>       # 领一个，口令红包加 --code <口令>；hb claim <Drip 链接> 也行
+hb drip balance                 # 我的雨额
+hb drip records                 # 我的雨额流水（最近 50 条）
+```
+
+一次只领一个，你确认后提交一次，失败不会自动重试。提交后没收到答复时，先用 `hb drip show` 看有没有领到，再决定要不要重领。
+`hb watch` 和 `hb mcp` 不管 Drip；发红包、转入和转出请到网页上。Drip 没有个人令牌，登录用的是 cookie，浏览器扩展暂时读不到。
+
 ### 打飞机（zyese.xyz）
 
 [打飞机](https://zyese.xyz) 是一个打字游戏。Luminet 为 hb 开了 OpenAPI，并登记了一个应用（`client_id` 写在 `internal/zyese/oidc.go`）。
@@ -387,6 +407,7 @@ hb ldc contacts                  # 通讯录
 | `hb kddb <红包>` | 直接进矿洞夺宝（等价于识别为矿洞夺宝的 `hb play`） |
 | `hb assets fetch\|check\|clean` | 取、核对、删除 Minecraft 图标 |
 | `hb unsnow me\|check\|plaza\|sent\|received` | Unsnow 的只读查询 |
+| `hb drip square\|show\|topic\|find\|claim\|balance\|records` | 看和领 Drip 的红包，看自己的雨额 |
 | `hb zyese login\|me\|stats\|rank\|hell\|event\|play\|logout` | 打飞机打字游戏（Luminet OpenAPI） |
 | `hb ldc add\|import\|apps\|remove\|pay\|transfer\|order\|link\|contacts` | 用集市应用付 LDC，或在两个人的应用之间转 |
 | `hb doctor` | 检查配置、浏览器、网络可达和时钟 |
@@ -515,4 +536,4 @@ Release 上；看过之后手动发布。`hb --version` 显示的是 `<VERSION>+
 
 [MIT](LICENSE)。
 
-hb 和 Minecraft、Mojang、Microsoft、LINUX DO、lafish、Unsnow 都没有隶属关系。
+hb 和 Minecraft、Mojang、Microsoft、LINUX DO、lafish、Unsnow 都没有隶属关系。Drip 和 hb 是同一位作者做的。

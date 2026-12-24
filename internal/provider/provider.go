@@ -33,6 +33,10 @@ type LoginSpec struct {
 	// browser's User-Agent (cf_clearance is bound to it).
 	NeedUA bool
 
+	// NoExt: the browser extension has no permission for this site, so it
+	// cannot read the login there.
+	NoExt bool
+
 	// Token: the site issues its own personal token, and login is pasting it
 	// (no browser, no cookie). The other fields are then unused.
 	Token *TokenLogin

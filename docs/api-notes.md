@@ -3,6 +3,21 @@
 What is confirmed, and from where. "Unconfirmed" means not seen in source or traffic.
 No secrets, cookies or user data belong in this file.
 
+## Drip (drip.abnt.it), Aetherfield/drip
+
+From its source, `worker/index.ts` at 8b5f879 (2026-12-23). hb uses the JSON API of the site's own pages.
+
+- Public: `GET /api/square`, `GET /api/topic/<id>`, `GET /api/packets/<code>`, `POST /api/lookup {password}`.
+- With the login cookie `__Host-drip` (30 days): `GET /api/me`, `GET /api/wallet/ledger` (latest 50),
+  `POST /api/packets/<code>/grab {password?}`. An old cookie makes `/api/me` answer `{"user":null}` with 200.
+- Every write needs `Origin: https://drip.abnt.it`. Refusals are `{"error":"<code>"}`: gone, already, not_open, expired,
+  missing, password, own, paused, no_credit, login, server.
+- Amounts are decimal strings. A 雨额 claim answers `{amount, balance, left}`; an LDC claim `{amount, left, pay}` with
+  pay done, pending or failed.
+- One share per account per packet, so a repeated claim cannot take two. hb still sends one only.
+- Checked against the live site on 2026-12-23: square, topic, a missing packet, `/api/me` without a login.
+  Not checked there: a login, the balance, a claim.
+
 ## Unsnow (hb.unsnow.org), closed source
 
 ### Official CLI API (what `hb` uses, since 2026-11-15)

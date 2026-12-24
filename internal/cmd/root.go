@@ -36,7 +36,7 @@ func NewRoot() *cobra.Command {
 	}
 	root.PersistentFlags().BoolVar(&flagJSON, "json", false, "output JSON (keys always English, no secrets)")
 	root.PersistentFlags().StringVar(&flagProfile, "profile", "", "profile name (default: config default_profile)")
-	root.AddCommand(newLoginCmd(), newLogoutCmd(), newWhoamiCmd(), newSquareCmd(), newSendCmd(), newSentCmd(), newReceivedCmd(), newBalanceCmd(), newWithdrawCmd(), newWatchCmd(), newNotifyCmd(), newPlayCmd(), newClaimCmd(), newRedeemCmd(), newJudgeCmd(), newKddbCmd(), newAssetsCmd(), newLDCCmd(), newUnsnowCmd(), newZyeseCmd(), newMCPCmd(), newDoctorCmd())
+	root.AddCommand(newLoginCmd(), newLogoutCmd(), newWhoamiCmd(), newSquareCmd(), newSendCmd(), newSentCmd(), newReceivedCmd(), newBalanceCmd(), newWithdrawCmd(), newWatchCmd(), newNotifyCmd(), newPlayCmd(), newClaimCmd(), newRedeemCmd(), newJudgeCmd(), newKddbCmd(), newAssetsCmd(), newLDCCmd(), newUnsnowCmd(), newDripCmd(), newZyeseCmd(), newMCPCmd(), newDoctorCmd())
 	polish(root)
 	return root
 }
