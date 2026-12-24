@@ -26,6 +26,7 @@ type doctorTarget struct {
 var doctorTargets = []doctorTarget{
 	{"credit.linux.do (LDC)", "https://credit.linux.do/"},
 	{"hb.unsnow.org (Unsnow)", "https://hb.unsnow.org/"},
+	{"drip.abnt.it (Drip)", "https://drip.abnt.it/"},
 }
 
 func lafishTarget() doctorTarget {

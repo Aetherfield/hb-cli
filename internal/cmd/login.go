@@ -20,6 +20,7 @@ import (
 	"hb/internal/ext"
 	"hb/internal/i18n"
 	"hb/internal/provider"
+	_ "hb/internal/provider/drip"   // registers the drip provider
 	_ "hb/internal/provider/lafish" // registers the lafish provider
 	_ "hb/internal/provider/unsnow" // registers the unsnow provider
 	"hb/internal/store"
@@ -119,6 +120,9 @@ func runLogin(cmd *cobra.Command, name string, o loginOpts) error {
 			{i18n.T("login.m.paste"), methodPaste},
 			{i18n.T("login.m.clean"), methodClean},
 		}
+		if spec.NoExt {
+			methods = methods[1:]
+		}
 		if spec.Token != nil {
 			methods = append([]choice{{i18n.T("login.m.token"), methodToken}}, methods...)
 		}
@@ -139,6 +143,9 @@ func runLogin(cmd *cobra.Command, name string, o loginOpts) error {
 	case methodToken:
 		s, err = loginToken(cmd, p, *spec.Token, o.tokenStdin)
 	case methodExt:
+		if spec.NoExt {
+			return fmt.Errorf("浏览器扩展还读不了 %s 的登录，请用 --method clean 或 paste", p.Name())
+		}
 		// the extension may only read the real sites (its host_permissions)
 		if site, _ := siteKey(p); site != "" {
 			return fmt.Errorf("浏览器扩展只能读线上站点的登录，读不了 %s；测试站请用 --method token、paste 或 clean", site)

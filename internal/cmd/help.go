@@ -150,6 +150,7 @@ var groups = []struct{ id, title string }{
 	{"lafish", "lafish（hb.lafi.sh）"},
 	{"ldc", "LDC（credit.linux.do）"},
 	{"unsnow", "Unsnow（hb.unsnow.org）"},
+	{"drip", "Drip（drip.abnt.it）"},
 	{"zyese", "打飞机（zyese.xyz）"},
 	{"ai", "AI 助手"},
 }
@@ -158,7 +159,7 @@ var groupOf = map[string]string{
 	"login": "account", "logout": "account", "whoami": "account",
 	"square": "lafish", "send": "lafish", "sent": "lafish", "received": "lafish", "balance": "lafish", "withdraw": "lafish", "judge": "lafish", "watch": "lafish", "notify": "lafish", "play": "lafish", "claim": "lafish", "redeem": "lafish", "kddb": "lafish", "assets": "lafish",
 	"ldc":    "ldc",
-	"unsnow": "unsnow", "zyese": "zyese", "mcp": "ai",
+	"unsnow": "unsnow", "drip": "drip", "zyese": "zyese", "mcp": "ai",
 }
 
 // flagError says what was wrong with the options, in Chinese, and where the

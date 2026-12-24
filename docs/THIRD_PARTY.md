@@ -18,6 +18,7 @@ files. Nothing below is bundled in hb's releases except where marked.
 | ntfy and Bark | docs.ntfy.sh/publish, github.com/Finb/bark-server `docs/API_V2.md` | Read as specifications for `internal/notify`. Contacted only after the player adds one with `hb notify add` | No |
 | 打飞机 (zyese.xyz) OpenAPI | Luminet: the `openapi-v1.yaml` they gave hb, and their OIDC sign-in | Read as a specification for `internal/zyese`, with the client id Luminet registered for hb | No |
 | Unsnow (hb.unsnow.org) | Closed source. Its published read-only CLI API: `https://hb.unsnow.org/openapi.json` (2026-11-15, v1.1.0) | The only API hb calls (`/api/cli/v1/...`, with the account's own personal token); `internal/provider/unsnow`, summarised in `docs/api-notes.md`. The older notes there, from a HAR of the player's own browser session, are background only | No |
+| Drip (drip.abnt.it) API | github.com/Aetherfield/drip (AGPL-3.0), by the author of hb | Read as a specification for `internal/provider/drip`; hb is a separate client and copies none of its code | No |
 
 Go and the Go modules linked into hb: their licence texts are collected by
 `scripts/licenses` at release time and ship in the archives as
