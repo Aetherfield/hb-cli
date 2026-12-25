@@ -65,7 +65,7 @@ var flagUsage = map[string]string{
 	"from-profile":    "clone：要复制的浏览器 profile 目录名（默认 Default）；只写 --from-profile 不带值，会列出这个浏览器的 profile 让你选",
 	"keep-clone":      "clone：用完保留复制出的 profile（默认删除）",
 	"timeout":         "等你完成登录的最长时间",
-	"token-stdin":     "有个人令牌的站点（lafish、unsnow）：从标准输入读令牌，不再询问",
+	"token-stdin":     "有个人令牌的站点（lafish、unsnow、drip）：从标准输入读令牌，不再询问",
 	"download-ext":    "ext：重新下载 hb 固定版本的浏览器扩展（默认已经解压过就直接用）",
 	"ext-zip":         "ext：你自己下载的扩展 zip，hb 核对 SHA-256 后帮你解压",
 	"mode":            "玩法：auto | tui | cli | text | web",
@@ -235,13 +235,15 @@ func localize(f *pflag.Flag) {
 // flagUsageFor is a flag's line for one command, where the same name means
 // something else elsewhere (--mode, --interval).
 var flagUsageFor = map[string]map[string]string{
-	"hb judge pull":     {"version": "第几版（默认最新）"},
-	"hb judge try":      {"version": "第几版（默认最新能用的）", "input": "提交的内容（必填）"},
-	"hb judge withdraw": {"version": "核对要撤回的是第几版（默认就是能撤回的那一版）"},
-	"hb send":           {"mode": sendModeUsage, "interval": sendPauseUsage},
-	"hb send resume":    {"mode": sendModeUsage, "interval": sendPauseUsage},
-	"hb zyese play":     {"mode": "模式：en 英文 | zh 中文 | ja 日文 | hell-en 地狱·英文 | hell-zh 地狱·中文", "trace": "把服务器发来的每条消息记到这个文件（排查用；不含令牌）"},
-	"hb zyese rank":     {"mode": "模式：en 英文 | zh 中文 | ja 日文 | hell-en | hell-zh（活动榜 event 只有 en、zh）"},
+	"hb judge pull":       {"version": "第几版（默认最新）"},
+	"hb judge try":        {"version": "第几版（默认最新能用的）", "input": "提交的内容（必填）"},
+	"hb judge withdraw":   {"version": "核对要撤回的是第几版（默认就是能撤回的那一版）"},
+	"hb send":             {"mode": sendModeUsage, "interval": sendPauseUsage},
+	"hb send resume":      {"mode": sendModeUsage, "interval": sendPauseUsage},
+	"hb drip send":        {"mode": dripModeUsage, "interval": dripPauseUsage},
+	"hb drip send resume": {"mode": dripModeUsage, "interval": dripPauseUsage},
+	"hb zyese play":       {"mode": "模式：en 英文 | zh 中文 | ja 日文 | hell-en 地狱·英文 | hell-zh 地狱·中文", "trace": "把服务器发来的每条消息记到这个文件（排查用；不含令牌）"},
+	"hb zyese rank":       {"mode": "模式：en 英文 | zh 中文 | ja 日文 | hell-en | hell-zh（活动榜 event 只有 en、zh）"},
 }
 
 func localizeFor(c *cobra.Command) func(*pflag.Flag) {

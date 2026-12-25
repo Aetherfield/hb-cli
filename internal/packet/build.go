@@ -109,13 +109,21 @@ func (p Packet) StepProblem(s System) error {
 // builder collects what is wrong, field by field, so that all of it is said
 // at once.
 type builder struct {
-	v   Values
-	now time.Time
-	bad []error
+	v      Values
+	now    time.Time
+	fields map[string]Field // the site's own words for a setting; byName's otherwise
+	bad    []error
+}
+
+func (b *builder) field(id string) Field {
+	if f, ok := b.fields[id]; ok {
+		return f
+	}
+	return byName[id]
 }
 
 func (b *builder) wrong(id, format string, a ...any) {
-	f := byName[id]
+	f := b.field(id)
 	b.bad = append(b.bad, fmt.Errorf("「%s」%s", f.Name(), fmt.Sprintf(format, a...)))
 }
 
@@ -196,7 +204,7 @@ func (b *builder) pick(id string, pairs ...string) string {
 			return value
 		}
 	}
-	b.wrong(id, "只能写 %s", byName[id].Values)
+	b.wrong(id, "只能写 %s", b.field(id).Values)
 	_, first, _ := strings.Cut(pairs[0], "=")
 	return first
 }
@@ -284,6 +292,7 @@ func (b *builder) people(id string) []any {
 // Build makes a 红包 of its settings, or says everything wrong with them.
 func Build(line int, v Values, now time.Time) (Packet, error) {
 	b := &builder{v: v, now: now}
+	b.foreign(dripOnly, map[string]string{"open_at": "还没做；可以用 --draft 存成草稿，再到网页上定时"}, "只有 Drip 有，lafish 没有")
 	p := Packet{Line: line, Title: strings.TrimSpace(b.text("title")), body: map[string]any{"rewardType": "ldc"}}
 	if p.Title == "" {
 		b.wrong("title", "没有写")
@@ -410,23 +419,10 @@ func (b *builder) money(p *Packet) {
 		money["amounts"] = texts
 		p.body["allocation"] = b.pick("order", "顺序=sequential", "随机=random")
 	} else {
-		if !b.has("amount") {
-			b.wrong("amount", "没有写")
-		} else if a, err := ldc.ParseAmount(strings.TrimSpace(b.text("amount"))); err != nil {
-			b.wrong("amount", "写得不对，要大于 0，最多两位小数")
-		} else {
-			p.Total = a
-		}
-		if !b.has("count") {
-			b.wrong("count", "没有写")
-		} else {
-			p.Count = b.number("count", 1, 1000)
-		}
+		b.pool(p)
 		money["totalAmount"], money["count"] = p.Total.String(), p.Count
 		if p.Total > 0 && p.Count > 0 {
-			if int64(p.Total) < int64(p.Count) {
-				b.wrong("amount", "不够分，每份至少 0.01")
-			} else if p.Mode == "fixed" && int64(p.Total)%int64(p.Count) != 0 {
+			if int64(p.Total) >= int64(p.Count) && p.Mode == "fixed" && int64(p.Total)%int64(p.Count) != 0 {
 				b.wrong("amount", "%s 平分不成 %d 份", p.Total, p.Count)
 			}
 		}
@@ -463,6 +459,25 @@ func (b *builder) money(p *Packet) {
 			}
 			b.wrong(id, "超了，LDC 每份最多 %d%s", int64(cap)/100, more)
 		}
+	}
+}
+
+// pool reads a total and how many share it.
+func (b *builder) pool(p *Packet) {
+	if !b.has("amount") {
+		b.wrong("amount", "没有写")
+	} else if a, err := ldc.ParseAmount(strings.TrimSpace(b.text("amount"))); err != nil {
+		b.wrong("amount", "写得不对，要大于 0，最多两位小数")
+	} else {
+		p.Total = a
+	}
+	if !b.has("count") {
+		b.wrong("count", "没有写")
+	} else {
+		p.Count = b.number("count", 1, 1000)
+	}
+	if p.Total > 0 && p.Count > 0 && int64(p.Total) < int64(p.Count) {
+		b.wrong("amount", "不够分，每份至少 0.01")
 	}
 }
 

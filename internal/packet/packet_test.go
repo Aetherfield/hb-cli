@@ -100,6 +100,8 @@ func TestWhatIsWrongIsSaid(t *testing.T) {
 		{Values{"page": "http://a.example"}, "https://"},
 		{Values{"page_open": "是"}, "只用于有附带网页"},
 		{Values{"topic": "https://evil.example/t/1"}, "不是 linux.do"},
+		{Values{"open_at": "2030-01-01 08:00"}, "还没做"},
+		{Values{"hint": "a"}, "只有 Drip 有"},
 	} {
 		if _, err := Build(1, ok.Over(c.v), now); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%v: %v, want %q", c.v, err, c.want)
@@ -141,7 +143,6 @@ func TestTables(t *testing.T) {
 		"标题,标提\n":                           "没有「标提」",
 		"标题,title\n":                        "写了两次",
 		"标题,账号\n":                           "--profile",
-		"标题,定时开放\n":                         "还没做",
 		"标题\n一,二\n":                         "第 2 行：第 2 列没有列名",
 		"标题\n\"一\n":                         "引号没有配对",
 		"标题\n":                              "没有红包",

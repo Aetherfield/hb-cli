@@ -113,7 +113,7 @@ func addCompletions(root *cobra.Command) {
 		find(name).ValidArgsFunction = siteNames
 	}
 	// a link, a packet id or a passcode is the person's to type
-	for _, path := range [][]string{{"watch"}, {"withdraw"}, {"send"}, {"send", "fields"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}, {"drip", "show"}, {"drip", "topic"}, {"drip", "find"}, {"drip", "claim"}, {"judge", "pull"}, {"judge", "try"}, {"judge", "withdraw"}, {"judge", "listing"}, {"judge", "notice"}, {"ldc", "add"}, {"ldc", "pay"}, {"ldc", "order"}} {
+	for _, path := range [][]string{{"watch"}, {"withdraw"}, {"send"}, {"send", "fields"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}, {"drip", "show"}, {"drip", "topic"}, {"drip", "find"}, {"drip", "claim"}, {"drip", "send"}, {"drip", "send", "fields"}, {"judge", "pull"}, {"judge", "try"}, {"judge", "withdraw"}, {"judge", "listing"}, {"judge", "notice"}, {"ldc", "add"}, {"ldc", "pay"}, {"ldc", "order"}} {
 		find(path...).ValidArgsFunction = cobra.NoFileCompletions
 	}
 	reg := func(c *cobra.Command, flag string, fn func(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective)) {
@@ -161,6 +161,29 @@ func addCompletions(root *cobra.Command) {
 				}
 			}
 			return described(pairs...), cobra.ShellCompDirectiveNoFileComp
+		}
+	}
+	for _, name := range []string{"status", "resume", "export"} {
+		find("drip", "send", name).ValidArgsFunction = func(_ *cobra.Command, args []string, _ string) ([]cobra.Completion, cobra.ShellCompDirective) {
+			var pairs []string
+			if origin, err := dripOrigin(); err == nil && (len(args) == 0 || name == "export") {
+				if all, err := batchesOf(origin); err == nil {
+					for _, b := range all[:min(len(all), 20)] {
+						pairs = append(pairs, b.ID, b.summary())
+					}
+				}
+			}
+			return described(pairs...), cobra.ShellCompDirectiveNoFileComp
+		}
+	}
+	reg(find("drip", "send", "export"), "as", choices("url", "网页", "md", "帖子", "csv", "表格"))
+	reg(find("drip", "send", "export"), "only", cobra.NoFileCompletions)
+	for _, c := range []*cobra.Command{find("drip", "send"), find("drip", "send", "resume")} {
+		reg(c, "source", choices("雨额", "我的雨额", "LDC", "我的商户直发"))
+		reg(c, "mode", choices("拼手气", "随机金额", "均分", "每份一样多"))
+		reg(c, "deadline", choices("1h", "1 小时", "6h", "6 小时", "24h", "1 天", "3d", "3 天", "7d", "7 天"))
+		for _, flag := range []string{"title", "amount", "count", "password", "set", "interval"} {
+			reg(c, flag, cobra.NoFileCompletions)
 		}
 	}
 	var forms []string

@@ -120,20 +120,8 @@ func exportSend(cmd *cobra.Command, args []string, o exportOptions) error {
 	if err != nil {
 		return err
 	}
-	if o.only != "" {
-		a, b, _ := strings.Cut(o.only, "-")
-		if !strings.Contains(o.only, "-") {
-			b = a
-		}
-		from, err1 := strconv.Atoi(a)
-		to, err2 := strconv.Atoi(b)
-		if err1 != nil || err2 != nil || from < 1 || to < from {
-			return errors.New("--only 要写成 1-20 这样")
-		}
-		if from > len(ids) {
-			return fmt.Errorf("只有 %d 个，没有第 %d 个", len(ids), from)
-		}
-		ids = ids[from-1 : min(to, len(ids))]
+	if ids, err = pickOnly(ids, o.only); err != nil {
+		return err
 	}
 	if len(ids) == 0 {
 		return errors.New("还没有开放的红包；草稿也要的话加 --drafts")
@@ -153,6 +141,32 @@ func exportSend(cmd *cobra.Command, args []string, o exportOptions) error {
 	if err != nil {
 		return err
 	}
+	return o.deliver(cmd, text, len(ps), skipped)
+}
+
+// pickOnly keeps the packets --only names, by their place from 1.
+func pickOnly[T any](ids []T, only string) ([]T, error) {
+	if only == "" {
+		return ids, nil
+	}
+	a, b, both := strings.Cut(only, "-")
+	if !both {
+		b = a
+	}
+	from, err1 := strconv.Atoi(a)
+	to, err2 := strconv.Atoi(b)
+	if err1 != nil || err2 != nil || from < 1 || to < from {
+		return nil, errors.New("--only 要写成 1-20 这样")
+	}
+	if from > len(ids) {
+		return nil, fmt.Errorf("只有 %d 个，没有第 %d 个", len(ids), from)
+	}
+	return ids[from-1 : min(to, len(ids))], nil
+}
+
+// deliver puts what was written where it was asked for: the screen, a file or
+// the clipboard.
+func (o exportOptions) deliver(cmd *cobra.Command, text string, n, skipped int) (err error) {
 	out, news := cmd.OutOrStdout(), cmd.ErrOrStderr()
 	switch {
 	case o.out != "":
@@ -168,7 +182,7 @@ func exportSend(cmd *cobra.Command, args []string, o exportOptions) error {
 		return err
 	}
 	if flagJSON {
-		v := map[string]any{"as": o.as, "exported": len(ps), "skipped": skipped}
+		v := map[string]any{"as": o.as, "exported": n, "skipped": skipped}
 		if o.out != "" {
 			v["file"] = o.out
 		} else if !o.copy {
@@ -177,15 +191,15 @@ func exportSend(cmd *cobra.Command, args []string, o exportOptions) error {
 		return printJSON(out, v)
 	}
 	if o.out != "" {
-		fmt.Fprintf(news, "导出了 %d 个：%s\n", len(ps), o.out)
+		fmt.Fprintf(news, "导出了 %d 个：%s\n", n, o.out)
 	} else if o.copy {
-		fmt.Fprintf(news, "复制了 %d 个\n", len(ps))
+		fmt.Fprintf(news, "复制了 %d 个\n", n)
 	}
 	if skipped > 0 {
 		fmt.Fprintf(news, "%d 个还没开放，没有导出\n", skipped)
 	}
-	if n := utf8.RuneCountInString(text); o.as != "csv" && n > longestPost {
-		fmt.Fprintf(news, "一共 %d 个字符。论坛一层楼发成过约 5.5 万字符（100 张实况图），更长的没试过，发不出去就用 --only 分几次\n", n)
+	if long := utf8.RuneCountInString(text); o.as != "csv" && long > longestPost {
+		fmt.Fprintf(news, "一共 %d 个字符。论坛一层楼发成过约 5.5 万字符（100 张实况图），更长的没试过，发不出去就用 --only 分几次\n", long)
 	}
 	return nil
 }

@@ -15,7 +15,7 @@ LINUX DO 红包的命令行工具。一个命令行里看 lafish（hb.lafi.sh）
 - **发 lafish 红包**：一个，或者从表格一次发很多个，先存草稿、你确认了再开放（`hb send`）。
 - **LDC**：用你自己在 LINUX DO Credit 集市里的应用付 LDC 给别人、查单，或者把应用填进 lafish 的商户配置（`hb ldc`）。
 - **Unsnow**：用站点官方的只读接口查口令和红包链接、看广场、看自己发出和领到的记录。
-- **Drip**：看广场和红包信息，按帖子或口令查找，领一个红包，看自己的雨额和流水（`hb drip`）。
+- **Drip**：看广场和红包信息，按帖子或口令查找，领一个红包，用同样的表格批量发红包，看自己的雨额和流水（`hb drip`）。
 
 **不做**，这是有意的：
 
@@ -299,7 +299,7 @@ hb unsnow received              # 我已到账的红包
 
 ### Drip
 
-看广场、红包信息和查找都不用登录；看雨额和领取要先登录：
+看广场、红包信息和查找都不用登录；看雨额、领取和发红包要先登录：
 
 ```sh
 hb drip square                  # 公开红包广场
@@ -307,14 +307,35 @@ hb drip show <链接|编号>        # 还剩多少、谁领到了
 hb drip topic <帖子链接|编号>   # 一个 LINUX DO 帖子里的红包
 hb drip find <口令>             # 这个口令能开哪些红包（不会领取）
 
-hb login drip                   # 在独立浏览器里登录一次，或粘贴 cookie
+hb login drip                   # 个人令牌（推荐），或者独立浏览器、粘贴 cookie
 hb drip claim <链接|编号>       # 领一个，口令红包加 --code <口令>；hb claim <Drip 链接> 也行
 hb drip balance                 # 我的雨额
-hb drip records                 # 我的雨额流水（最近 50 条）
+hb drip records                 # 我的雨额流水（最近 50 条，要 cookie 登录）
 ```
 
+令牌在 [接入 → 令牌](https://drip.abnt.it/connect?tab=tokens) 建。要发红包的话，建的时候打开「发红包」并填每日上限。
+
 一次只领一个，你确认后提交一次，失败不会自动重试。提交后没收到答复时，先用 `hb drip show` 看有没有领到，再决定要不要重领。
-`hb watch` 和 `hb mcp` 不管 Drip；发红包、转入和转出请到网页上。Drip 没有个人令牌，登录用的是 cookie，浏览器扩展暂时读不到。
+用 cookie 登录时，要人机验证的红包得到网页上领；用令牌不用验证，但发红包的人可以不让令牌领。
+`hb watch` 和 `hb mcp` 不管 Drip；转入和转出请到网页上。浏览器扩展暂时读不到 Drip 的登录。
+
+发红包（`hb drip send`），表格、模板和 `--set` 的写法跟 [`hb send`](#lafish) 一样：
+
+```sh
+hb drip send --title 晚上好 --amount 10 --count 20       # 拼手气，10 雨额分 20 份，直接领
+hb drip send --file 红包.csv --template 晚安.toml --check # 只检查，什么都不发
+hb drip send --file 红包.csv --set 最低等级=2             # 批量发，一次最多 100 个
+hb drip send fields                                      # 全部参数和能填什么
+hb drip send status                                      # 发到哪了
+hb drip send resume <批次号>                             # 接着发没发完的
+hb drip send export <批次号> --as 帖子 --copy             # 导出：网页（一行一个链接）| 帖子（带标题的列表）| 表格
+```
+
+- **Drip 没有草稿，发出去就能领。** 整批先检查，有一行不对就一个都不发；列出每个红包和合计，你确认后才一个一个发。想晚点开抢，写上 `定时开放`，最晚 7 天后。
+- 来源是 `雨额`（默认）或 `LDC`（你在 Drip 配好的商户直发）。令牌只能发雨额，发 LDC 要用 cookie 登录，可以另开一个档案，加 `--profile web`。
+- 参数名和 `hb send` 通用，lafish 有而 Drip 没有的（比如附带网页、指定的人）会报错，不会悄悄忽略。Drip 多了 `最低等级`、`口令提示`、`定时开放` 和 `上下浮动`；截止只能是 1h、6h、24h、3d、7d。
+- **不会重复发。** 每个红包有自己的单号，Drip 对同一个单号只发一个。断网、出错或者按了 Ctrl-C，用 `hb drip send resume` 接着发，要带上当时的 `--template` 等选项；内容变了就不发。
+- 批次记录和 `--yes` 的上限也和 `hb send` 一样，雨额写 `[send.drip]`。两个站分开算，LDC 的上限也是每个站各算各的。
 
 ### 打飞机（zyese.xyz）
 
@@ -408,6 +429,7 @@ hb ldc contacts                  # 通讯录
 | `hb assets fetch\|check\|clean` | 取、核对、删除 Minecraft 图标 |
 | `hb unsnow me\|check\|plaza\|sent\|received` | Unsnow 的只读查询 |
 | `hb drip square\|show\|topic\|find\|claim\|balance\|records` | 看和领 Drip 的红包，看自己的雨额 |
+| `hb drip send` / `hb drip send fields\|status\|resume\|export` | 在 Drip 发红包，一个或从表格批量发 / 看参数、看进度、接着发、导出链接 |
 | `hb zyese login\|me\|stats\|rank\|hell\|event\|play\|logout` | 打飞机打字游戏（Luminet OpenAPI） |
 | `hb ldc add\|import\|apps\|remove\|pay\|transfer\|order\|link\|contacts` | 用集市应用付 LDC，或在两个人的应用之间转 |
 | `hb doctor` | 检查配置、浏览器、网络可达和时钟 |

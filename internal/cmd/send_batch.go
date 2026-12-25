@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"hb/internal/ldc"
+	"hb/internal/provider/drip"
 	"hb/internal/provider/lafish"
 	"hb/internal/store"
 )
@@ -56,15 +57,25 @@ type sendBatch struct {
 	Username  string    `json:"username"`
 	File      string    `json:"file,omitempty"` // "" when it was all options
 	DraftOnly bool      `json:"draft_only,omitempty"`
+	Drip      bool      `json:"drip,omitempty"` // sent on Drip, which has no drafts: planned, opening, open or failed
 	Rows      []sendRow `json:"rows"`
 }
 
-func sendDir() (string, error) {
+// link is a packet's page on the site it was sent on.
+func (b *sendBatch) link(id string) string {
+	if b.Drip {
+		return drip.Link(id)
+	}
+	return packetLink(id)
+}
+
+// sendDir keeps the batches of one site, by its origin.
+func sendDir(origin string) (string, error) {
 	home, err := store.Home()
 	if err != nil {
 		return "", err
 	}
-	u, err := url.Parse(lafish.Origin())
+	u, err := url.Parse(origin)
 	if err != nil {
 		return "", err
 	}
@@ -72,7 +83,7 @@ func sendDir() (string, error) {
 }
 
 func (b *sendBatch) save() error {
-	dir, err := sendDir()
+	dir, err := sendDir(b.Origin)
 	if err != nil {
 		return err
 	}
@@ -85,11 +96,14 @@ func newBatchID(now time.Time) string {
 	return now.Format("060102") + "-" + strings.ReplaceAll(lafish.NewRequestID(), "-", "")[:6]
 }
 
-func loadBatch(id string) (*sendBatch, error) {
+func loadBatch(id string) (*sendBatch, error) { return loadBatchOf(lafish.Origin(), "hb send", id) }
+
+// loadBatchOf reads a batch of a site; command is the one that lists them.
+func loadBatchOf(origin, command, id string) (*sendBatch, error) {
 	if !batchRe.MatchString(id) {
-		return nil, fmt.Errorf("%q 不是批次号，用 hb send status 看有哪些", oneLine(id))
+		return nil, fmt.Errorf("%q 不是批次号，用 %s status 看有哪些", oneLine(id), command)
 	}
-	dir, err := sendDir()
+	dir, err := sendDir(origin)
 	if err != nil {
 		return nil, err
 	}
@@ -98,14 +112,16 @@ func loadBatch(id string) (*sendBatch, error) {
 		return nil, err
 	}
 	if b.ID != id {
-		return nil, fmt.Errorf("没有 %s 这个批次，用 hb send status 看有哪些", id)
+		return nil, fmt.Errorf("没有 %s 这个批次，用 %s status 看有哪些", id, command)
 	}
 	return &b, nil
 }
 
-// batches are all of them, the latest first.
-func batches() ([]*sendBatch, error) {
-	dir, err := sendDir()
+func batches() ([]*sendBatch, error) { return batchesOf(lafish.Origin()) }
+
+// batchesOf are all of a site's, the latest first.
+func batchesOf(origin string) ([]*sendBatch, error) {
+	dir, err := sendDir(origin)
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +135,7 @@ func batches() ([]*sendBatch, error) {
 		if !ok || !batchRe.MatchString(id) {
 			continue
 		}
-		b, err := loadBatch(id)
+		b, err := loadBatchOf(origin, "hb send", id)
 		if err != nil {
 			return nil, err // its money counts against the limits: not to be passed over
 		}
@@ -131,8 +147,8 @@ func batches() ([]*sendBatch, error) {
 
 // openedOn is what the account opened on a day through hb, by currency. One
 // whose opening is in doubt counts.
-func openedOn(account string, day time.Time) (map[string]ldc.Amount, error) {
-	all, err := batches()
+func openedOn(origin, account string, day time.Time) (map[string]ldc.Amount, error) {
+	all, err := batchesOf(origin)
 	if err != nil {
 		return nil, err
 	}
@@ -337,7 +353,7 @@ func (b *sendBatch) resultJSON() any {
 	for _, r := range b.Rows {
 		o := row{r.Line, r.Title, r.State, r.Currency, r.Amount.String(), r.Count, r.ID, "", r.Problem}
 		if r.ID != "" {
-			o.Link = packetLink(r.ID)
+			o.Link = b.link(r.ID)
 		}
 		rows = append(rows, o)
 	}

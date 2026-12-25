@@ -23,9 +23,9 @@ func newDripCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "drip",
 		Short: "Drip 红包（drip.abnt.it）",
-		Long: "看和领 Drip（drip.abnt.it）的红包。广场、红包信息、按帖子或口令查找都不用登录；\n" +
-			"看雨额和领取要先运行 `hb login drip`。\n" +
-			"领取一次只领一个，你确认后提交一次，失败不会自动重试。发红包、转入和转出请到网页上。",
+		Long: "看、领和发 Drip（drip.abnt.it）的红包。广场、红包信息、按帖子或口令查找都不用登录；\n" +
+			"看雨额、领取和发红包要先运行 `hb login drip`。\n" +
+			"领取一次只领一个，你确认后提交一次，失败不会自动重试。转入和转出请到网页上。",
 	}
 	list := func(use, short, empty string, args cobra.PositionalArgs, get func(context.Context, *drip.Drip, []string) ([]drip.Card, error)) *cobra.Command {
 		return &cobra.Command{
@@ -122,12 +122,15 @@ func newDripCmd() *cobra.Command {
 			if m.Owed != nil {
 				fmt.Fprintln(out, u.Warn("有争议没还清，还差 "+*m.Owed+"，还清前不能发红包和转出"))
 			}
+			if t := m.Token; t != nil && t.Send && t.Limit != nil {
+				fmt.Fprintln(out, u.Dim("这个令牌今天发了 "+t.SentToday+"，每日上限 "+*t.Limit))
+			}
 			return nil
 		},
 	}
 	records := &cobra.Command{
 		Use: "records", Short: "我的雨额流水（最近 50 条）", Args: cobra.NoArgs,
-		Long: "我的雨额流水，最近 50 条。LDC 红包由发红包的人直接付给你，不经过雨额，所以不在这里。",
+		Long: "我的雨额流水，最近 50 条。LDC 红包由发红包的人直接付给你，不经过雨额，所以不在这里。\n流水要用网页登录的 cookie，令牌看不了。",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			d, s, err := openDrip()
 			if err != nil {
@@ -161,7 +164,7 @@ func newDripCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.AddCommand(square, show, topic, find, claim, balance, records)
+	c.AddCommand(square, show, topic, find, claim, balance, records, newDripSendCmd())
 	return c
 }
 
@@ -227,7 +230,7 @@ func runDripClaim(cmd *cobra.Command, code, password string, yes bool) error {
 	if !flagJSON {
 		writeDripPacket(out, p, false)
 	}
-	if err := dripClaimable(p, password != "", time.Now()); err != nil {
+	if err := dripClaimable(p, password != "", s.Token != "", time.Now()); err != nil {
 		return err
 	}
 	if err := confirm(fmt.Sprintf("领取「%s」？", sanitizeText(p.Title, 60)), yes); err != nil {
@@ -255,7 +258,7 @@ func runDripClaim(cmd *cobra.Command, code, password string, yes bool) error {
 
 // dripClaimable refuses, before anything is sent, a claim that cannot work.
 // The opening time is left to the site: this computer's clock may be off.
-func dripClaimable(p drip.Packet, withCode bool, now time.Time) error {
+func dripClaimable(p drip.Packet, withCode, byToken bool, now time.Time) error {
 	switch {
 	case p.Mine != nil:
 		return fmt.Errorf("你已经领过这个红包了：%s %s", *p.Mine, dripUnit(p.Currency))
@@ -269,6 +272,14 @@ func dripClaimable(p drip.Packet, withCode bool, now time.Time) error {
 		return errors.New("发红包的人那边付不出 LDC 了，红包先暂停，没有提交")
 	case p.OpenAt.After(now.Add(time.Minute)):
 		return fmt.Errorf("还没到开抢时间（%s），没有提交", when(p.OpenAt.UnixMilli()))
+	case p.Blocked:
+		return errors.New("发红包的人把你拉黑了，没有提交")
+	case p.TooLow:
+		return fmt.Errorf("这个红包要 Lv%d 以上才能领，没有提交", p.MinLevel)
+	case byToken && p.TokensOk != nil && !*p.TokensOk:
+		return errors.New("发红包的人不让令牌领，请到网页上领：" + drip.Link(p.Code))
+	case !byToken && len(p.Checks) > 0:
+		return errors.New("这个红包在网页上要先过人机验证，请到网页上领：" + drip.Link(p.Code))
 	case p.HasPassword && !withCode:
 		return errors.New("这个红包要口令：加上 --code <口令>")
 	case !p.HasPassword && withCode:
@@ -356,6 +367,9 @@ func writeDripPacket(out io.Writer, p drip.Packet, takers bool) {
 		fmt.Fprintln(out, u.Warn(when(p.OpenAt.UnixMilli())+" 开抢"))
 	default:
 		fmt.Fprintln(out, u.Dim(when(p.ExpiresAt.UnixMilli())+" 过期"))
+	}
+	if p.MinLevel > 0 {
+		fmt.Fprintf(out, "Lv%d 以上才能领\n", p.MinLevel)
 	}
 	if p.HasPassword {
 		hint := ""

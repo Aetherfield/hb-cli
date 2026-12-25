@@ -91,9 +91,13 @@ func settingFlags(f *pflag.FlagSet, o *sendOptions) {
 }
 
 func newSendFieldsCmd() *cobra.Command {
+	return fieldsCmd("发红包的全部参数和能填什么", packet.Fields)
+}
+
+func fieldsCmd(short string, fields []packet.Field) *cobra.Command {
 	return &cobra.Command{
 		Use:   "fields",
-		Short: "发红包的全部参数和能填什么",
+		Short: short,
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			out := cmd.OutOrStdout()
@@ -106,13 +110,13 @@ func newSendFieldsCmd() *cobra.Command {
 					Note    string   `json:"note,omitempty"`
 				}
 				var fs []field
-				for _, f := range packet.Fields {
+				for _, f := range fields {
 					fs = append(fs, field(f))
 				}
 				return printJSON(out, fs)
 			}
 			u := ui.For(out)
-			for _, f := range packet.Fields {
+			for _, f := range fields {
 				line := u.Accent(f.Name()) + u.Dim(" "+f.ID) + "  " + f.Values
 				if f.Default != "" {
 					line += "（默认" + f.Default + "）"
@@ -129,14 +133,23 @@ func newSendFieldsCmd() *cobra.Command {
 }
 
 func newSendStatusCmd() *cobra.Command {
+	return statusCmd("hb send", func() (string, error) { return lafish.Origin(), nil })
+}
+
+// statusCmd lists a site's batches; command is the one it belongs to.
+func statusCmd(command string, site func() (string, error)) *cobra.Command {
 	return &cobra.Command{
 		Use:   "status [批次号]",
 		Short: "看发到哪了；不写批次号就列出最近的",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			out := cmd.OutOrStdout()
+			origin, err := site()
+			if err != nil {
+				return err
+			}
 			if len(args) == 1 {
-				b, err := loadBatch(args[0])
+				b, err := loadBatchOf(origin, command, args[0])
 				if err != nil {
 					return err
 				}
@@ -146,7 +159,7 @@ func newSendStatusCmd() *cobra.Command {
 				showBatch(out, b)
 				return nil
 			}
-			all, err := batches()
+			all, err := batchesOf(origin)
 			if err != nil {
 				return err
 			}
@@ -159,7 +172,7 @@ func newSendStatusCmd() *cobra.Command {
 				return printJSON(out, list)
 			}
 			if len(all) == 0 {
-				fmt.Fprintln(out, "还没有用 hb send 发过")
+				fmt.Fprintln(out, "还没有用 "+command+" 发过")
 			}
 			for _, b := range all {
 				fmt.Fprintf(out, "%s  %s  @%s  %s\n", b.ID, b.Created.Local().Format("01-02 15:04"), oneLine(b.Username), b.summary())
@@ -171,10 +184,14 @@ func newSendStatusCmd() *cobra.Command {
 
 func (b *sendBatch) summary() string {
 	var parts []string
+	opened, planned := "开放", "还没建"
+	if b.Drip {
+		opened, planned = "发了", "还没发"
+	}
 	for _, s := range []struct {
 		say    string
 		states []string
-	}{{"开放", []string{sendOpen}}, {"草稿", []string{sendDraft}}, {"还没建", []string{sendPlanned}}, {"结果不明", []string{sendMaking, sendOpening}}, {"没收", []string{sendFailed}}} {
+	}{{opened, []string{sendOpen}}, {"草稿", []string{sendDraft}}, {planned, []string{sendPlanned}}, {"结果不明", []string{sendMaking, sendOpening}}, {"没收", []string{sendFailed}}} {
 		if n := b.count(s.states...); n > 0 {
 			parts = append(parts, fmt.Sprintf("%s %d", s.say, n))
 		}
@@ -186,13 +203,16 @@ func showBatch(out io.Writer, b *sendBatch) {
 	fmt.Fprintf(out, "%s  @%s  %s\n", b.ID, oneLine(b.Username), b.summary())
 	for _, r := range b.Rows {
 		say := map[string]string{sendPlanned: "还没建", sendMaking: "不知道建好没有", sendDraft: "草稿", sendOpening: "不知道开放了没有", sendOpen: "已开放", sendFailed: "lafish 没收"}[r.State]
+		if b.Drip {
+			say = map[string]string{sendPlanned: "还没发", sendOpening: "不知道发了没有", sendOpen: "发了", sendFailed: "Drip 没收"}[r.State]
+		}
 		line := fmt.Sprintf("  %s  %s %s  %s", oneLine(r.Title), r.Amount, currencyName(r.Currency), say)
 		if r.Problem != "" {
 			line += "：" + oneLine(r.Problem)
 		}
 		fmt.Fprintln(out, line)
 		if r.ID != "" {
-			fmt.Fprintln(out, "    "+packetLink(r.ID))
+			fmt.Fprintln(out, "    "+b.link(r.ID))
 		}
 	}
 }
@@ -203,6 +223,8 @@ func currencyName(c string) string {
 		return "🐟"
 	case "ldc":
 		return "LDC"
+	case packet.Drip:
+		return "雨额"
 	}
 	return oneLine(c)
 }
@@ -247,9 +269,12 @@ func readTemplate(path string) (packet.Values, error) {
 	return v, nil
 }
 
+// buildFunc makes a 红包 of its settings by one site's rules.
+type buildFunc = func(int, packet.Values, time.Time) (packet.Packet, error)
+
 // readPackets puts file, options, template and base together. Everything
 // wrong in the whole file is said at once.
-func readPackets(o sendOptions, base packet.Values, now time.Time) ([]packet.Packet, error) {
+func readPackets(o sendOptions, base packet.Values, now time.Time, build buildFunc) ([]packet.Packet, error) {
 	opts, err := o.values()
 	if err != nil {
 		return nil, err
@@ -294,7 +319,7 @@ func readPackets(o sendOptions, base packet.Values, now time.Time) ([]packet.Pac
 			}
 			t = own[name]
 		}
-		p, err := packet.Build(r.Line, base.Over(t).Over(opts).Over(r.Values), now)
+		p, err := build(r.Line, base.Over(t).Over(opts).Over(r.Values), now)
 		if err != nil {
 			for _, l := range strings.Split(err.Error(), "\n") {
 				if where != "" {
@@ -466,7 +491,7 @@ func (b *sendBatch) withinLimits(unasked bool) error {
 		return err
 	}
 	// a batch taken up again has its own unsure openings in both sums
-	already, err := openedOn(b.AccountID, time.Now())
+	already, err := openedOn(b.Origin, b.AccountID, time.Now())
 	if err != nil {
 		return err
 	}
@@ -479,7 +504,7 @@ func (b *sendBatch) withinLimits(unasked bool) error {
 	for _, cur := range order {
 		var l store.SendLimit
 		for name, x := range c.Send {
-			if strings.EqualFold(name, cur) || cur == "fish" && name == "🐟" {
+			if strings.EqualFold(name, cur) || cur == "fish" && name == "🐟" || cur == packet.Drip && name == "💧" {
 				l = x
 			}
 		}
@@ -543,7 +568,7 @@ func runSend(cmd *cobra.Command, o sendOptions) error {
 	if o.saveTemplate != "" {
 		return saveTemplate(o, base, out)
 	}
-	ps, err := readPackets(o, base, time.Now())
+	ps, err := readPackets(o, base, time.Now(), packet.Build)
 	if err != nil {
 		return err
 	}
@@ -784,7 +809,7 @@ func (b *sendBatch) remake(cmd *cobra.Command, ls lafishSession, o sendOptions) 
 	if err != nil {
 		return nil, err
 	}
-	ps, err := readPackets(o, base, time.Now())
+	ps, err := readPackets(o, base, time.Now(), packet.Build)
 	if err != nil {
 		return nil, err
 	}

@@ -290,7 +290,7 @@ func ReadTemplate(raw []byte) (Values, error) {
 // 口令 are left out: two 红包 with the same one are both found by it.
 func WriteTemplate(v Values) []byte {
 	var b bytes.Buffer
-	for _, f := range Fields {
+	for _, f := range slices.Concat(Fields, dripOnly) {
 		x, ok := v[f.ID]
 		if !ok || f.ID == "passwords" {
 			continue

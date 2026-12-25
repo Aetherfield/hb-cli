@@ -5,7 +5,14 @@ No secrets, cookies or user data belong in this file.
 
 ## Drip (drip.abnt.it), Aetherfield/drip
 
-From its source, `worker/index.ts` at 8b5f879 (2026-12-23). hb uses the JSON API of the site's own pages.
+From its `docs/api.md` and source at d432ff1 (2026-12-25).
+
+- A 个人令牌 (`Authorization: Bearer drip_pat_<64 hex>`) opens `/api/me`, square, topic, a packet, lookup, send and grab;
+  sending has to be allowed when it is made, with a daily limit, and is 雨额 only. The ledger and LDC packets need the cookie.
+- `POST /api/packets {requestId, kind, total, count, title, …}` answers `{code, again}`. One `requestId` makes one packet;
+  the same one with other contents is `conflict`. There are no drafts. The earlier packet is looked for before the balance,
+  the limit and a ban are checked, but after the login, the token and the fields.
+- With the cookie, `/api/packets/<code>/grab` wants passes for the packet's `checks`; with a token it does not.
 
 - Public: `GET /api/square`, `GET /api/topic/<id>`, `GET /api/packets/<code>`, `POST /api/lookup {password}`.
 - With the login cookie `__Host-drip` (30 days): `GET /api/me`, `GET /api/wallet/ledger` (latest 50),
@@ -16,7 +23,9 @@ From its source, `worker/index.ts` at 8b5f879 (2026-12-23). hb uses the JSON API
   pay done, pending or failed.
 - One share per account per packet, so a repeated claim cannot take two. hb still sends one only.
 - Checked against the live site on 2026-12-23: square, topic, a missing packet, `/api/me` without a login.
-  Not checked there: a login, the balance, a claim.
+  Not checked there: a login, the balance, a claim, sending.
+- Sending was checked on 2026-12-25 against the site's own code on this computer: a batch of 100, every setting, the same
+  requests repeated, by token and by cookie, 雨额 and LDC (made only; no payment). `TestDripSendOnARealDrip`.
 
 ## Unsnow (hb.unsnow.org), closed source
 

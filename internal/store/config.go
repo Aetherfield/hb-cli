@@ -27,7 +27,7 @@ type Update struct {
 	Check bool `toml:"check"`
 }
 
-// SendLimit caps what hb send opens in one currency; zero is no cap.
+// SendLimit caps what hb send, or hb drip send, opens in one currency; zero is no cap.
 type SendLimit struct {
 	Batch float64 `toml:"batch"` // in one command
 	Daily float64 `toml:"daily"` // in a day, by one account

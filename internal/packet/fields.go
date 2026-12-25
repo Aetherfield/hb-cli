@@ -5,6 +5,7 @@ package packet
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -21,7 +22,9 @@ type Field struct {
 // Name is the field as people see it.
 func (f Field) Name() string { return f.Names[0] }
 
-// Fields are all the settings, in the order they are listed.
+// Fields are all of lafish's settings, in the order they are listed. DripFields
+// are Drip's; a name means the same on both, and what only one of them has is
+// refused by the other's Build.
 var Fields = []Field{
 	{"title", []string{"标题"}, "最多 100 个字", "", "必填"},
 	{"topic", []string{"帖子", "关联帖子"}, "linux.do 帖子链接", "", ""},
@@ -59,7 +62,7 @@ const TemplateField = "template"
 
 var byName = func() map[string]Field {
 	m := map[string]Field{}
-	for _, f := range append([]Field{{ID: TemplateField, Names: []string{"模板"}}}, Fields...) {
+	for _, f := range slices.Concat([]Field{{ID: TemplateField, Names: []string{"模板"}}}, Fields, dripOnly) {
 		m[f.ID] = f
 		for _, n := range f.Names {
 			m[strings.ToLower(n)] = f
@@ -71,7 +74,6 @@ var byName = func() map[string]Field {
 // notYet are settings lafish has and hb does not send yet.
 var notYet = map[string]string{
 	"账号": "一个文件里用好几个账号还没做，先用 --profile 一个号一个号发", "account": "一个文件里用好几个账号还没做，先用 --profile 一个号一个号发",
-	"定时开放": "定时开放还没做；可以用 --draft 存成草稿，再到网页上定时", "open_at": "定时开放还没做；可以用 --draft 存成草稿，再到网页上定时",
 	"判定器": "代码判定红包还没做，请在网页上发", "judge": "代码判定红包还没做，请在网页上发",
 }
 

@@ -71,7 +71,7 @@ func newLoginCmd() *cobra.Command {
 	f.DurationVar(&o.timeout, "timeout", 5*time.Minute, "how long to wait for you to finish logging in")
 	f.BoolVar(&o.downloadExt, "download-ext", false, "ext: download the pinned hb session bridge release again, even if it is already unpacked")
 	f.StringVar(&o.extZip, "ext-zip", "", "ext: unpack a hb-session-bridge zip you downloaded (its SHA-256 is checked)")
-	f.BoolVar(&o.tokenStdin, "token-stdin", false, "sites with a personal token (lafish, unsnow): read it from stdin instead of asking")
+	f.BoolVar(&o.tokenStdin, "token-stdin", false, "sites with a personal token (lafish, unsnow, drip): read it from stdin instead of asking")
 	return cmd
 }
 

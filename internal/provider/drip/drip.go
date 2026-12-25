@@ -1,9 +1,11 @@
 // Package drip is the provider for drip.abnt.it (Aetherfield/drip, AGPL-3.0),
 // through the same JSON API its own pages use. The square, a packet, a topic's
-// packets and a passcode lookup are public; the balance, the ledger and a
-// claim need the login cookie (__Host-drip).
+// packets and a passcode lookup are public. The rest needs a 个人令牌 (its
+// docs/api.md) or the login cookie (__Host-drip); the ledger and LDC packets
+// need the cookie.
 //
 // Reads may be retried by httpx; a claim or a lookup is sent once, never again.
+// Send carries a request ID, and may be repeated with the same one.
 package drip
 
 import (
@@ -13,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -28,6 +31,8 @@ import (
 const (
 	Base       = "https://drip.abnt.it"
 	cookieName = "__Host-drip"
+	// TokenPage is where a person makes or revokes a token.
+	TokenPage = Base + "/connect?tab=tokens"
 )
 
 func init() { provider.Register(&Drip{BaseURL: Base, HTTP: httpx.New()}) }
@@ -46,6 +51,11 @@ func (*Drip) LoginSpec() provider.LoginSpec {
 		CookieURLs:  []string{Base + "/"},
 		CookieNames: []string{cookieName},
 		NoExt:       true,
+		Token: &provider.TokenLogin{
+			Prefix:   "drip_pat_",
+			CreateAt: "网页「接入 → 令牌」（" + TokenPage + "）",
+			Valid:    tokenRe.MatchString,
+		},
 	}
 }
 
@@ -56,19 +66,33 @@ type APIError struct {
 }
 
 var reasons = map[string]string{
-	"login":      "登录已失效，运行 `hb login drip` 重新登录",
-	"missing":    "找不到这个红包",
-	"gone":       "手慢了，已经抢完了",
-	"already":    "你已经抢过这个红包了",
-	"not_open":   "还没到开抢时间",
-	"expired":    "红包已经过期",
-	"password":   "口令不对",
-	"own":        "自己发的 LDC 红包自己抢不了",
-	"paused":     "发红包的人那边付不出 LDC 了，红包先暂停",
-	"no_credit":  "你的号还收不了 LDC：先去 https://credit.linux.do 登录一次；改过用户名的话，在 Drip 重新登录",
-	"bad_origin": "站点没有接受这个请求的来源",
-	"bad_input":  "站点说内容不对",
-	"server":     "站点出错了",
+	"login":         "登录已失效，运行 `hb login drip` 重新登录",
+	"missing":       "找不到这个红包",
+	"gone":          "手慢了，已经抢完了",
+	"already":       "你已经抢过这个红包了",
+	"not_open":      "还没到开抢时间",
+	"expired":       "红包已经过期",
+	"password":      "口令不对",
+	"own":           "自己发的 LDC 红包自己抢不了",
+	"paused":        "发红包的人那边付不出 LDC 了，红包先暂停",
+	"no_credit":     "你的号还收不了 LDC：先去 https://credit.linux.do 登录一次；改过用户名的话，在 Drip 重新登录",
+	"bad_origin":    "站点没有接受这个请求的来源",
+	"bad_input":     "站点说内容不对",
+	"server":        "站点出错了",
+	"human":         "网页登录要先过人机验证，请到网页上领",
+	"level":         "你的 LINUX DO 等级不够",
+	"token":         "发红包的人不让令牌领，请到网页上领",
+	"blocked":       "发红包的人把你拉黑了",
+	"banned":        "这个号在 Drip 被封了",
+	"check_off":     "选的人机验证，站点现在没有开",
+	"balance":       "雨额不够",
+	"held":          "雨额够，但是有一部分因为争议冻结着",
+	"frozen":        "有争议没还清，还清前不能发",
+	"limit":         "超过了令牌的每日上限（按北京时间算，退回的也占）",
+	"conflict":      "这个单号发过别的内容，请到网页上看「我发的」",
+	"no_merchant":   "还没有在 Drip 配好 LDC 商户",
+	"token_invalid": "令牌不对，或者已经删了，运行 `hb login drip` 重新登录",
+	"token_scope":   "这个令牌不能做这件事。流水和 LDC 红包要用网页登录的 cookie；发红包要在建令牌的时候打开",
 }
 
 func (e *APIError) Error() string {
@@ -136,6 +160,15 @@ type Me struct {
 	Balance string  `json:"balance"`
 	Held    *string `json:"held"` // frozen because of someone's dispute
 	Owed    *string `json:"owed"` // still to be paid back after a dispute
+	Banned  *struct {
+		Reason string `json:"reason"`
+	} `json:"banned"`
+	Token *struct { // set when a token asked
+		Name      string  `json:"name"`
+		Send      bool    `json:"send"`
+		Limit     *string `json:"limit"` // a day, Beijing time
+		SentToday string  `json:"sentToday"`
+	} `json:"token,omitempty"`
 }
 
 func (d *Drip) GetMe(ctx context.Context, s auth.Session) (Me, error) {
@@ -240,6 +273,11 @@ type Packet struct {
 	HasPassword bool      `json:"hasPassword"`
 	Hint        *string   `json:"hint"`
 	IsSender    bool      `json:"isSender"`
+	MinLevel    int       `json:"minLevel"`
+	TooLow      bool      `json:"tooLow"`
+	Blocked     bool      `json:"blocked"`
+	TokensOk    *bool     `json:"tokensOk"`
+	Checks      []string  `json:"checks"` // 人机验证 asked on the page; a token is not asked
 	Mine        *string   `json:"mine"`
 	Pay         *string   `json:"pay"` // an LDC share's payment: pending | done | failed
 	Sender      struct {
@@ -284,10 +322,28 @@ func (d *Drip) Claim(ctx context.Context, s auth.Session, code, password string)
 	return c, fmt.Errorf("%w（%v）", ErrUnclear, err)
 }
 
+// Send makes a packet of body. However often the same request ID arrives, the
+// site makes one, and answers with that one again.
+func (d *Drip) Send(ctx context.Context, s auth.Session, requestID string, body map[string]any) (code string, err error) {
+	in := maps.Clone(body)
+	in["requestId"] = requestID
+	var r struct {
+		Code string `json:"code"`
+	}
+	if err := d.call(ctx, s, http.MethodPost, "/packets", in, &r); err != nil {
+		return "", err
+	}
+	if !codeRe.MatchString(r.Code) {
+		return "", &APIError{Status: http.StatusOK}
+	}
+	return r.Code, nil
+}
+
 // Link is a packet's page.
 func Link(code string) string { return Base + "/r/" + code }
 
 var (
+	tokenRe = regexp.MustCompile(`^drip_pat_[0-9a-f]{64}$`)
 	codeRe  = regexp.MustCompile(`^[a-z0-9]{8}$`)
 	topicRe = regexp.MustCompile(`^/t/(?:[^/]+/)?([1-9][0-9]{0,14})(?:/[0-9]+)?/?$`)
 )
