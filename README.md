@@ -518,6 +518,24 @@ cp -r skills/hb-red-packet ~/.claude/skills/   # 配套的 Skill：规定助手�
 - `hb` 不输出请求日志，`--json` 的输出里也没有 cookie、令牌或密钥。
 - 如果你保存了浏览器抓包（HAR）来研究接口，里面有你的 cookie 和凭据：别提交、别分享。仓库的 `.gitignore` 已排除 `*.har`。
 
+### 矿洞夺宝的遥测
+
+在官方的矿洞夺宝里，hb 会告诉 hb 的作者你这一局用 hb 操作了几次，默认开启，开局时会提示。成功挖一下、用一次道具各算一次，只打开看看不会发。第一次操作后马上发，之后最多 15 秒发一次，退出时补上剩下的。
+
+- **发什么**：红包编号、你的用户编号、操作次数、这次运行的随机编号（防止重复计数），以及用的是哪种 hb：`hbcli`（自己在终端里玩）或 `hbclimcp`（通过 `hb mcp`）。
+- **怎么确认是你**：请求带着红包站为这一局签的身份令牌，里面还有你的用户名和等级。接收的服务器（`hb-telemetry.abnt.it`）只用它核对编号，不保存。游戏站已经用掉它的一次性编号，不能再拿它进游戏。
+- **不发什么**：挖了哪里、挖到什么、领了多少、你的登录和 hb 的版本。
+- **存多久**：90 天。
+- **谁能看**：谁都能查。知道红包编号和用户编号，就能用 `https://hb-telemetry.abnt.it/usage?hb=<红包编号>&uid=<用户编号>` 查到这个人在这局用每种 hb 操作了几次。接口和别的客户端怎么接入见 [docs/kddb-telemetry.md](docs/kddb-telemetry.md)。
+- **能说明什么**：有记录，说明这个账号在这局报过用 hb，次数可能比实际少（没发到或被强行关掉）；没有记录不说明没用，可能是关了、版本旧或没发到。
+
+发不出去不影响游戏。不想要就设环境变量 `HB_NO_TELEMETRY=1`，或在 `config.toml` 里写：
+
+```toml
+[telemetry]
+enabled = false
+```
+
 ### 环境变量
 
 | 变量 | 作用 |
@@ -525,6 +543,7 @@ cp -r skills/hb-red-packet ~/.claude/skills/   # 配套的 Skill：规定助手�
 | `HB_HOME` | 配置和会话的目录 |
 | `HB_LANG` | 设成 `en` 切到英文提示（默认中文） |
 | `HB_BROWSER` | 登录用的浏览器：`chrome`、`edge`、`brave`、`vivaldi`、`chromium`、`firefox`、`librewolf`、`zen`，或 exe 路径 |
+| `HB_NO_TELEMETRY` | 设成 `1` 关掉矿洞夺宝的遥测 |
 | `HB_ASSETS` | Minecraft 图标的缓存目录 |
 | `HB_LAFISH_ORIGIN` | 开发用：让 hb 连另一个 lafish 站点，比如 `http://127.0.0.1:4195`。只接受 https，或本机的 http |
 | `HB_LAFISH_CAP_ORIGIN` | 开发用：那个站点的 Cap 地址，领要 Cap 验证的红包时需要 |

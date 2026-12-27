@@ -32,7 +32,7 @@ func (g kddbGateway) Open(ctx context.Context, ses auth.Session, id string) (mcp
 	if act.Status != "active" {
 		return nil, fmt.Errorf("这个红包现在不是进行中（%s）", act.Status)
 	}
-	client, submit, _, err := kddbClient(g.lf, ses, act, id, "")
+	client, submit, _, err := kddbClient(g.lf, ses, act, id, "", playedWithMCP)
 	if err != nil {
 		return nil, err
 	}
@@ -100,8 +100,13 @@ func newMCPCmd() *cobra.Command {
 			if !ok1 || !ok2 {
 				return errors.New("providers unavailable")
 			}
+			notice := ""
+			if kddbTelemetry("https://" + knownKddbHost) {
+				notice = kddbReportNotice(playedWithMCP)
+			}
 			srv := mcpserver.New(mcpserver.Options{
-				Lafish: lf, Unsnow: un, Kddb: kddbGateway{lf}, ReadOnly: readOnly, Version: version(),
+				KddbNotice: notice,
+				Lafish:     lf, Unsnow: un, Kddb: kddbGateway{lf}, ReadOnly: readOnly, Version: version(),
 				Session:    func(site string) (auth.Session, error) { return loadSession(prof, site) },
 				Guard:      mcpserver.NewGuard(filepath.Join(home, "mcp-guard.json"), lim, time.Now),
 				GrantGuard: mcpserver.NewGuard(filepath.Join(home, "mcp-grants.json"), mcpserver.DefaultGrantLimits(), time.Now),

@@ -463,3 +463,13 @@ func TestTheQuestionFitsAndSaysHowToAgree(t *testing.T) {
 		}
 	}
 }
+
+func TestTheGrantSaysWhatIsReported(t *testing.T) {
+	for _, notice := range []string{"", "遥测：会告诉作者"} {
+		h := withGame(t, newFakeGame(), func(o *Options) { o.KddbNotice = notice })
+		h.grant(1)
+		if got := strings.Contains(h.message, "遥测"); got != (notice != "") {
+			t.Fatalf("notice %q, asked: %s", notice, h.message)
+		}
+	}
+}

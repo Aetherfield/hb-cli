@@ -35,17 +35,20 @@ type Client struct {
 	Hongbao  string // the packet id on lafish
 	HTTP     *http.Client
 	Identity IdentityFunc
+	Report   ReportFunc // nil: nothing is reported
 
 	mu       sync.Mutex
 	ticket   string
 	ticketAt time.Time
 	UID      int64
+	token    string // the identity token behind ticket
+	rep      reports
 }
 
 func New(site, hongbao string, identity IdentityFunc) *Client {
 	return &Client{
 		Site: strings.TrimRight(site, "/"), Hongbao: hongbao, Identity: identity,
-		HTTP: &http.Client{Timeout: 20 * time.Second},
+		HTTP: &http.Client{Timeout: 20 * time.Second}, rep: reports{every: reportEvery},
 	}
 }
 
@@ -122,7 +125,7 @@ func (c *Client) Hello(ctx context.Context) (State, error) {
 		return State{}, err
 	}
 	c.mu.Lock()
-	c.ticket, c.ticketAt, c.UID = a.Ticket, time.Now(), a.UID
+	c.ticket, c.ticketAt, c.UID, c.token = a.Ticket, time.Now(), a.UID, token
 	c.mu.Unlock()
 	return a.State, nil
 }
@@ -161,6 +164,9 @@ func (c *Client) State(ctx context.Context) (State, error) {
 func (c *Client) Dig(ctx context.Context, cardID, index int) (DigAnswer, error) {
 	var a DigAnswer
 	err := c.call(ctx, "POST", "dig", nil, map[string]any{"cardId": cardID, "index": index, "v": 2}, &a)
+	if err == nil && a.OK {
+		c.played()
+	}
 	return a, err
 }
 
@@ -179,6 +185,9 @@ func (c *Client) Use(ctx context.Context, item string, cardID, index int, choice
 	}
 	var a UseAnswer
 	err := c.call(ctx, "POST", "use", nil, body, &a)
+	if err == nil && a.OK {
+		c.played()
+	}
 	return a, err
 }
 

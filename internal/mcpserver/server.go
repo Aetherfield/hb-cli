@@ -52,6 +52,7 @@ type Options struct {
 	Audit      *Audit
 	ReadOnly   bool // no claim tools at all
 	Version    string
+	KddbNotice string // said when a dig grant is asked for; empty: nothing
 	Now        func() time.Time
 }
 

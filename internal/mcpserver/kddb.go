@@ -307,7 +307,7 @@ func (s *server) kddbGrant(ctx context.Context, req *mcp.CallToolRequest, in gra
 		return &mcp.CallToolResult{
 			InputRequests: mcp.InputRequestMap{"confirm": ask(fmt.Sprintf("AI 助手想在矿洞夺宝「%s」（%s）里替你挖，最多 %d 次，%s 内有效。\n你现在还有 %d 次机会，挖到还没领的奖励 %s。\n"+
 				"挖哪一格由 AI 选；挖到危险的东西（TNT 之类）或出任何差错，授权立刻作废。名单上会标出这是用令牌玩的。",
-				clean(g.Title(), 100), shortID(id), digs, wait(grantTTL), st.Me.Chances, money(st, st.Me.Points+st.Me.Chest)), fmt.Sprintf("允许最多挖 %d 次", digs))},
+				clean(g.Title(), 100), shortID(id), digs, wait(grantTTL), st.Me.Chances, money(st, st.Me.Points+st.Me.Chest))+s.o.KddbNotice, fmt.Sprintf("允许最多挖 %d 次", digs))},
 			RequestState: s.sign(key, s.now()),
 		}, nil, nil
 	}

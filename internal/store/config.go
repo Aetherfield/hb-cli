@@ -27,6 +27,11 @@ type Update struct {
 	Check bool `toml:"check"`
 }
 
+// Telemetry is whether playing 矿洞夺宝 is reported as played with hb.
+type Telemetry struct {
+	Enabled bool `toml:"enabled"`
+}
+
 // SendLimit caps what hb send, or hb drip send, opens in one currency; zero is no cap.
 type SendLimit struct {
 	Batch float64 `toml:"batch"` // in one command
@@ -39,8 +44,9 @@ type Config struct {
 	Limits         Limits `toml:"limits"`
 	Watch          Watch  `toml:"watch"`
 	// Send is by currency: "fish", "ldc", or a 三方积分's name.
-	Send   map[string]SendLimit `toml:"send,omitempty"`
-	Update Update               `toml:"update"`
+	Send      map[string]SendLimit `toml:"send,omitempty"`
+	Update    Update               `toml:"update"`
+	Telemetry Telemetry            `toml:"telemetry"`
 }
 
 // Home returns the hb data directory: $HB_HOME, else the user config dir + "hb".
@@ -65,7 +71,7 @@ func configPath() (string, error) {
 
 // Default returns the config used when no file exists yet.
 func Default() Config {
-	return Config{DefaultProfile: "default", Update: Update{Check: true}}
+	return Config{DefaultProfile: "default", Update: Update{Check: true}, Telemetry: Telemetry{Enabled: true}}
 }
 
 // Load reads the config; a missing file yields Default().

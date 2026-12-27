@@ -91,6 +91,7 @@ type harness struct {
 	clock   *clock
 	cs      *mcp.ClientSession
 	asked   int
+	message string // the last question
 	answer  string // accept | decline | cancel
 	audit   string
 	guardAt string
@@ -141,6 +142,7 @@ func startMode(t *testing.T, withElicit, manual bool, lim Limits, tweak func(*Op
 	if withElicit {
 		co.ElicitationHandler = func(_ context.Context, req *mcp.ElicitRequest) (*mcp.ElicitResult, error) {
 			h.asked++
+			h.message = req.Params.Message
 			switch h.answer {
 			case "accept":
 				return &mcp.ElicitResult{Action: "accept", Content: map[string]any{"confirm": true}}, nil

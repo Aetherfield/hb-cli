@@ -144,6 +144,7 @@ func playKddb(cmd *cobra.Command, ctx context.Context, ls lafishSession, act laf
 	if err != nil {
 		return err
 	}
+	defer client.Close()
 	model := kddb.NewModel(ctx, client, submit, kddbOptions())
 	progOpts := []tea.ProgramOption{tea.WithAltScreen(), tea.WithContext(ctx)}
 	if !kddbNoMouse {
@@ -161,6 +162,7 @@ func playKddbCLI(cmd *cobra.Command, ctx context.Context, ls lafishSession, act 
 	if err != nil {
 		return err
 	}
+	defer client.Close()
 	sh := kddb.NewShell(ctx, client, submit, cmd.InOrStdin(), cmd.OutOrStdout())
 	if exec != "" {
 		return sh.RunLines(strings.Split(exec, ";"))
@@ -171,7 +173,7 @@ func playKddbCLI(cmd *cobra.Command, ctx context.Context, ls lafishSession, act 
 // kddbConnect signs in to the game site as the player (through lafish's page
 // identity) and returns the game client and the voucher submitter.
 func kddbConnect(cmd *cobra.Command, ls lafishSession, act lafish.Activity, id, siteFlag string) (*kddb.Client, kddb.SubmitFunc, error) {
-	client, submit, origin, err := kddbClient(ls.lf, ls.s, act, id, siteFlag)
+	client, submit, origin, err := kddbClient(ls.lf, ls.s, act, id, siteFlag, playedWithCLI)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -179,12 +181,16 @@ func kddbConnect(cmd *cobra.Command, ls lafishSession, act lafish.Activity, id, 
 	if act.Status != "active" {
 		fmt.Fprintf(cmd.ErrOrStderr(), "注意：红包状态是 %q，可能已不能挖。\n", act.Status)
 	}
+	if client.Report != nil {
+		fmt.Fprintln(cmd.ErrOrStderr(), kddbReportNotice(playedWithCLI))
+	}
 	return client, submit, nil
 }
 
 // kddbClient is the game client and the voucher submitter of a packet, and the
 // game site's origin. Nothing is printed: the terminal and the MCP server both use it.
-func kddbClient(lf *lafish.Lafish, s auth.Session, act lafish.Activity, id, siteFlag string) (*kddb.Client, kddb.SubmitFunc, string, error) {
+// with is what telemetry calls this hb.
+func kddbClient(lf *lafish.Lafish, s auth.Session, act lafish.Activity, id, siteFlag, with string) (*kddb.Client, kddb.SubmitFunc, string, error) {
 	origin, err := gameSite(act, siteFlag)
 	if err != nil {
 		return nil, nil, "", err
@@ -203,6 +209,9 @@ func kddbClient(lf *lafish.Lafish, s auth.Session, act lafish.Activity, id, site
 		return out.Token, nil
 	}
 	client := kddb.New(origin, id, identity)
+	if kddbTelemetry(origin) {
+		client.Report = kddbReport(id, with)
+	}
 	submit := func(ctx context.Context, voucher string) (string, error) {
 		return submitVoucher(ctx, lf, s, id, voucher)
 	}
