@@ -113,7 +113,7 @@ func addCompletions(root *cobra.Command) {
 		find(name).ValidArgsFunction = siteNames
 	}
 	// a link, a packet id or a passcode is the person's to type
-	for _, path := range [][]string{{"watch"}, {"withdraw"}, {"send"}, {"send", "fields"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}, {"drip", "show"}, {"drip", "topic"}, {"drip", "find"}, {"drip", "claim"}, {"drip", "send"}, {"drip", "send", "fields"}, {"judge", "pull"}, {"judge", "try"}, {"judge", "withdraw"}, {"judge", "listing"}, {"judge", "notice"}, {"ldc", "add"}, {"ldc", "pay"}, {"ldc", "order"}} {
+	for _, path := range [][]string{{"watch"}, {"withdraw"}, {"send"}, {"send", "fields"}, {"play"}, {"claim"}, {"redeem"}, {"kddb"}, {"unsnow", "check"}, {"drip", "show"}, {"drip", "topic"}, {"drip", "find"}, {"drip", "claim"}, {"drip", "live"}, {"drip", "close"}, {"drip", "add-code"}, {"drip", "payout"}, {"drip", "transfer"}, {"drip", "send"}, {"drip", "send", "fields"}, {"judge", "pull"}, {"judge", "try"}, {"judge", "withdraw"}, {"judge", "listing"}, {"judge", "notice"}, {"ldc", "add"}, {"ldc", "pay"}, {"ldc", "order"}} {
 		find(path...).ValidArgsFunction = cobra.NoFileCompletions
 	}
 	reg := func(c *cobra.Command, flag string, fn func(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective)) {
@@ -176,6 +176,12 @@ func addCompletions(root *cobra.Command) {
 			return described(pairs...), cobra.ShellCompDirectiveNoFileComp
 		}
 	}
+	reg(find("drip", "close"), "batch", func(c *cobra.Command, _ []string, s string) ([]cobra.Completion, cobra.ShellCompDirective) {
+		return find("drip", "send", "status").ValidArgsFunction(c, nil, s)
+	})
+	reg(find("drip", "square"), "by", cobra.NoFileCompletions)
+	reg(find("drip", "transfer"), "remark", cobra.NoFileCompletions)
+	reg(find("drip", "transfer"), "id", cobra.NoFileCompletions)
 	reg(find("drip", "send", "export"), "as", choices("url", "网页", "md", "帖子", "csv", "表格"))
 	reg(find("drip", "send", "export"), "only", cobra.NoFileCompletions)
 	for _, c := range []*cobra.Command{find("drip", "send"), find("drip", "send", "resume")} {

@@ -22,7 +22,7 @@ func TestDripBodies(t *testing.T) {
 		{Values{"quantity": "", "before": "-", "human": "不要", "levels": "0 1 2 3 4"}, `{"count":3,"kind":"lucky","rule":"double","title":"晚上好","total":"10.00","ttlHours":24}`},
 	} {
 		p, err := BuildDrip(1, base.Over(c.v), now)
-		if got := text(p.DripBody()); err != nil || got != c.want {
+		if got := text(p.DripBody("")); err != nil || got != c.want {
 			t.Errorf("%v: %v\n got %s\nwant %s", c.v, err, got, c.want)
 		}
 	}

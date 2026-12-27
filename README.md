@@ -302,10 +302,13 @@ hb unsnow received              # 我已到账的红包
 看广场、红包信息和查找都不用登录；看雨额、领取和发红包要先登录：
 
 ```sh
-hb drip square                  # 公开红包广场
+hb drip square                  # 公开红包广场，每人列一个
+hb drip square --by <用户名>    # 这个人还能领的全部红包
 hb drip show <链接|编号>        # 还剩多少、谁领到了
 hb drip topic <帖子链接|编号>   # 一个 LINUX DO 帖子里的红包
 hb drip find <口令>             # 这个口令能开哪些红包（不会领取）
+hb drip live <链接|编号>        # 看着一个红包，有人领到就显示
+hb drip checks                  # 站点现在开着哪些人机验证
 
 hb login drip                   # 个人令牌（推荐），或者独立浏览器、粘贴 cookie
 hb drip claim <链接|编号>       # 领一个，口令红包加 --code <口令>；hb claim <Drip 链接> 也行
@@ -318,6 +321,20 @@ hb drip records                 # 我的雨额流水（最近 50 条，要 cooki
 一次只领一个，你确认后提交一次，失败不会自动重试。提交后没收到答复时，先用 `hb drip show` 看有没有领到，再决定要不要重领。
 用 cookie 登录时，要人机验证的红包得到网页上领；用令牌不用验证，但发红包的人可以不让令牌领。
 `hb watch` 和 `hb mcp` 不管 Drip；转入和转出请到网页上。浏览器扩展暂时读不到 Drip 的登录。
+
+下面这些只认网页登录的 cookie，令牌做不了。平时用令牌的话，另开一个档案（`hb login drip --method clean --profile web`），运行时加 `--profile web`：
+
+```sh
+hb drip sent                    # 我发的；hb drip got 是我领到的
+hb drip close <链接|编号>...    # 提前结束，没领完的退回；--batch <批次号> 结束整批
+hb drip add-code <链接|编号> <口令>...  # 给口令红包再加几个口令
+hb drip payout <链接|编号>      # LDC 或积分红包付不出去时，充值以后马上补发
+hb drip points                  # 能用来发红包的三方积分，存了哪些密钥
+hb drip transfer @neo 5         # 转 5 雨额给 @neo，也可以写卡号
+```
+
+- 结束了的红包不能再打开，所以会先列出每个还剩多少，你确认后才动手。
+- **转账收不回来。** `hb` 先找出对方是谁，你在终端里确认了才转，没有跳过确认的选项。每笔有自己的单号，站点对同一个单号只转一次；没收到答复时，用 `--id` 加上给出的单号再运行一次，不要重新转。
 
 发红包（`hb drip send`），表格、模板和 `--set` 的写法跟 [`hb send`](#lafish) 一样：
 
@@ -332,8 +349,8 @@ hb drip send export <批次号> --as 帖子 --copy             # 导出：网页
 ```
 
 - **Drip 没有草稿，发出去就能领。** 整批先检查，有一行不对就一个都不发；列出每个红包和合计，你确认后才一个一个发。想晚点开抢，写上 `定时开放`，最晚 7 天后。
-- 来源是 `雨额`（默认）或 `LDC`（你在 Drip 配好的商户直发）。令牌只能发雨额，发 LDC 要用 cookie 登录，可以另开一个档案，加 `--profile web`。
-- 参数名和 `hb send` 通用，lafish 有而 Drip 没有的（比如附带网页、指定的人）会报错，不会悄悄忽略。Drip 多了 `最低等级`、`口令提示`、`定时开放` 和 `上下浮动`；截止只能是 1h、6h、24h、3d、7d。
+- 来源是 `雨额`（默认）、`LDC`（你在 Drip 配好的商户直发）或 `积分:名称`（用你存在 Drip 的密钥，从那个网站的账号付）。令牌只能发雨额，另外两种要用 cookie 登录，可以另开一个档案，加 `--profile web`。
+- 参数名和 `hb send` 通用，`hb` 在 Drip 上还不支持的（比如附带网页、指定的人）会报错，不会悄悄忽略。Drip 多了 `最低等级`、`口令提示`、`定时开放`、`上下浮动`、`封面` 和 `自选链接`；截止只能是 1h、6h、24h、3d、7d。
 - **不会重复发。** 每个红包有自己的单号，Drip 对同一个单号只发一个。断网、出错或者按了 Ctrl-C，用 `hb drip send resume` 接着发，要带上当时的 `--template` 等选项；内容变了就不发。
 - 批次记录和 `--yes` 的上限也和 `hb send` 一样，雨额写 `[send.drip]`。两个站分开算，LDC 的上限也是每个站各算各的。
 
@@ -428,7 +445,8 @@ hb ldc contacts                  # 通讯录
 | `hb kddb <红包>` | 直接进矿洞夺宝（等价于识别为矿洞夺宝的 `hb play`） |
 | `hb assets fetch\|check\|clean` | 取、核对、删除 Minecraft 图标 |
 | `hb unsnow me\|check\|plaza\|sent\|received` | Unsnow 的只读查询 |
-| `hb drip square\|show\|topic\|find\|claim\|balance\|records` | 看和领 Drip 的红包，看自己的雨额 |
+| `hb drip square\|show\|topic\|find\|live\|checks\|claim\|balance\|records` | 看和领 Drip 的红包，看自己的雨额 |
+| `hb drip sent\|got\|close\|add-code\|payout\|points\|transfer` | 管自己的 Drip 红包，转雨额（要 cookie 登录） |
 | `hb drip send` / `hb drip send fields\|status\|resume\|export` | 在 Drip 发红包，一个或从表格批量发 / 看参数、看进度、接着发、导出链接 |
 | `hb zyese login\|me\|stats\|rank\|hell\|event\|play\|logout` | 打飞机打字游戏（Luminet OpenAPI） |
 | `hb ldc add\|import\|apps\|remove\|pay\|transfer\|order\|link\|contacts` | 用集市应用付 LDC，或在两个人的应用之间转 |

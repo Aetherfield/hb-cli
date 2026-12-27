@@ -58,7 +58,7 @@ func newDripSendCmd() *cobra.Command {
 			"同一个参数以表格里的为准，其次是命令里的，最后是模板。空格子等于没写；写 - 是不要模板里的那一项。\n\n" +
 			"没写口令就是直接领，谁都能领。默认不上广场，也不要人机验证。\n\n" +
 			"断网、出错或者按了 Ctrl-C，用 hb drip send resume 接着发，不会重复。发完用 hb drip send export 导出链接。\n\n" +
-			"登录用个人令牌（hb login drip --method token），建的时候要打开「发红包」并填每日上限。令牌只能发雨额，LDC 红包要用网页登录的 cookie。",
+			"登录用个人令牌（hb login drip --method token），建的时候要打开「发红包」并填每日上限。令牌只能发雨额，LDC 和三方积分红包要用网页登录的 cookie。",
 		Example: "  hb drip send --title 晚上好 --amount 10 --count 20\n" +
 			"  hb drip send --file 红包.csv --template 晚安.toml --check\n" +
 			"  hb drip send --file 红包.csv --set 广场=是 --set 最低等级=2",
@@ -79,7 +79,7 @@ func dripSettingFlags(f *pflag.FlagSet, o *sendOptions) {
 	f.StringVar(&o.file, "file", "", "从表格批量发：.csv、.txt 或 .json")
 	f.StringVar(&o.template, "template", "", "模板文件（TOML）")
 	f.StringVar(&o.title, "title", "", "标题")
-	f.StringVar(&o.source, "source", "", "来源：雨额 | LDC（默认雨额）")
+	f.StringVar(&o.source, "source", "", "来源：雨额 | LDC | 积分:名称（默认雨额）")
 	f.StringVar(&o.mode, "mode", "", dripModeUsage)
 	f.StringVar(&o.amount, "amount", "", "总额")
 	f.StringVar(&o.count, "count", "", "份数")
@@ -101,7 +101,100 @@ type dripSender struct {
 	d  *drip.Drip
 	s  auth.Session
 	me drip.Me
+
+	systems []drip.System // read when a packet is in 三方积分
 }
+
+// prepare reads what these packets need besides 雨额, and says what is missing.
+func (a *dripSender) prepare(ctx context.Context, ps []packet.Packet, sending bool) error {
+	var checks []string
+	points := false
+	for _, p := range ps {
+		points = points || p.Funding == packet.Points
+		if c, ok := p.DripBody("")["checks"].([]string); ok {
+			checks = append(checks, c...)
+		}
+	}
+	var bad []error
+	if len(checks) > 0 && sending {
+		on, err := a.d.Checks(ctx)
+		if err != nil {
+			return err
+		}
+		slices.Sort(checks)
+		for _, c := range slices.Compact(checks) {
+			if !slices.Contains(on, c) {
+				bad = append(bad, fmt.Errorf("人机验证 %s 现在没有开，能用的有：%s", c, oneLine(strings.Join(on, " "))))
+			}
+		}
+	}
+	if !points {
+		return errors.Join(bad...)
+	}
+	if a.s.Token != "" {
+		return errors.Join(append(bad, errDripToken)...)
+	}
+	var err error
+	if a.systems, err = a.d.Systems(ctx, a.s); err != nil {
+		return err
+	}
+	for _, p := range ps {
+		if p.Funding != packet.Points {
+			continue
+		}
+		where := "「" + oneLine(p.Title) + "」"
+		s, ok := a.system(p)
+		switch {
+		case !ok:
+			bad = append(bad, fmt.Errorf("%s没有「%s」这种积分，或者有好几种同名的；用 hb drip points 看", where, oneLine(p.Points)))
+		case s.Account == nil:
+			bad = append(bad, fmt.Errorf("%s还没有存「%s」的密钥，先在网页发红包的地方填好", where, oneLine(s.Name)))
+		default:
+			p.Mode = "random" // 均分 need not come out even here
+			if err := p.StepProblem(packet.System{Unit: s.Unit, Step: s.Step}); err != nil {
+				bad = append(bad, fmt.Errorf("%s%w", where, err))
+			}
+		}
+	}
+	return errors.Join(bad...)
+}
+
+// system is the 三方积分 a packet names, by its ID or its only name.
+func (a dripSender) system(p packet.Packet) (s drip.System, ok bool) {
+	for _, x := range a.systems {
+		if x.ID == p.Points {
+			return x, true
+		}
+	}
+	for _, x := range a.systems {
+		if strings.EqualFold(x.Name, p.Points) {
+			if ok {
+				return s, false
+			}
+			s, ok = x, true
+		}
+	}
+	return s, ok
+}
+
+func (a dripSender) body(p packet.Packet) map[string]any {
+	s, _ := a.system(p)
+	return p.DripBody(s.ID)
+}
+
+func (a dripSender) currency(p packet.Packet) string {
+	switch p.Funding {
+	case packet.Merchant:
+		return "ldc"
+	case packet.Points:
+		s, _ := a.system(p)
+		return s.Name
+	}
+	return packet.Drip
+}
+
+var errDripToken = errors.New("令牌只能发雨额红包。发 LDC 和三方积分要用网页登录的 cookie，另开一个档案就行：\n" +
+	"  hb login drip --method clean --profile web\n  hb drip send … --profile web")
 
 func openDripSender(ctx context.Context) (a dripSender, err error) {
 	if a.d, a.s, err = openDrip(); err != nil {
@@ -122,8 +215,7 @@ func (a dripSender) refuses(b *sendBatch) error {
 	order, sum := b.totals()
 	t := a.me.Token
 	if a.s.Token != "" && slices.Contains(order, "ldc") {
-		bad = append(bad, errors.New("令牌只能发雨额红包。发 LDC 要用网页登录的 cookie，另开一个档案就行：\n"+
-			"  hb login drip --method clean --profile web\n  hb drip send … --profile web"))
+		bad = append(bad, errDripToken)
 	}
 	need := sum[packet.Drip]
 	if need == 0 {
@@ -166,13 +258,6 @@ func (a dripSender) refuses(b *sendBatch) error {
 	return errors.Join(bad...)
 }
 
-func dripCurrency(p packet.Packet) string {
-	if p.Funding == packet.Merchant {
-		return "ldc"
-	}
-	return packet.Drip
-}
-
 func runDripSend(cmd *cobra.Command, o sendOptions) error {
 	ctx, out := cmd.Context(), cmd.OutOrStdout()
 	if o.check && o.yes || o.saveTemplate != "" && (o.file != "" || o.check || o.yes) {
@@ -199,6 +284,18 @@ func runDripSend(cmd *cobra.Command, o sendOptions) error {
 	if err != nil {
 		return err
 	}
+	if err := a.prepare(ctx, ps, true); err != nil {
+		return err
+	}
+	links := map[any]bool{}
+	for _, p := range ps {
+		if link := p.DripBody("")["link"]; link != nil {
+			if links[link] {
+				return fmt.Errorf("自选链接 %v 写了不止一次，每个红包要不一样", link)
+			}
+			links[link] = true
+		}
+	}
 	b := &sendBatch{ID: newBatchID(now), Created: now, AccountID: a.id(), Username: a.me.User.Username, Origin: a.d.BaseURL, Drip: true}
 	if b.Profile, err = profileName(); err != nil {
 		return err
@@ -210,8 +307,8 @@ func runDripSend(cmd *cobra.Command, o sendOptions) error {
 	}
 	bodies := map[int]map[string]any{}
 	for i, p := range ps {
-		bodies[i] = p.DripBody()
-		b.Rows = append(b.Rows, sendRow{Line: p.Line, Title: p.Title, Currency: dripCurrency(p), Amount: p.Total, Count: p.Count,
+		bodies[i] = a.body(p)
+		b.Rows = append(b.Rows, sendRow{Line: p.Line, Title: p.Title, Currency: a.currency(p), Amount: p.Total, Count: p.Count,
 			RequestID: lafish.NewRequestID(), Digest: packet.Digest(bodies[i]), State: sendPlanned})
 	}
 	if err := b.withinLimits(o.yes); err != nil {
@@ -262,8 +359,10 @@ func showDripPlan(out io.Writer, ps []packet.Packet, a dripSender, b *sendBatch)
 			if a.me.Held != nil {
 				line += "，其中冻结 " + *a.me.Held
 			}
-		} else {
+		} else if c == "ldc" {
 			line += "，发的时候不扣，有人领才从你的 Credit 商户付；余额 hb 查不到"
+		} else {
+			line += "，发的时候不扣，有人领才从你在那个网站的账号付"
 		}
 		fmt.Fprintln(out, line)
 	}
@@ -309,13 +408,13 @@ func dripInDoubt(err error) bool {
 		return false
 	}
 	var ae *drip.APIError
-	return !(errors.As(err, &ae) && ae.Code != "" && ae.Status < 500)
+	return !(errors.As(err, &ae) && ae.Code != "" && (ae.Status < 500 || ae.Code == "points_down"))
 }
 
 // dripLooked are the refusals the site gives only after it looked for an
 // earlier packet of the same request: there is none. After the others, one
 // that was in doubt still is.
-var dripLooked = []string{"balance", "held", "frozen", "limit", "banned", "no_merchant"}
+var dripLooked = []string{"balance", "held", "frozen", "limit", "banned", "no_merchant", "link"}
 
 // sendDrips sends the packets one by one. One the site will not have is
 // marked and the rest go on; anything else would stop the next one too.
@@ -358,11 +457,12 @@ func (b *sendBatch) sendDrips(ctx context.Context, a dripSender, bodies map[int]
 		}
 		var ae *drip.APIError
 		errors.As(err, &ae)
-		if ae != nil && slices.Contains(dripLooked, ae.Code) {
+		// of points the balance is asked first
+		if ae != nil && slices.Contains(dripLooked, ae.Code) && (ae.Code != "balance" || r.Currency == packet.Drip || r.Currency == "ldc") {
 			doubt = false
 		}
 		r.Problem = oneLine(strings.TrimPrefix(err.Error(), "drip: "))
-		theirs := !doubt && ae != nil && (ae.Code == "bad_input" || ae.Code == "check_off")
+		theirs := !doubt && ae != nil && slices.Contains([]string{"bad_input", "check_off", "link", "not_yours", "step"}, ae.Code)
 		switch {
 		case theirs:
 			r.State, r.OpenedAt = sendFailed, time.Time{}
@@ -437,13 +537,16 @@ func resumeDrip(cmd *cobra.Command, id string, o sendOptions) error {
 	if err != nil {
 		return err
 	}
+	if err := a.prepare(cmd.Context(), ps, false); err != nil {
+		return err
+	}
 	bodies := map[int]map[string]any{}
 	for i, r := range b.Rows {
 		if r.State != sendPlanned && r.State != sendOpening {
 			continue
 		}
 		if len(ps) == len(b.Rows) {
-			bodies[i] = ps[i].DripBody()
+			bodies[i] = a.body(ps[i])
 		}
 		if packet.Digest(bodies[i]) != r.Digest {
 			return fmt.Errorf("「%s」和当时的内容不一样（文件、模板或者选项变了），没法接着发，用当时的内容再试", oneLine(r.Title))

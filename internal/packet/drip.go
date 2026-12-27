@@ -6,6 +6,7 @@ import (
 	"maps"
 	"net/url"
 	"path"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -23,19 +24,28 @@ const Drip = "drip"
 // dripChecks are the 人机验证 Drip knows. Which are on is the site's to say.
 var dripChecks = []string{"cap", "altcha", "drip", "turnstile", "hcaptcha", "recaptcha", "geetest", "prosopo", "friendly", "yandex", "mtcaptcha", "tencent"}
 
+// dripLinkRe is what a sender may choose for the end of a link, but for the
+// words the site keeps to itself.
+var (
+	dripLinkRe    = regexp.MustCompile(`^[a-z0-9]{4,16}$`)
+	dripLinkTaken = []string{"open", "ready", "fill", "try"}
+)
+
 // dripOnly are the settings lafish does not have, or hb does not send there.
 var dripOnly = []Field{
 	{"spread", []string{"上下浮动"}, "1–100，单位 %", "", "分法是「上下浮动」时必填：每份都在平均数的 ±这么多以内"},
 	{"hint", []string{"口令提示"}, "最多 100 个字", "", "有口令才能写"},
 	{"min_level", []string{"最低等级"}, "0–4", "0", "这个 LINUX DO 信任等级以上才能领"},
 	{"open_at", []string{"定时开放", "开抢时间"}, "2026-12-25 20:00，最晚 7 天后", "马上", "按这台电脑的时区"},
+	{"cover", []string{"封面"}, "朱红 | 酒红 | 暗金 | 夜蓝 | 石墨 | 彩雨", "朱红", "石墨要 Pro 卡，彩雨要 Max 卡"},
+	{"link", []string{"自选链接"}, "4–16 个小写字母或数字", "站点随机给", "红包链接 /r/ 后面那一段；哪档卡能用由站点定"},
 }
 
 // DripFields are all of Drip's settings, in the order they are listed.
 var DripFields = []Field{
 	{"title", []string{"标题"}, "最多 40 个字", "", "必填"},
 	{"topic", []string{"帖子", "关联帖子"}, "linux.do 帖子链接", "", ""},
-	{"source", []string{"来源"}, "雨额 | LDC", "雨额", "LDC 是你在 Drip 配好的商户直发，要用网页登录的 cookie，令牌只能发雨额"},
+	{"source", []string{"来源"}, "雨额 | LDC | 积分:名称", "雨额", "LDC 是你在 Drip 配好的商户直发，积分是用你存在 Drip 的密钥直发（名称看 hb drip points）；这两种要用网页登录的 cookie，令牌只能发雨额"},
 	{"mode", []string{"玩法"}, "拼手气 | 均分", "拼手气", "均分除不尽时，多出来的几分钱给前面几份"},
 	{"amount", []string{"总额", "金额"}, "最多两位小数", "", "必填"},
 	{"count", []string{"份数", "名额"}, "1–1000", "", "必填"},
@@ -46,9 +56,11 @@ var DripFields = []Field{
 	dripOnly[2],
 	{"levels", []string{"等级"}, "从某一级一直到 4，比如 2 3 4", "不限", "和最低等级写一个就行；Drip 只能限制最低等级"},
 	{"tokens", []string{"允许令牌领"}, "是 | 否", "是", ""},
-	{"human", []string{"人机验证"}, "不要，或者 " + strings.Join(dripChecks, " ") + " 里的几个，用空格隔开", "不要", "只管网页上领的；drip 是拖水滴。站点没开的发不出去"},
+	{"human", []string{"人机验证"}, "不要，或者 " + strings.Join(dripChecks, " ") + " 里的几个，用空格隔开", "不要", "只管网页上领的；drip 是拖水滴。现在能写哪些看 hb drip checks"},
 	dripOnly[3],
 	{"deadline", []string{"截止"}, "1h | 6h | 24h | 3d | 7d", "24h", "从开抢算起，没抢完的退回"},
+	dripOnly[4],
+	dripOnly[5],
 	{"square", []string{"广场"}, "是 | 否", "否", ""},
 }
 
@@ -100,12 +112,29 @@ func BuildDrip(line int, v Values, now time.Time) (Packet, error) {
 		}
 		p.body["topicId"] = id
 	}
-	p.Funding = b.pick("source", "雨额="+Drip, "💧="+Drip, "ldc="+Merchant)
-	if p.Funding == Merchant {
+	kind, name, points := strings.Cut(strings.ReplaceAll(strings.TrimSpace(b.text("source")), "：", ":"), ":")
+	if k := strings.ToLower(strings.TrimSpace(kind)); points && (k == "积分" || k == Points) {
+		p.Funding, p.Points = Points, strings.TrimSpace(name)
+		if p.Points == "" {
+			b.wrong("source", "要写是哪种积分，比如 积分:D币")
+		}
+		p.body["currency"] = Points
+	} else if p.Funding = b.pick("source", "雨额="+Drip, "💧="+Drip, "ldc="+Merchant); p.Funding == Merchant {
 		p.body["currency"] = "ldc"
 	}
+	if cover := b.pick("cover", "朱红=red", "酒红=wine", "暗金=gold", "夜蓝=night", "石墨=steel", "彩雨=rain"); cover != "red" {
+		p.body["cover"] = cover
+		p.Notes = append(p.Notes, "封面"+strings.TrimSpace(b.text("cover")))
+	}
+	if link := strings.TrimSpace(b.text("link")); link != "" {
+		if !dripLinkRe.MatchString(link) || slices.Contains(dripLinkTaken, link) {
+			b.wrong("link", "只能写 4–16 个小写字母或数字，也不能是 %s", strings.Join(dripLinkTaken, "、"))
+		}
+		p.body["link"] = link
+		p.Notes = append(p.Notes, "链接 /r/"+clip(link))
+	}
 
-	kind := b.pick("mode", "拼手气=lucky", "均分=equal", "固定均分=equal", "random=lucky", "fixed=equal")
+	kind = b.pick("mode", "拼手气=lucky", "均分=equal", "固定均分=equal", "random=lucky", "fixed=equal")
 	p.Mode = map[string]string{"lucky": "random", "equal": "fixed"}[kind]
 	b.only("拼手气", kind == "lucky", "split", "spread")
 	b.pool(&p)
@@ -127,11 +156,17 @@ func BuildDrip(line int, v Values, now time.Time) (Packet, error) {
 	return p, errors.Join(b.bad...)
 }
 
-func (b *builder) dripTaking(p *Packet) {
-	passwords := b.list("passwords")
+// DripPasswords says what is wrong with these 口令.
+func DripPasswords(passwords []string) error {
+	b := &builder{}
+	b.dripPasswords(passwords)
+	return errors.Join(b.bad...)
+}
+
+func (b *builder) dripPasswords(passwords []string) {
 	var same []string // as the site compares them
 	for i, s := range passwords {
-		s = norm.NFKC.String(s)
+		s = norm.NFKC.String(strings.TrimSpace(s))
 		if n := utf8.RuneCountInString(s); n < 6 || n > 32 {
 			b.wrong("passwords", "第 %d 个写得不对：要 6–32 个字", i+1)
 		} else if slices.Contains(same, s) {
@@ -142,6 +177,11 @@ func (b *builder) dripTaking(p *Packet) {
 	if len(passwords) > 32 {
 		b.wrong("passwords", "最多 32 个")
 	}
+}
+
+func (b *builder) dripTaking(p *Packet) {
+	passwords := b.list("passwords")
+	b.dripPasswords(passwords)
 	p.Open = len(passwords) == 0
 	b.only("口令红包", !p.Open, "hint")
 	if !p.Open {
@@ -231,4 +271,11 @@ func (b *builder) dripTimes(p *Packet) {
 }
 
 // DripBody is what Drip is asked to send, but for the request's own ID.
-func (p Packet) DripBody() map[string]any { return maps.Clone(p.body) }
+// points is the ID of the 三方积分 that p.Points names, if any.
+func (p Packet) DripBody(points string) map[string]any {
+	body := maps.Clone(p.body)
+	if p.Funding == Points {
+		body["points"] = points
+	}
+	return body
+}

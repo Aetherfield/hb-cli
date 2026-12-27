@@ -3,6 +3,7 @@ package cmd
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -46,7 +47,11 @@ func (f *dripFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Cookie") != "" {
 			f.t.Error("the square is public: the login is not sent")
 		}
-		io.WriteString(w, `{"items":[{"code":"chesz3q2","currency":"ldc","kind":"equal","title":"a\u001b[31mb","total":"5.00","count":5,"left":0,"openAt":"2026-12-23T04:30:28.429Z","sender":"s"}]}`)
+		if by := r.URL.Query().Get("by"); by != "" {
+			fmt.Fprintf(w, `{"items":[{"code":"chesz3q2","currency":"drip","kind":"lucky","title":"by=%s","total":"5.00","count":5,"left":5,"openAt":"2026-12-23T04:30:28.429Z","sender":"s","more":0}]}`, by)
+			return
+		}
+		io.WriteString(w, `{"items":[{"code":"chesz3q2","currency":"ldc","kind":"equal","title":"a\u001b[31mb","total":"5.00","count":5,"left":0,"openAt":"2026-12-23T04:30:28.429Z","sender":"s","more":7}]}`)
 	case "GET /api/packets/chesz3q2":
 		io.WriteString(w, f.packet)
 	case "POST /api/packets/chesz3q2/grab":
@@ -111,6 +116,51 @@ func TestDripIsReadWithoutALogin(t *testing.T) {
 	}
 	if _, err = runHB("drip", "claim", "chesz3q2", "--yes"); err == nil || !strings.Contains(err.Error(), "hb login drip") {
 		t.Errorf("claim without a login: %v", err)
+	}
+}
+
+func TestDripSquareOfOneSender(t *testing.T) {
+	startDrip(t, &dripFake{}, false)
+	if out, err := runHB("drip", "square"); err != nil || !strings.Contains(out, "还有 7 个能领的：hb drip square --by s") {
+		t.Errorf("more: %v\n%s", err, out)
+	}
+	if out, err := runHB("drip", "square", "--by", "@a&b"); err != nil || !strings.Contains(out, "by=a&b") || strings.Contains(out, "--by") {
+		t.Errorf("--by: %v\n%s", err, out)
+	}
+	if _, err := runHB("drip", "square", "--by", " "); err == nil {
+		t.Error("an empty --by must not list everybody")
+	}
+}
+
+func TestDripTitlesAndContests(t *testing.T) {
+	startDrip(t, &dripFake{packet: strings.Replace(openDrips, `"takers"`, `"luckiest":{"username":"a","amount":"9.00","ms":10},"fastest":{"username":"b","amount":"1.00","ms":1234},"unluckiest":null,"slowest":null,"twins":["c","d"],"takers"`, 1)}, false)
+	out, err := runHB("drip", "show", "chesz3q2")
+	if err != nil || !strings.Contains(out, "手气王 a 9.00") || !strings.Contains(out, "手速王 b 开抢后 1.234s") || !strings.Contains(out, "金额一样 c 和 d") || strings.Contains(out, "亡") {
+		t.Errorf("titles: %v\n%s", err, out)
+	}
+	startDrip(t, &dripFake{packet: strings.Replace(openDrips, `"lucky"`, `"code"`, 1)}, false)
+	out, err = runHB("drip", "show", "chesz3q2")
+	if err != nil || !strings.Contains(out, "比代码 · 前 5 名分") || strings.Contains(out, "剩") {
+		t.Errorf("contest: %v\n%s", err, out)
+	}
+}
+
+func TestDripPacketsInPointsAndRiddles(t *testing.T) {
+	points := strings.Replace(openDrips, `"currency":"drip"`, `"currency":"points","points":{"name":"某站","unit":"瓜子","step":100,"host":"p.example"}`, 1)
+	f := &dripFake{packet: points, grab: func(w http.ResponseWriter, _ string) { io.WriteString(w, `{"amount":"3","left":2,"pay":"done"}`) }}
+	startDrip(t, f, true)
+	out, err := runHB("drip", "claim", "chesz3q2", "--yes")
+	if err != nil || !strings.Contains(out, "领到了 3 瓜子") || !strings.Contains(out, "某站（p.example）的账号") || strings.Contains(out, "雨额") || strings.Contains(out, "Credit") {
+		t.Errorf("points: %v\n%s", err, out)
+	}
+	for in, want := range map[[2]string]string{{"drip", ""}: "雨额", {"ldc", ""}: "LDC", {"points", "瓜子"}: "瓜子", {"points", ""}: "三方积分", {"new", ""}: "new"} {
+		if got := dripUnit(in[0], in[1]); got != want {
+			t.Errorf("dripUnit(%q) = %q, want %q", in, got, want)
+		}
+	}
+	var b bytes.Buffer
+	if err := writeDripCards(&b, []drip.Card{{Code: "2026", Currency: "points", Unit: "瓜子", Kind: "riddle", Title: "猜数", Total: "50", Count: 1, Left: 1, Pool: "20"}}, ""); err != nil || !strings.Contains(b.String(), "50 瓜子 · 判定器") || !strings.Contains(b.String(), "奖池剩 20") {
+		t.Errorf("riddle: %v\n%s", err, b.String())
 	}
 }
 
@@ -193,6 +243,9 @@ func TestDripClaimsThatCannotWorkAreNotSent(t *testing.T) {
 		args   []string
 		want   string
 	}{
+		"contest":    {edit(`"lucky"`, `"code"`), nil, "比代码"},
+		"riddle":     {edit(`"lucky"`, `"riddle"`), nil, "判定器"},
+		"own points": {strings.Replace(edit(`"currency":"drip"`, `"currency":"points"`), `"over"`, `"isSender":true,"over"`, 1), nil, "自己发的"},
 		"taken":      {edit(`"mine":null`, `"mine":"2.00"`), nil, "已经领过"},
 		"gone":       {edit(`"left":3`, `"left":0`), nil, "抢完了"},
 		"over":       {edit(`"over":false`, `"over":true`), nil, "已经结束"},
@@ -229,7 +282,8 @@ func TestDripPasscodeGoesInTheBody(t *testing.T) {
 func TestDripRefs(t *testing.T) {
 	for s, want := range map[string]string{
 		"https://drip.abnt.it/r/chesz3q2": "chesz3q2", "https://drip.abnt.it/r/chesz3q2/?x=1": "chesz3q2", " chesz3q2 ": "chesz3q2",
-		"https://evil.example/r/chesz3q2": "", "https://drip.abnt.it.evil.example/r/chesz3q2": "", "https://drip.abnt.it/r/../api/me": "", "chesz3q": "",
+		"https://evil.example/r/chesz3q2": "", "https://drip.abnt.it.evil.example/r/chesz3q2": "", "https://drip.abnt.it/r/../api/me": "", "abc": "", "abcdefghijklmnopq": "", "Abcd": "",
+		"https://drip.abnt.it/r/2026": "2026", "happynewyear2027": "happynewyear2027", // chosen by the sender
 	} {
 		if got, err := drip.ParseRef(s); got != want || (err == nil) != (want != "") {
 			t.Errorf("ParseRef(%q) = %q, %v", s, got, err)

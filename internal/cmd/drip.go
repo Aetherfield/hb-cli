@@ -25,7 +25,8 @@ func newDripCmd() *cobra.Command {
 		Short: "Drip 红包（drip.abnt.it）",
 		Long: "看、领和发 Drip（drip.abnt.it）的红包。广场、红包信息、按帖子或口令查找都不用登录；\n" +
 			"看雨额、领取和发红包要先运行 `hb login drip`。\n" +
-			"领取一次只领一个，你确认后提交一次，失败不会自动重试。转入和转出请到网页上。",
+			"领取一次只领一个，你确认后提交一次，失败不会自动重试。转入和转出请到网页上。\n" +
+			"看我发的和领到的、提前结束、加口令、补发和转账要用网页登录的 cookie，令牌做不了。",
 	}
 	list := func(use, short, empty string, args cobra.PositionalArgs, get func(context.Context, *drip.Drip, []string) ([]drip.Card, error)) *cobra.Command {
 		return &cobra.Command{
@@ -43,8 +44,17 @@ func newDripCmd() *cobra.Command {
 			},
 		}
 	}
-	square := list("square", "看 Drip 的公开红包广场", "广场上现在没有红包", cobra.NoArgs,
-		func(ctx context.Context, d *drip.Drip, _ []string) ([]drip.Card, error) { return d.Square(ctx) })
+	var by string
+	square := list("square", "看 Drip 的公开红包广场", "现在没有能看的红包", cobra.NoArgs,
+		func(ctx context.Context, d *drip.Drip, _ []string) ([]drip.Card, error) { return d.Square(ctx, by) })
+	square.Long = "看 Drip 的公开红包广场。每个人只列一个，最多 30 人；同一个人还有别的能领时会写出还有几个，用 --by 看全部。"
+	square.Flags().StringVar(&by, "by", "", "只看这个用户名发的、还能领的红包（最多 100 个）")
+	square.PreRunE = func(cmd *cobra.Command, _ []string) error {
+		if by = strings.TrimPrefix(strings.TrimSpace(by), "@"); by == "" && cmd.Flags().Changed("by") {
+			return errors.New("--by 后面要写用户名")
+		}
+		return nil
+	}
 	topic := list("topic <帖子链接|编号>", "看一个 LINUX DO 帖子里的 Drip 红包", "这个帖子里没有 Drip 红包", cobra.ExactArgs(1),
 		func(ctx context.Context, d *drip.Drip, args []string) ([]drip.Card, error) {
 			id, err := drip.ParseTopic(args[0])
@@ -130,7 +140,7 @@ func newDripCmd() *cobra.Command {
 	}
 	records := &cobra.Command{
 		Use: "records", Short: "我的雨额流水（最近 50 条）", Args: cobra.NoArgs,
-		Long: "我的雨额流水，最近 50 条。LDC 红包由发红包的人直接付给你，不经过雨额，所以不在这里。\n流水要用网页登录的 cookie，令牌看不了。",
+		Long: "我的雨额流水，最近 50 条。LDC 和三方积分的红包由发红包的人直接付给你，不经过雨额，所以不在这里。\n流水要用网页登录的 cookie，令牌看不了。",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			d, s, err := openDrip()
 			if err != nil {
@@ -164,7 +174,9 @@ func newDripCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.AddCommand(square, show, topic, find, claim, balance, records, newDripSendCmd())
+	c.AddCommand(square, show, topic, find, claim, balance, records, newDripSendCmd(),
+		newDripMineCmd("sent", "我发的 Drip 红包", false), newDripMineCmd("got", "我领到的 Drip 红包", true), newDripLiveCmd(),
+		newDripCloseCmd(), newDripAddCodeCmd(), newDripPayoutCmd(), newDripChecksCmd(), newDripPointsCmd(), newDripTransferCmd())
 	return c
 }
 
@@ -247,9 +259,9 @@ func runDripClaim(cmd *cobra.Command, code, password string, yes bool) error {
 		return writeJSON(out, r)
 	}
 	u := ui.For(out)
-	fmt.Fprintf(out, "%s %s\n", u.Mark(true), u.Good("领到了 "+r.Amount+" "+dripUnit(p.Currency)))
-	if p.Currency == "ldc" {
-		fmt.Fprintln(out, dripPay(r.Pay))
+	fmt.Fprintf(out, "%s %s\n", u.Mark(true), u.Good("领到了 "+r.Amount+" "+dripPacketUnit(p)))
+	if p.Currency != "drip" {
+		fmt.Fprintln(out, dripPay(r.Pay, p))
 	} else if r.Balance != "" {
 		fmt.Fprintln(out, u.Dim("现在有 "+r.Balance+" 雨额"))
 	}
@@ -260,16 +272,20 @@ func runDripClaim(cmd *cobra.Command, code, password string, yes bool) error {
 // The opening time is left to the site: this computer's clock may be off.
 func dripClaimable(p drip.Packet, withCode, byToken bool, now time.Time) error {
 	switch {
+	case p.Kind == "code":
+		return errors.New("这是比代码的比赛，按名次发奖，不能直接领。详情见 " + drip.Link(p.Code))
+	case p.Kind == "riddle":
+		return errors.New("这是判定器红包，要在网页上按它的规则玩，不能直接领：" + drip.Link(p.Code))
 	case p.Mine != nil:
-		return fmt.Errorf("你已经领过这个红包了：%s %s", *p.Mine, dripUnit(p.Currency))
-	case p.IsSender && p.Currency == "ldc":
-		return errors.New("自己发的 LDC 红包自己领不了")
+		return fmt.Errorf("你已经领过这个红包了：%s %s", *p.Mine, dripPacketUnit(p))
+	case p.IsSender && p.Currency != "drip":
+		return fmt.Errorf("自己发的%s红包自己领不了", dripPacketUnit(p))
 	case p.Over:
 		return errors.New("红包已经结束，没有提交")
 	case p.Left == 0:
 		return errors.New("已经抢完了，没有提交")
 	case p.Paused:
-		return errors.New("发红包的人那边付不出 LDC 了，红包先暂停，没有提交")
+		return errors.New("发红包的人那边付不出来了，红包先暂停，没有提交")
 	case p.OpenAt.After(now.Add(time.Minute)):
 		return fmt.Errorf("还没到开抢时间（%s），没有提交", when(p.OpenAt.UnixMilli()))
 	case p.Blocked:
@@ -288,28 +304,59 @@ func dripClaimable(p drip.Packet, withCode, byToken bool, now time.Time) error {
 	return nil
 }
 
-func dripUnit(currency string) string {
-	if currency == "ldc" {
+// dripUnit names what a packet is in. unit is the points site's own word; a
+// currency hb does not know is shown as it is, never taken for 雨额.
+func dripUnit(currency, unit string) string {
+	switch {
+	case currency == "drip":
+		return "雨额"
+	case currency == "ldc":
 		return "LDC"
+	case unit != "":
+		return sanitizeText(unit, 20)
+	case currency == "points":
+		return "三方积分"
 	}
-	return "雨额"
+	return sanitizeText(currency, 20)
+}
+
+func dripPacketUnit(p drip.Packet) string {
+	if p.Points != nil {
+		return dripUnit(p.Currency, p.Points.Unit)
+	}
+	return dripUnit(p.Currency, "")
 }
 
 func dripSplit(kind string) string {
-	if kind == "equal" {
+	switch kind {
+	case "equal":
 		return "均分"
+	case "code":
+		return "比代码"
+	case "riddle":
+		return "判定器"
 	}
 	return "拼手气"
 }
 
-func dripPay(status string) string {
+func dripPay(status string, p drip.Packet) string {
+	where := "Credit"
+	if p.Currency != "ldc" {
+		where = "对方网站"
+		if p.Points != nil {
+			where = sanitizeText(p.Points.Name+"（"+p.Points.Host+"）", 100)
+		}
+	}
 	switch status {
 	case "done":
+		if p.Currency != "ldc" {
+			return "已付到你在 " + where + "的账号"
+		}
 		return "已付到你的 Credit，扣完手续费到账"
 	case "failed":
 		return "发红包的人暂时付不出来，这份给你留着，站点会自动补发"
 	}
-	return "在等 Credit 确认"
+	return "在等 " + where + " 确认"
 }
 
 var dripKinds = map[string]string{
@@ -343,13 +390,22 @@ func writeDripCards(out io.Writer, items []drip.Card, empty string) error {
 	u := ui.For(out)
 	for _, c := range items {
 		state := u.Good(fmt.Sprintf("剩 %d/%d 份", c.Left, c.Count))
-		if c.Left == 0 {
+		if c.Kind == "code" {
+			state = u.Dim(fmt.Sprintf("前 %d 名分", c.Count))
+		} else if c.Kind == "riddle" && c.Left > 0 {
+			state = u.Good("奖池剩 " + c.Pool)
+		} else if c.Kind == "riddle" {
+			state = u.Dim("奖池分完了")
+		} else if c.Left == 0 {
 			state = u.Dim(fmt.Sprintf("抢完了（%d 份）", c.Count))
 		} else if c.OpenAt.After(time.Now()) {
 			state = u.Warn(when(c.OpenAt.UnixMilli())+" 开抢") + u.Dim(fmt.Sprintf(" · %d 份", c.Count))
 		}
 		fmt.Fprintf(out, "%s %s  %s\n    %s\n", u.Title(sanitizeText(c.Title, 60)),
-			u.Dim("@"+sanitizeText(c.Sender, 60)+" · "+c.Total+" "+dripUnit(c.Currency)+" · "+dripSplit(c.Kind)), state, u.Link(drip.Link(c.Code)))
+			u.Dim("@"+sanitizeText(c.Sender, 60)+" · "+c.Total+" "+dripUnit(c.Currency, c.Unit)+" · "+dripSplit(c.Kind)), state, u.Link(drip.Link(c.Code)))
+		if c.More > 0 {
+			fmt.Fprintf(out, "    %s\n", u.Dim(fmt.Sprintf("ta 还有 %d 个能领的：hb drip square --by %s", c.More, sanitizeText(c.Sender, 60))))
+		}
 	}
 	return nil
 }
@@ -357,12 +413,21 @@ func writeDripCards(out io.Writer, items []drip.Card, empty string) error {
 func writeDripPacket(out io.Writer, p drip.Packet, takers bool) {
 	u := ui.For(out)
 	fmt.Fprintf(out, "%s %s\n", u.Title(sanitizeText(p.Title, 60)), u.Dim("@"+sanitizeText(p.Sender.Username, 60)))
-	fmt.Fprintf(out, "%s %s · %s · 剩 %d/%d 份\n", p.Total, dripUnit(p.Currency), dripSplit(p.Kind), p.Left, p.Count)
+	shares := fmt.Sprintf("剩 %d/%d 份", p.Left, p.Count)
+	if p.Kind == "code" {
+		shares = fmt.Sprintf("前 %d 名分", p.Count)
+	} else if p.Kind == "riddle" {
+		shares = "到网页上玩"
+	}
+	fmt.Fprintf(out, "%s %s · %s · %s\n", p.Total, dripPacketUnit(p), dripSplit(p.Kind), shares)
+	if p.Points != nil {
+		fmt.Fprintln(out, u.Dim("三方积分："+sanitizeText(p.Points.Name+"（"+p.Points.Host+"）", 100)))
+	}
 	switch {
 	case p.Over:
 		fmt.Fprintln(out, u.Dim("已经结束"))
 	case p.Paused:
-		fmt.Fprintln(out, u.Warn("先暂停了：发红包的人那边付不出 LDC"))
+		fmt.Fprintln(out, u.Warn("先暂停了：发红包的人那边付不出来"))
 	case p.OpenAt.After(time.Now()):
 		fmt.Fprintln(out, u.Warn(when(p.OpenAt.UnixMilli())+" 开抢"))
 	default:
@@ -379,16 +444,43 @@ func writeDripPacket(out io.Writer, p drip.Packet, takers bool) {
 		fmt.Fprintln(out, "要口令"+hint)
 	}
 	if p.Mine != nil {
-		fmt.Fprintf(out, "%s %s\n", u.Mark(true), u.Good("你领到了 "+*p.Mine+" "+dripUnit(p.Currency)))
+		fmt.Fprintf(out, "%s %s\n", u.Mark(true), u.Good("你领到了 "+*p.Mine+" "+dripPacketUnit(p)))
 		if p.Pay != nil {
-			fmt.Fprintln(out, dripPay(*p.Pay))
+			fmt.Fprintln(out, dripPay(*p.Pay, p))
 		}
 	}
 	fmt.Fprintln(out, u.Link(drip.Link(p.Code)))
+	if takers {
+		writeDripTitles(out, u, p)
+	}
 	if takers && len(p.Takers) > 0 {
 		fmt.Fprintln(out, "\n"+u.Section(fmt.Sprintf("谁领到了（最近 %d 个）", len(p.Takers))))
 		for _, t := range p.Takers {
 			fmt.Fprintf(out, "  %s %s %s\n", u.Dim(when(t.At.UnixMilli())), u.Accent(sanitizeText(t.Username, 60)), t.Amount)
 		}
+	}
+}
+
+// writeDripTitles names who was lucky and who was fast. The sender is not in the running.
+func writeDripTitles(out io.Writer, u *ui.UI, p drip.Packet) {
+	after := func(k *drip.King) string {
+		return "开抢后 " + (time.Duration(k.Ms) * time.Millisecond).String()
+	}
+	var lines []string
+	add := func(title string, k *drip.King, about func(*drip.King) string) {
+		if k != nil {
+			lines = append(lines, "  "+title+" "+u.Accent(sanitizeText(k.Username, 60))+" "+u.Dim(about(k)))
+		}
+	}
+	amount := func(k *drip.King) string { return k.Amount }
+	add("手气王", p.Luckiest, amount)
+	add("手速王", p.Fastest, after)
+	add("手气亡", p.Unluckiest, amount)
+	add("手速亡", p.Slowest, after)
+	if len(p.Twins) == 2 {
+		lines = append(lines, "  金额一样 "+u.Accent(sanitizeText(p.Twins[0], 60))+" 和 "+u.Accent(sanitizeText(p.Twins[1], 60)))
+	}
+	if len(lines) > 0 {
+		fmt.Fprintln(out, "\n"+u.Section("称号")+"\n"+strings.Join(lines, "\n"))
 	}
 }

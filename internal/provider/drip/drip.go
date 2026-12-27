@@ -73,12 +73,14 @@ var reasons = map[string]string{
 	"not_open":      "还没到开抢时间",
 	"expired":       "红包已经过期",
 	"password":      "口令不对",
-	"own":           "自己发的 LDC 红包自己抢不了",
-	"paused":        "发红包的人那边付不出 LDC 了，红包先暂停",
+	"own":           "这个红包是你自己发的，自己抢不了",
+	"paused":        "发红包的人那边付不出来了，红包先暂停",
 	"no_credit":     "你的号还收不了 LDC：先去 https://credit.linux.do 登录一次；改过用户名的话，在 Drip 重新登录",
+	"no_account":    "你在发积分的那个网站还没有账号，收不了：先去那边用 LINUX DO 登录一次",
 	"bad_origin":    "站点没有接受这个请求的来源",
 	"bad_input":     "站点说内容不对",
 	"server":        "站点出错了",
+	"down":          "站点暂时连不上数据库，过一会儿再试",
 	"human":         "网页登录要先过人机验证，请到网页上领",
 	"level":         "你的 LINUX DO 等级不够",
 	"token":         "发红包的人不让令牌领，请到网页上领",
@@ -90,9 +92,18 @@ var reasons = map[string]string{
 	"frozen":        "有争议没还清，还清前不能发",
 	"limit":         "超过了令牌的每日上限（按北京时间算，退回的也占）",
 	"conflict":      "这个单号发过别的内容，请到网页上看「我发的」",
+	"link":          "自选链接已经有人用了，换一个",
+	"not_yours":     "封面或自选链接要更高档的卡才能用，去掉或换一个",
+	"no_points":     "站点没有这种三方积分，或者已经停用了",
+	"no_key":        "没有这种积分的密钥，或者密钥失效了，先到网页上填好",
+	"points_down":   "发积分的网站没有答复，没有发出去，过一会儿再试",
+	"step":          "数量不是这种积分最小单位的整数倍，或者不够分",
+	"entered":       "已经有人参加了，要等它自己结束",
+	"cannot_add":    "加不了口令：只有自己发的、一开始就有口令、还没结束的红包能加，最多 32 个",
+	"self":          "不能转给自己",
 	"no_merchant":   "还没有在 Drip 配好 LDC 商户",
 	"token_invalid": "令牌不对，或者已经删了，运行 `hb login drip` 重新登录",
-	"token_scope":   "这个令牌不能做这件事。流水和 LDC 红包要用网页登录的 cookie；发红包要在建令牌的时候打开",
+	"token_scope":   "这个令牌不能做这件事。流水、LDC 和三方积分红包要用网页登录的 cookie；发红包要在建令牌的时候打开",
 }
 
 func (e *APIError) Error() string {
@@ -215,24 +226,33 @@ func (d *Drip) Ledger(ctx context.Context, s auth.Session) ([]Entry, error) {
 // Card is a packet in a list.
 type Card struct {
 	Code     string    `json:"code"`
-	Currency string    `json:"currency"` // drip | ldc
-	Kind     string    `json:"kind"`     // lucky | equal
+	Currency string    `json:"currency"`       // drip | ldc | points
+	Unit     string    `json:"unit,omitempty"` // of points, as their site calls them
+	Kind     string    `json:"kind"`           // lucky | equal | code | riddle
 	Title    string    `json:"title"`
 	Total    string    `json:"total"`
 	Count    int       `json:"count"`
 	Left     int       `json:"left"`
+	Pool     string    `json:"pool,omitempty"` // what is left of a riddle's
 	OpenAt   time.Time `json:"openAt"`
 	Sender   string    `json:"sender"`
+	More     int       `json:"more,omitempty"` // on the square: how many others of the sender's can be had
 }
 
 type cards struct {
 	Items []Card `json:"items"`
 }
 
-// Square lists the public packets that are running or about to open (30 at most).
-func (d *Drip) Square(ctx context.Context) ([]Card, error) {
+// Square lists the public packets that are running or about to open: one a
+// sender, 30 at most. With by, a username, that sender's that can still be had
+// (100 at most).
+func (d *Drip) Square(ctx context.Context, by string) ([]Card, error) {
+	path := "/square"
+	if by != "" {
+		path += "?by=" + url.QueryEscape(by)
+	}
 	var r cards
-	err := d.call(ctx, auth.Session{}, http.MethodGet, "/square", nil, &r)
+	err := d.call(ctx, auth.Session{}, http.MethodGet, path, nil, &r)
 	return r.Items, err
 }
 
@@ -257,10 +277,25 @@ type Taker struct {
 	At       time.Time `json:"at"`
 }
 
+// King is a title a taker holds. Ms is how long after the opening they took it.
+type King struct {
+	Username string `json:"username"`
+	Amount   string `json:"amount"`
+	Ms       int64  `json:"ms"`
+}
+
+// Points are another site's, which the sender pays a packet with.
+type Points struct {
+	Name string `json:"name"`
+	Unit string `json:"unit"`
+	Host string `json:"host"`
+}
+
 // Packet is a packet's page. Mine and Pay are the viewer's, when signed in.
 type Packet struct {
 	Code        string    `json:"code"`
 	Currency    string    `json:"currency"`
+	Points      *Points   `json:"points,omitempty"` // set when Currency is points
 	Kind        string    `json:"kind"`
 	Title       string    `json:"title"`
 	Total       string    `json:"total"`
@@ -284,6 +319,12 @@ type Packet struct {
 		Username string `json:"username"`
 	} `json:"sender"`
 	Takers []Taker `json:"takers"` // the latest 30
+	// The titles. The last three need three takers; slowest and twins also a finished packet.
+	Luckiest   *King    `json:"luckiest,omitempty"`
+	Fastest    *King    `json:"fastest,omitempty"`
+	Unluckiest *King    `json:"unluckiest,omitempty"`
+	Slowest    *King    `json:"slowest,omitempty"`
+	Twins      []string `json:"twins,omitempty"`
 }
 
 func (d *Drip) GetPacket(ctx context.Context, s auth.Session, code string) (Packet, error) {
@@ -344,7 +385,7 @@ func Link(code string) string { return Base + "/r/" + code }
 
 var (
 	tokenRe = regexp.MustCompile(`^drip_pat_[0-9a-f]{64}$`)
-	codeRe  = regexp.MustCompile(`^[a-z0-9]{8}$`)
+	codeRe  = regexp.MustCompile(`^[a-z0-9]{4,16}$`) // 8, or as the sender chose
 	topicRe = regexp.MustCompile(`^/t/(?:[^/]+/)?([1-9][0-9]{0,14})(?:/[0-9]+)?/?$`)
 )
 
@@ -358,7 +399,7 @@ func ParseLink(s string) (code string, ok bool) {
 	return code, ok && codeRe.MatchString(code)
 }
 
-// ParseRef reads a packet's link or its 8-character code.
+// ParseRef reads a packet's link or its code.
 func ParseRef(s string) (string, error) {
 	if code, ok := ParseLink(s); ok {
 		return code, nil
@@ -366,7 +407,7 @@ func ParseRef(s string) (string, error) {
 	if s = strings.TrimSpace(s); codeRe.MatchString(s) {
 		return s, nil
 	}
-	return "", fmt.Errorf("认不出这个红包：%q。可以粘贴红包链接（%s/r/…）或链接最后那 8 位编号", s, Base)
+	return "", fmt.Errorf("认不出这个红包：%q。可以粘贴红包链接（%s/r/…）或链接最后那段编号", s, Base)
 }
 
 // ParseTopic reads a LINUX DO topic link or its number.

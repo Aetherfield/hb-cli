@@ -5,7 +5,7 @@ No secrets, cookies or user data belong in this file.
 
 ## Drip (drip.abnt.it), Aetherfield/drip
 
-From its `docs/api.md` and source at d432ff1 (2026-12-25).
+From its `docs/api.md` and source at 1e8d50d (2026-12-27).
 
 - A 个人令牌 (`Authorization: Bearer drip_pat_<64 hex>`) opens `/api/me`, square, topic, a packet, lookup, send and grab;
   sending has to be allowed when it is made, with a daily limit, and is 雨额 only. The ledger and LDC packets need the cookie.
@@ -15,6 +15,24 @@ From its `docs/api.md` and source at d432ff1 (2026-12-25).
 - With the cookie, `/api/packets/<code>/grab` wants passes for the packet's `checks`; with a token it does not.
 
 - Public: `GET /api/square`, `GET /api/topic/<id>`, `GET /api/packets/<code>`, `POST /api/lookup {password}`.
+- The square lists one packet a sender, 30 senders at most; `more` is how many others of theirs can be had, and
+  `?by=<username>` lists those (100 at most). Seen on the live site on 2026-12-26.
+- `kind` can also be `code`, a contest paid by rank, or `riddle`, a 判定器 played on its page.
+  Neither can be claimed with `/grab`; making them, and playing, need the cookie. hb only shows them.
+- `currency` can also be `points`, another site's, paid by the sender's key there. A list has their `unit`, a packet
+  `points {name, unit, step, host}`. Amounts have 0 to 2 decimals. A claim answers as an LDC one does, or `no_account`.
+- The end of a link is 4 to 16 of `a-z0-9`: a sender may choose it. `/packets` takes it as `link`, and `cover` (red wine
+  gold night steel rain); neither is in the site's docs/api.md yet. A taken link is `409 link`; `403 not_yours` is a card
+  of too low a tier. Points go as `currency: "points"` with their ID as `points`; their balance is asked before an earlier
+  packet of the same request is looked for.
+- With the cookie only: `GET /api/mine[?kind=got][&after=<code>]` (30 a page), `POST /api/packets/<code>/close`, `/passwords`
+  and `/resume` (pays what is owed, 12 at a time), `GET /api/points`, `/api/users?q=`, `/api/card/<number>`, and
+  `POST /api/transfer {to, amount, remark, no}`: one `no` is given once, with other contents it is `conflict`.
+- Public: `GET /api/checks`, and the WebSocket `/api/packets/<code>/live`, which only speaks.
+- Checked on 2026-12-27 against the site's own code on this computer: all of these but points, `/resume` and paying in LDC,
+  which only have the fake in the tests. `TestDripPagesOnARealDrip`.
+- `503 {"error":"down","until"}`: the site cannot reach its database.
+- Cards, invitations, contests, 判定器 and the payment pages need the cookie too, and hb does not use them yet.
 - With the login cookie `__Host-drip` (30 days): `GET /api/me`, `GET /api/wallet/ledger` (latest 50),
   `POST /api/packets/<code>/grab {password?}`. An old cookie makes `/api/me` answer `{"user":null}` with 200.
 - Every write needs `Origin: https://drip.abnt.it`. Refusals are `{"error":"<code>"}`: gone, already, not_open, expired,
