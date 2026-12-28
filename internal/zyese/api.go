@@ -95,7 +95,7 @@ func (e *APIError) Hint() string {
 // businessCodes maps the documented business details to their codes, exactly.
 var businessCodes = map[string]string{
 	"Unauthorized": "missing_token",
-	"Link your LinuxDO account at https://auth.luminet.cn/realms/prod/account/account-security/linked-accounts, then refresh your access_token.": "linuxdo_binding_required",
+	"Link your LinuxDO account at https://auth.luminet.cn/account/account-security/linked-accounts, then refresh your access_token.": "linuxdo_binding_required",
 	"Sign in with LinuxDO at https://zyese.xyz once, then retry.":                                                                                "zyese_login_required",
 	"This client_id has not been approved or has been disabled. Contact the Zyese administrator.":                                                "client_not_approved",
 	"This account is banned. Use GET /openapi/v1/me to check the ban expiry.":                                                                    "account_banned",

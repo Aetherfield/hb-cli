@@ -98,8 +98,9 @@ func TestErrorsAreReadByTheirShape(t *testing.T) {
 	if e.Code != "rate_limited" || e.RetryAfter != time.Minute {
 		t.Fatalf("%+v", e)
 	}
-	if (&APIError{Code: "linuxdo_binding_required"}).Hint() == "" {
-		t.Fatal("binding hint")
+	e = parseError(403, http.Header{}, []byte(`{"detail":"Link your LinuxDO account at https://auth.luminet.cn/account/account-security/linked-accounts, then refresh your access_token."}`))
+	if e.Code != "linuxdo_binding_required" || !strings.Contains(e.Hint(), LinkAccountURL) {
+		t.Fatalf("binding error: %+v", e)
 	}
 }
 

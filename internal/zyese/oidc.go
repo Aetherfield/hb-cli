@@ -26,8 +26,8 @@ import (
 )
 
 const (
-	// Issuer is Luminet Auth's realm; everything else comes from its discovery document.
-	Issuer = "https://auth.luminet.cn/realms/prod"
+	// Issuer is Luminet Auth's issuer URL; everything else comes from its discovery document.
+	Issuer = "https://auth.luminet.cn"
 	// ClientID is hb's public client, registered by Luminet for it.
 	ClientID = "app_MWOteMtkZW1LGzdoZiF2"
 	// RedirectURI is the callback registered for that client. The listener is
@@ -35,8 +35,10 @@ const (
 	RedirectURI = "http://localhost:1423/callback"
 	// APIBase is the game's OpenAPI.
 	APIBase = "https://api-zyese.luminet.cn/openapi/v1"
+	// AccountURL is Luminet Auth's account console, where grants can be revoked.
+	AccountURL = "https://auth.luminet.cn/account"
 	// LinkAccountURL is where a Luminet account is linked to LINUX DO.
-	LinkAccountURL = "https://auth.luminet.cn/realms/prod/account/account-security/linked-accounts"
+	LinkAccountURL = "https://auth.luminet.cn/account/account-security/linked-accounts"
 	// SiteURL is the game's site, where a LINUX DO player is first created.
 	SiteURL = "https://zyese.xyz"
 )
