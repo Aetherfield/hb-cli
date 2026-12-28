@@ -74,7 +74,7 @@ func newZyeseCmd() *cobra.Command {
 			if err := auth.Delete(prof, zyeseProvider); err != nil {
 				return err
 			}
-			fmt.Fprintln(cmd.OutOrStdout(), "已删除。Luminet 那边的授权可以在 "+zyese.LinkAccountURL[:strings.Index(zyese.LinkAccountURL, "/account/")]+"/account 里撤销。")
+			fmt.Fprintln(cmd.OutOrStdout(), "已删除。Luminet 那边的授权可以在 "+zyese.AccountURL+" 里撤销。")
 			return nil
 		},
 	}
